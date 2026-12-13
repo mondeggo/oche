@@ -1,4 +1,4 @@
-import { tr } from "../js/i18n.mjs";
+import { tr } from "./i18n.mjs";
 import { $, api, poll, callerTestState } from "./client.mjs";
 import { sourceControls } from "./sources.mjs";
 import {
@@ -7,7 +7,7 @@ import {
   setIntegrationEnabled,
   registerProfileEditor,
   profileChanging,
-} from "./app.js";
+} from "./home.js";
 
 /* The service selects calls. This optional player only plays the supplied local clips. */
 (() => {

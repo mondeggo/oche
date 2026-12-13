@@ -1,4 +1,4 @@
-import { tr } from "../js/i18n.mjs";
+import { tr } from "./i18n.mjs";
 import { $, api } from "./client.mjs";
 import { CRICKET, WDF_RINGS, boardMarkup, boardPoint, checkout, cricketMarks, funnyName, hitKey, hitRegion, nextStarter, playerStats, seats, targetBeds, targetHints, targetLabel } from "./game.mjs";
 

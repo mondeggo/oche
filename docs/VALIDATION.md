@@ -164,8 +164,8 @@ and rollback state.
 Interface checks cover duplicate IDs, local assets, shared theme persistence,
 configuration, a single runtime, restart serialization, and a sidebar that reaches
 every Board and System page and Settings with exactly one current item. Design tokens live in
-`theme.css`; Home's integration styling is scoped to `.core-workspace` and maps
-those tokens.
+`theme.css`; Home's integration styling is scoped to `.core-workspace` and uses
+those tokens directly.
 
 Verified:
 

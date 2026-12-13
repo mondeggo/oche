@@ -1,4 +1,4 @@
-import { tr } from "../js/i18n.mjs";
+import { tr } from "./i18n.mjs";
 /* Shared transport and small UI helpers. Game and device decisions stay in the service. */
 export const $ = (id) => document.getElementById(id);
 

@@ -1,5 +1,5 @@
 import { chooseLightShape, lightSegments, lightShapeNames, registerLightingEditor } from "./lighting-view.mjs";
-import { tr } from "../js/i18n.mjs";
+import { tr } from "./i18n.mjs";
 import { $, api, poll } from "./client.mjs";
 import { sourceControls } from "./sources.mjs";
 import {
@@ -8,7 +8,7 @@ import {
   setIntegrationEnabled,
   registerProfileEditor,
   profileChanging,
-} from "./app.js";
+} from "./home.js";
 
 /* WLED forms edit service configuration; device traffic stays in the headless core. */
 (() => {

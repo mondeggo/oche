@@ -1,5 +1,5 @@
 import { $ } from "./client.mjs";
-import { tr } from "../js/i18n.mjs";
+import { tr } from "./i18n.mjs";
 
 import { ORDER, CELLS, cellPath, cellPosition, goalNet } from "./football-pitch.mjs";
 export function regionLabel(region) {

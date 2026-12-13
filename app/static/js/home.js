@@ -1,6 +1,6 @@
-import { tr } from "../js/i18n.mjs";
+import { tr } from "./i18n.mjs";
 import { $, api, poll, eventEntries, eventSource } from "./client.mjs";
-import { pageForUrl } from "../js/routes.mjs";
+import { pageForUrl } from "./routes.mjs";
 const pages = {
   integrations: [
     tr("Integrations"),

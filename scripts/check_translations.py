@@ -29,7 +29,6 @@ def check() -> list[str]:
     paths = [
         *ROOT.glob("app/templates/*.html"),
         *ROOT.glob("app/static/js/*"),
-        *ROOT.glob("app/static/core/*"),
         # Integrations keep their own pages and scripts.
         *ROOT.glob("app/core/integrations/*/templates/*.html"),
         *ROOT.glob("app/core/integrations/*/static/*"),

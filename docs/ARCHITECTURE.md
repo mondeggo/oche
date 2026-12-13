@@ -79,8 +79,9 @@ terminals remain iframes inside their own integration pages, but Oche never embe
 another complete Oche application. WLED effects continue in the server-side runtime
 when the browser navigates or reloads. Camera Enhancer uses `/integrations/cameras`,
 with a redirect from the old supervisor query URL. Design tokens live in
-`app/static/css/theme.css`; Home's styles are scoped to `.core-workspace` and map
-those tokens. Modal select menus remain inside the Home scope. The theme manager
+`app/static/css/theme.css`, and every page uses them directly. Browser scripts live
+in `app/static/js/` and stylesheets in `app/static/css/`; Home's styles
+(`home.css`) are scoped to `.core-workspace`. Modal select menus remain inside the Home scope. The theme manager
 uses `/api/ui` on the same origin.
 
 Theme and language belong to each application profile. The profile store is

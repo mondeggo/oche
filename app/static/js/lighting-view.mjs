@@ -1,4 +1,4 @@
-import { tr } from "../js/i18n.mjs";
+import { tr } from "./i18n.mjs";
 
 const editors = new Map();
 let switching = false;

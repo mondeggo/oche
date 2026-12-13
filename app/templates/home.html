@@ -880,12 +880,12 @@
 </div>
 {% endblock %}
 {% block scripts %}
-<script type="module" src="/static/core/app.js"></script>
-<script src="/static/core/select.js" defer></script>
-<script type="module" src="/static/core/wled.js"></script>
-<script type="module" src="/static/core/wled2.js"></script>
-<script type="module" src="/static/core/caller.js"></script>
-<script type="module" src="/static/core/integrations.js"></script>
+<script type="module" src="/static/js/home.js"></script>
+<script src="/static/js/select.js" defer></script>
+<script type="module" src="/static/js/wled.js"></script>
+<script type="module" src="/static/js/wled2.js"></script>
+<script type="module" src="/static/js/caller.js"></script>
+<script type="module" src="/static/js/integrations.js"></script>
 {%- for item in integrations_registry if item.enabled %}{% for script in item.scripts %}
 <script type="module" src="{{ script }}"></script>
 {%- endfor %}{% endfor %}

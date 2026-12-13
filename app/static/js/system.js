@@ -1,5 +1,5 @@
 import { tr } from "./i18n.mjs";
-import { api } from "../core/client.mjs";
+import { api } from "./client.mjs";
 import { metricSeries } from "./metrics.mjs";
 
 const $ = id => document.getElementById(id);

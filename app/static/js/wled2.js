@@ -1,6 +1,6 @@
 import { chooseLightShape, lightShapeNames, registerLightingEditor } from "./lighting-view.mjs";
-import { tr } from "../js/i18n.mjs";
-import { notice, page, registerProfileEditor, profileChanging } from "./app.js";
+import { tr } from "./i18n.mjs";
+import { notice, page, registerProfileEditor, profileChanging } from "./home.js";
 import { $, api, fitPanel, poll, simulationFace, simulationGame, simulationPixel } from "./client.mjs";
 import { sourceControls } from "./sources.mjs";
 

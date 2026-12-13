@@ -3,14 +3,14 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-import { api, eventEntries, callerTestState, fitPanel } from "../app/static/core/client.mjs";
-import { sourceEnabled } from "../app/static/core/sources.mjs";
+import { api, eventEntries, callerTestState, fitPanel } from "../app/static/js/client.mjs";
+import { sourceEnabled } from "../app/static/js/sources.mjs";
 import { engineHealth, localEventsHealth, localHealth, manualHealth, syncHealthRows } from "../app/static/js/health.mjs";
 // The Autodarts integration contributes its event health to one engine indicator.
 import { cloudHealth } from "../app/core/integrations/autodarts/static/health.mjs";
-import { CELLS, ORDER as FOOTBALL_ORDER, cellOutline, cellPosition, cellDart, pitchPoint, goalNet } from "../app/static/core/football-pitch.mjs";
-import { dartRegion, pitchPosition } from "../app/static/core/football.mjs";
-import { WDF_RINGS, boardMarkup, boardPoint, checkout, cricketMarks, funnyName, hitKey, hitRegion, nextStarter, playerStats, seats, targetBeds, targetHints, targetLabel } from "../app/static/core/game.mjs";
+import { CELLS, ORDER as FOOTBALL_ORDER, cellOutline, cellPosition, cellDart, pitchPoint, goalNet } from "../app/static/js/football-pitch.mjs";
+import { dartRegion, pitchPosition } from "../app/static/js/football.mjs";
+import { WDF_RINGS, boardMarkup, boardPoint, checkout, cricketMarks, funnyName, hitKey, hitRegion, nextStarter, playerStats, seats, targetBeds, targetHints, targetLabel } from "../app/static/js/game.mjs";
 
 function appearanceContext(messages = {}, fetcher = async () => ({ ok: true,
   json: async () => ({ theme: "dark", language: "en", profile_id: "default" }) })) {
@@ -487,7 +487,7 @@ test("Caller test explains missing and installing voice states", () => {
 
 
 test("simulation draws matrix scores without a connected controller", async () => {
-  const { simulationFace } = await import("../app/static/core/client.mjs");
+  const { simulationFace } = await import("../app/static/js/client.mjs");
   const matrix = { width: 16, height: 16, rotation: 0 };
   const start = simulationFace(matrix, 501);
   const thrown = simulationFace(matrix, 321);
@@ -504,7 +504,7 @@ test("simulation draws matrix scores without a connected controller", async () =
 
 
 test("simulated players start at 501, alternate visits and restore a bust", async () => {
-  const { simulationGame } = await import("../app/static/core/client.mjs");
+  const { simulationGame } = await import("../app/static/js/client.mjs");
   const steps = simulationGame();
   assert.equal(steps[0].local_remaining, 501);
   assert.equal(steps[0].opponent_remaining, 501);
@@ -519,7 +519,7 @@ test("simulated players start at 501, alternate visits and restore a bust", asyn
 });
 
 test("rainbow spans LEDs and moves over time without a brightness pulse", async () => {
-  const { simulationPixel } = await import("../app/static/core/client.mjs");
+  const { simulationPixel } = await import("../app/static/js/client.mjs");
   const style = { effect: 9, color: "#ffffff", brightness: 128 };
   const first = simulationPixel(style, 0, 0, 48);
   assert.notEqual(first.color, simulationPixel(style, 0, 24, 48).color);
@@ -532,7 +532,7 @@ test("rainbow spans LEDs and moves over time without a brightness pulse", async 
 
 
 test("opponent throws in every completed simulated round", async () => {
-  const { simulationGame } = await import("../app/static/core/client.mjs");
+  const { simulationGame } = await import("../app/static/js/client.mjs");
   const steps = simulationGame();
   for (const round of [1, 2, 3]) {
     const darts = steps.filter(step => step.round === round && step.player === 1

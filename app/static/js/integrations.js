@@ -1,4 +1,4 @@
-import { tr } from "../js/i18n.mjs";
+import { tr } from "./i18n.mjs";
 import { api, poll } from "./client.mjs";
 
 // Switches for the integrations that registers themselves, and their engine status.

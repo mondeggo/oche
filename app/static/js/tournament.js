@@ -1,5 +1,5 @@
 import { $, api, poll } from "./client.mjs";
-import { tr } from "../js/i18n.mjs";
+import { tr } from "./i18n.mjs";
 
 const formatLabels = { single: "Single elimination", double: "Double elimination", swiss: "Swiss rounds", swiss_elimination: "Swiss + elimination" };
 const stageLabels = { swiss: "Swiss rounds", upper: "Upper bracket", lower: "Lower bracket", final: "Grand final", reset: "Grand final reset" };

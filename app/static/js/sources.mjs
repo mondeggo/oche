@@ -1,4 +1,4 @@
-import { tr } from "../js/i18n.mjs";
+import { tr } from "./i18n.mjs";
 /* Shared source switches; each integration keeps its own save workflow. */
 export function sourceEnabled(config, source = "cloud") {
   return config?.[source === "local" ? "run_on_local" : "run_on_cloud"] !== false;

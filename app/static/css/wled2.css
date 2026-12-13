@@ -38,7 +38,7 @@
 .core-workspace #w2-canvas .w2-pending-wire { fill: none; stroke: #53c7bd; stroke-width: 3; stroke-dasharray: 8 5; pointer-events: none; }
 .core-workspace #w2-canvas .w2-wire-target:hover .w2-selection { stroke: #53c7bd; }
 .core-workspace #w2-canvas .w2-wire-target { cursor: crosshair; }
-.core-workspace .w2-canvas-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--muted); padding: 12px 2px; }
+.core-workspace .w2-canvas-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--fg-dim); padding: 12px 2px; }
 .core-workspace .w2-objects { display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--border); padding-top: 12px; }
 .core-workspace .w2-objects button { font-size: 12px; padding: 5px 9px; }
 .core-workspace .w2-objects [aria-pressed="true"] { border-color: var(--w2-accent); }
@@ -106,11 +106,11 @@
 .core-workspace .w2-topbar-status .check-label { margin-top: 8px; font-size: 13px; font-weight: 600; cursor: help; }
 .core-workspace .w2-save-actions { margin-top: 0; gap: 12px; }
 .core-workspace .w2-save-actions .check-label { font-size: 13px; }
-.core-workspace .save-state { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 150px; padding: 5px 12px; border-radius: 999px; background: var(--badge); color: var(--badge-text); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.core-workspace .save-state { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 150px; padding: 5px 12px; border-radius: 999px; background: var(--surface-2); color: var(--fg-dim); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .core-workspace .save-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.core-workspace .save-state[data-state="saved"] { background: var(--success); color: var(--success-text); }
-.core-workspace .save-state[data-state="dirty"] { background: var(--warning); color: var(--warning-text); }
-.core-workspace .save-state[data-state="conflict"] { background: var(--danger-soft); color: var(--error); }
+.core-workspace .save-state[data-state="saved"] { background: var(--success-soft); color: var(--success-bright); }
+.core-workspace .save-state[data-state="dirty"] { background: var(--warning-soft); color: var(--warning-fg); }
+.core-workspace .save-state[data-state="conflict"] { background: var(--danger-soft); color: var(--danger-bright); }
 
 .wled-view-switch { display: flex; gap: 4px; margin-bottom: 16px; }
 .core-workspace .wled-view-switch button[aria-pressed="true"] { background: var(--selected-bg); color: var(--selected-fg); border-color: var(--primary); }

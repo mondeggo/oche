@@ -18,8 +18,8 @@ def test_unconfigured_startup_and_configuration_persistence(settings):
     app = create_app(settings, transport=httpx.MockTransport(unexpected_request))
     with TestClient(app) as client:
         assert client.get("/").status_code == 200
-        assert client.get("/static/core/app.js").status_code == 200
-        assert client.get("/static/core/app.js").headers["cache-control"] == "no-cache"
+        assert client.get("/static/js/home.js").status_code == 200
+        assert client.get("/static/js/home.js").headers["cache-control"] == "no-cache"
         assert client.get("/").headers["cache-control"] == "no-cache"
         assert client.get("/healthz").json()["status"] == "ok"
         assert client.get("/readyz").status_code == 503

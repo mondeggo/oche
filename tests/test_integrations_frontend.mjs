@@ -3,12 +3,12 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import vm from "node:vm";
 import test from "node:test";
-import { sourceControls } from "../app/static/core/sources.mjs";
-import { callerTestState, eventSource } from "../app/static/core/client.mjs";
+import { sourceControls } from "../app/static/js/sources.mjs";
+import { callerTestState, eventSource } from "../app/static/js/client.mjs";
 import { canonicalUrl, homeRoutes, isHome, pageForUrl } from "../app/static/js/routes.mjs";
 import { metricSeries } from "../app/static/js/metrics.mjs";
 
-const core = new URL("../app/static/core/", import.meta.url);
+const scripts = new URL("../app/static/js/", import.meta.url);
 
 test("legacy links resolve to direct routes", () => {
   const base = "http://localhost:8180/";
@@ -126,7 +126,7 @@ function scriptContext(file, api = async () => ({}), overrides = {}) {
     ...overrides,
   });
   // Execute the actual browser module with its imported dependencies supplied above.
-  const code = readFileSync(new URL(file, core), "utf8").replace(/^import[\s\S]*?;\r?\n/gm, "");
+  const code = readFileSync(new URL(file, scripts), "utf8").replace(/^import[\s\S]*?;\r?\n/gm, "");
   context.document.getElementById ||= $;
   vm.runInContext(code, context);
   return { context, $, polls, editors };
@@ -135,7 +135,7 @@ function scriptContext(file, api = async () => ({}), overrides = {}) {
 test("metrics settings save numeric choices, hide disabled charts and preserve rejected edits", async () => {
   let config = { enabled: true, retention_minutes: 60, sample_seconds: 30 }, reject = false;
   const changes = [];
-  const { context, $ } = scriptContext("../js/system.js", async (path, method, body) => {
+  const { context, $ } = scriptContext("system.js", async (path, method, body) => {
     if (path === "/system/status") return { cpu_percent: 10, mem_percent: 20, disk_percent: 30, uptime_s: 3600 };
     assert.equal(path, "/system/history");
     if (method === "PUT") {
@@ -169,7 +169,7 @@ test("metrics settings save numeric choices, hide disabled charts and preserve r
 
 test("every Home JavaScript module parses, including Visual WLED and integrations", () => {
   const integrations = new URL("../app/core/integrations/", import.meta.url);
-  const folders = [core, ...readdirSync(integrations, { withFileTypes: true })
+  const folders = [scripts, ...readdirSync(integrations, { withFileTypes: true })
     .filter(entry => entry.isDirectory()).map(entry => new URL(`${entry.name}/static/`, integrations))
     .filter(folder => existsSync(folder))];
   for (const folder of folders) {
@@ -423,7 +423,7 @@ test("Play can start the selected stopped engine without changing its radio sele
     api: async (path, method) => { calls.push([path, method]); engine.status = 'running'; return data; },
     refresh: async () => { context.renderEngineStart(data); },
   });
-  const source = readFileSync(new URL('local.js', core), 'utf8');
+  const source = readFileSync(new URL('local.js', scripts), 'utf8');
   vm.runInContext(source.slice(source.indexOf('let startingEngine = false;'),
     source.indexOf("document.querySelectorAll('input[name=\"names\"]')")), context);
   context.renderEngineStart(data);
@@ -449,7 +449,7 @@ test("changing WLED views saves both drafts before loading and never discards a 
     window: { ocheNavigate: path => calls.push(path) },
     tr: value => value,
   });
-  const source = readFileSync(new URL("lighting-view.mjs", core), "utf8")
+  const source = readFileSync(new URL("lighting-view.mjs", scripts), "utf8")
     .replace(/^import .+;\r?\n/gm, "").replace(/^export /gm, "");
   vm.runInContext(source, context);
   const ring = { id: 0, length: 40 };
@@ -479,7 +479,7 @@ test("changing WLED views saves both drafts before loading and never discards a 
 });
 
 test("manual dart entry follows the current human visit and rejects closed or automatic turns", () => {
-  const source = readFileSync(new URL("local.js", core), "utf8");
+  const source = readFileSync(new URL("local.js", scripts), "utf8");
   const context = vm.createContext({ TV: false, isBot: player => Boolean(player?.bot || player?.auto || player?.difficulty) });
   vm.runInContext(source.slice(source.indexOf("function manualEntry("), source.indexOf("function renderMatch(")), context);
   const game = { active: true, options: { input: "manual", players: [{ name: "Player 1" }] },
@@ -520,7 +520,7 @@ test("tournament polling preserves setup and a completed active detail returns t
   const context = vm.createContext({ $, tr: text => text, formatLabels: { single: "Single elimination" },
     element: (tag, text) => ({ tag, text, children: [], append(...children) { this.children.push(...children); } }),
     window: { ocheNavigate: url => redirects.push(url) } });
-  const source = readFileSync(new URL("tournament.js", core), "utf8");
+  const source = readFileSync(new URL("tournament.js", scripts), "utf8");
   vm.runInContext('let saved = null, signature = "";\n' +
     source.slice(source.indexOf("function render(result)"), source.indexOf("async function refresh()")), context);
   context.renderList({ tournaments: [] });
@@ -559,7 +559,7 @@ test("checkout hints remain unthrown slots and preserve manual entry", () => {
   }
   const tr = (text, values = {}) => text.replace(/\{(\d+)\}/g, (_, key) => values[key]);
   const context = vm.createContext({ document: { createElement: node }, tr });
-  const source = readFileSync(new URL("local.js", core), "utf8");
+  const source = readFileSync(new URL("local.js", scripts), "utf8");
   vm.runInContext(source.slice(source.indexOf("function dartSlot("), source.indexOf("function playerCard(")), context);
   const next = context.dartSlot(null, 1, false, true, "T20");
   assert.equal(next.dataset.empty, "true");

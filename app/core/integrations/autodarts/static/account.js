@@ -1,6 +1,6 @@
 import { tr } from "/static/js/i18n.mjs";
-import { $, api } from "/static/core/client.mjs";
-import { action, notice } from "/static/core/app.js";
+import { $, api } from "/static/js/client.mjs";
+import { action, notice } from "/static/js/home.js";
 
 // The Autodarts account on Home: sign-in, board choice and the cloud connection.
 // Home sends its status in an "oche:status" event; this module renders its own parts.
