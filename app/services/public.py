@@ -79,3 +79,14 @@ def client(connection: HTTPConnection) -> str:
     """Who is asking: the guest's own address through Cloudflare, else the direct peer."""
     forwarded = connection.headers.get("cf-connecting-ip", "")
     return forwarded or (connection.client.host if connection.client else "")
+
+
+# The home page joins with a POST of the code to the game's /j, from its own origin.
+JOIN = "/j"
+
+
+def joins_from_home(connection: HTTPConnection, method: str) -> bool:
+    """The one change another site may ask for: joining, from the configured home page."""
+    saved = load()
+    return (method == "POST" and connection.url.path == JOIN and bool(saved.home and saved.host)
+            and connection.headers.get("origin") == f"https://{saved.home}")

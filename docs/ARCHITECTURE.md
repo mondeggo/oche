@@ -49,6 +49,8 @@ middleware never treats such a request as the owner: it reaches only static file
 and, with an organiser's cookie, the organiser's pages and the reads and writes they
 use. Join codes start with the configured game digit, so the separate home page can
 route codes to the right game; wrong codes are limited per client and renew the code.
+Cross-origin changes stay refused, except the home page's own join: a POST to `/j`
+whose `Origin` is exactly `https://<home>` (`public.joins_from_home`).
 
 Integrations that install and run a program live in their own package under
 `app/core/integrations/<id>/`, with their routes, templates (`<id>/<name>.html`)

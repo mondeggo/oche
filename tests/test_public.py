@@ -119,3 +119,18 @@ def test_wrong_codes_wait_a_minute_and_then_renew_the_code(application):
             internet(application, **{"cf-connecting-ip": f"198.51.100.{index}"}).post("/j", data={"code": wrong})
         # The count starts again once the TV has a new code.
         assert guests.sessions.wrong == 0
+
+
+def test_the_home_page_joins_from_its_own_origin_only(application):
+    with TestClient(application) as owner:
+        code = owner.get("/api/tv/session").json()["code"]
+        home = {"origin": "https://tnq.ch", "sec-fetch-site": "same-site"}
+        # Before public access is set, another site cannot join.
+        assert internet(application, **home).post("/j", data={"code": code}).status_code == 403
+        owner.put("/api/public", json={"home": "tnq.ch", "host": "darts.tnq.ch"})
+        other = internet(application, origin="https://evil.example")
+        assert other.post("/j", data={"code": code}).status_code == 403
+        # Only joining: the home page's origin changes nothing else.
+        assert internet(application, **home).post("/api/local/stop", json={}).status_code in (403, 404)
+        joined = internet(application, **home).post("/j", data={"code": code}, follow_redirects=False)
+        assert joined.status_code == 303 and joined.headers["location"] == "/tv/guest"

@@ -31,7 +31,7 @@ from app.navigation import home_routes
 from app.routers import access, config, engines, notice, panels, system, updates
 from app.security import same_origin
 from app.services import engines as detection_engines
-from app.services import system_metrics
+from app.services import public, system_metrics
 from app.services.access import AccessMiddleware
 from app.services.local_https import LocalHTTPS
 from app.services.metrics_history import HistoryConfig, MetricsHistory
@@ -104,7 +104,7 @@ def create_app(
         for guard in guards:
             if (refused := guard(request)) is not None:
                 return refused
-        if request.method not in {"GET", "HEAD", "OPTIONS"}:
+        if request.method not in {"GET", "HEAD", "OPTIONS"} and not public.joins_from_home(request, request.method):
             origin = request.headers.get("origin")
             if (
                 origin is not None
