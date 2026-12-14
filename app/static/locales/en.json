@@ -1766,5 +1766,10 @@
   "BULL": "BULL",
   "Right in the middle!": "Right in the middle!",
   "Bullseye!": "Bullseye!",
-  "Animated emoji: Noto Emoji by Google, CC BY 4.0.": "Animated emoji: Noto Emoji by Google, CC BY 4.0."
+  "Animated emoji: Noto Emoji by Google, CC BY 4.0.": "Animated emoji: Noto Emoji by Google, CC BY 4.0.",
+  "Each player starts on 501 (or 301 or 701) and subtracts every visit's points. Reach exactly zero to win the leg; with double out the last dart must be a double or the bull, and going below zero is a bust that cancels the visit. Options: double in, legs and sets, and a bull-off for who starts.": "Each player starts on 501 (or 301 or 701) and subtracts every visit's points. Reach exactly zero to win the leg; with double out the last dart must be a double or the bull, and going below zero is a bust that cancels the visit. Options: double in, legs and sets, and a bull-off for who starts.",
+  "How to play": "How to play",
+  "How to play {name}": "How to play {name}",
+  "Legs and sets · Saved on this device": "Legs and sets · Saved on this device",
+  "Play this game": "Play this game"
 }

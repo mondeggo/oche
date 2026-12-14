@@ -1766,5 +1766,10 @@
   "BULL": "BULL",
   "Right in the middle!": "Mesmo no centro!",
   "Bullseye!": "Na mosca!",
-  "Animated emoji: Noto Emoji by Google, CC BY 4.0.": "Emojis animados: Noto Emoji da Google, CC BY 4.0."
+  "Animated emoji: Noto Emoji by Google, CC BY 4.0.": "Emojis animados: Noto Emoji da Google, CC BY 4.0.",
+  "Each player starts on 501 (or 301 or 701) and subtracts every visit's points. Reach exactly zero to win the leg; with double out the last dart must be a double or the bull, and going below zero is a bust that cancels the visit. Options: double in, legs and sets, and a bull-off for who starts.": "Cada jogador começa em 501 (ou 301 ou 701) e subtrai os pontos de cada visita. Chegue exatamente a zero para ganhar a partida; com saída dupla, o último dardo tem de ser um duplo ou o bull, e ficar abaixo de zero é um bust que anula a visita. Opções: entrada dupla, partidas e sets, e um bull-off para decidir quem começa.",
+  "How to play": "Como jogar",
+  "How to play {name}": "Como jogar {name}",
+  "Legs and sets · Saved on this device": "Partidas e sets · Guardado neste dispositivo",
+  "Play this game": "Jogar este jogo"
 }

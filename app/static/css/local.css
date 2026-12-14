@@ -51,7 +51,7 @@ button.game-mode .game-tag { border-color: var(--outline); background: var(--lim
 button.game-mode .game-tag[data-tag="practice"] { background: var(--cyan); }
 button.game-mode .game-tag[data-tag="party"] { background: var(--yellow); }
 button.game-mode .game-tag[data-tag="arcade"] { background: var(--coral); }
-.game-modes > .game-mode[aria-disabled="true"] .game-tag { border-color: var(--border-strong); background: var(--surface-2); color: var(--fg-dim); }
+.game-modes .game-mode[aria-disabled="true"] .game-tag { border-color: var(--border-strong); background: var(--surface-2); color: var(--fg-dim); }
 
 /* Match setup */
 .game-back {
@@ -373,3 +373,12 @@ a.game-back { border: var(--line-width) solid var(--outline); border-radius: 999
 .player-claim[data-state="linked"] { background: var(--success-soft); color: var(--success-bright); box-shadow: none; opacity: 1; }
 .player-claim[data-state="taken"] { background: var(--warning-soft); color: var(--warning-fg); }
 input[aria-invalid="true"] { border-color: var(--warning) !important; }
+
+/* Each game card has an "i" in its corner that opens the game's rules. */
+.game-mode-wrap { position: relative; display: grid; }
+.game-mode-wrap[hidden] { display: none; }
+.game-mode-wrap > .game-mode { padding-bottom: 36px; }
+.game-mode-info { position: absolute; right: 12px; bottom: 10px; width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%; background: var(--surface-2); color: var(--fg); font-family: Georgia, serif; font-style: italic; font-size: .95rem; box-shadow: none; }
+.game-mode-info:hover:not(:disabled) { background: var(--surface-hover); }
+.game-rules-dialog { max-width: 520px; }
+.game-rules-dialog #local-rules-text { margin: 12px 0 20px; line-height: 1.55; }

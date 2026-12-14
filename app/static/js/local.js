@@ -23,7 +23,8 @@ const ROUND_MODES = ["countup", "bobs27", "shanghai"];
 /* The title, setup line and rules of each mode. */
 function modeInfo(mode) {
   return {
-    x01: ["X01", tr("One leg · Single in · Saved on this device"), ""],
+    x01: ["X01", tr("Legs and sets · Saved on this device"),
+      tr("Each player starts on 501 (or 301 or 701) and subtracts every visit's points. Reach exactly zero to win the leg; with double out the last dart must be a double or the bull, and going below zero is a bust that cancels the visit. Options: double in, legs and sets, and a bull-off for who starts.")],
     football: [tr("Football"), tr("Two players · Three darts per turn · Saved on this device"),
       tr("Move the shared ball between neighbouring regions. Player 1 attacks D6; Player 2 attacks D11. After a goal, the conceding player kicks off with three fresh darts.")],
     cricket: ["Cricket", tr("15 to 20 and the bull · Saved on this device"),
@@ -733,7 +734,7 @@ document.querySelectorAll("[data-mode]").forEach(button => button.addEventListen
 function filterModes(category) {
   for (const pill of document.querySelectorAll(".game-filter")) pill.setAttribute("aria-pressed", String(pill.dataset.filter === category));
   $("game-modes").querySelector(".game-filters").dataset.active = String(Boolean(category));
-  for (const card of $("game-modes").querySelectorAll(".game-mode")) card.hidden = Boolean(category) && card.dataset.category !== category;
+  for (const card of $("game-modes").querySelectorAll(".game-mode-wrap")) card.hidden = Boolean(category) && card.dataset.category !== category;
   try { localStorage.setItem("oche.play.category", category); } catch (_) { /* Keep it for this visit. */ }
 }
 let savedCategory = "";
@@ -749,6 +750,22 @@ document.addEventListener("click", event => {
   }
 });
 $("local-back").addEventListener("click", () => { choosing = false; show("modes"); });
+/* The "i" on a game card: its rules, and a button to set it up. */
+let rulesMode = null;
+for (const button of document.querySelectorAll("[data-rules]")) {
+  button.addEventListener("click", () => {
+    rulesMode = button.dataset.rules;
+    const [title, setup, rules] = modeInfo(rulesMode);
+    $("local-rules-title").textContent = title;
+    $("local-rules-setup").textContent = setup;
+    $("local-rules-text").textContent = rules;
+    $("local-rules-dialog").showModal();
+  });
+}
+$("local-rules-dialog").addEventListener("close", () => {
+  if ($("local-rules-dialog").returnValue === "play" && rulesMode) document.querySelector(`[data-mode="${rulesMode}"]`)?.click();
+  $("local-rules-dialog").returnValue = "";
+});
 $("local-add-player").addEventListener("click", () => addPlayer()?.select());
 $("local-add-bot").addEventListener("click", () => openBots());
 $("local-bot-dialog").addEventListener("close", closeBots);

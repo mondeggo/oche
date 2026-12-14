@@ -4,8 +4,9 @@
 <span class="game-mode-head"><span class="game-mode-name">{{ name }}</span><span class="game-tag" data-tag="{{ tag }}">{{ label if key else _("Coming soon") }}</span></span>
 <span class="game-mode-text">{{ text }}</span>
 {%- endset -%}
-{%- if key %}<button type="button" class="game-mode" data-mode="{{ key }}" data-category="{{ tag }}">{{ body }}</button>
-{%- else %}<div class="game-mode" aria-disabled="true" data-category="{{ tag }}">{{ body }}</div>{% endif -%}
+{%- if key %}<div class="game-mode-wrap" data-category="{{ tag }}"><button type="button" class="game-mode" data-mode="{{ key }}" data-category="{{ tag }}">{{ body }}</button>
+<button type="button" class="game-mode-info" data-rules="{{ key }}" aria-haspopup="dialog" aria-label="{{ _('How to play {name}', name=name) }}" title="{{ _('How to play') }}">i</button></div>
+{%- else %}<div class="game-mode-wrap" data-category="{{ tag }}"><div class="game-mode" aria-disabled="true" data-category="{{ tag }}">{{ body }}</div></div>{% endif -%}
 {%- endmacro -%}
 {%- macro choice(name, value, label, checked=False) -%}
 <label class="game-choice"><input type="radio" name="{{ name }}" value="{{ value }}"{{ ' checked' if checked }}><span>{{ label }}</span></label>
@@ -279,6 +280,14 @@
   </dialog>
 </section>
 </div>
+<dialog id="local-rules-dialog" class="game-dialog game-rules-dialog" aria-labelledby="local-rules-title">
+  <form method="dialog">
+    <div class="card-head"><h2 id="local-rules-title"></h2><button type="submit" class="icon-button" aria-label="{{ _('Close') }}">✕</button></div>
+    <p id="local-rules-setup" class="hint"></p>
+    <p id="local-rules-text"></p>
+    <div class="btn-row"><button type="submit" value="play" id="local-rules-play">{{ _("Play this game") }}</button></div>
+  </form>
+</dialog>
 <template id="local-player-row"><li><input type="text" maxlength="60" autocomplete="off"><button type="button" class="game-bot-level" hidden></button><button type="button" class="btn-neutral game-remove">✕</button></li></template>
 {% endblock %}
 {% block scripts %}<script type="module" src="/static/js/local.js"></script>
