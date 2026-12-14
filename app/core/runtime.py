@@ -1,4 +1,5 @@
 import asyncio
+from collections.abc import Callable
 
 import httpx
 
@@ -32,7 +33,7 @@ class Runtime:
             settings.data_dir, http, self.bus, self.board_url, gated=self.engine_gates_first_dart
         )
         self.tournaments = Tournaments(settings.data_dir, self.local)
-        self.detection = LocalDetection(http, self.board_url)
+        self.detection = LocalDetection(http, self.board_url, self.engine_asleep_check)
         # Game sources come from switched-on integrations, such as Autodarts Play.
         self.sources: dict = {}
         self.source_tasks: dict[str, asyncio.Task] = {}
@@ -105,19 +106,39 @@ class Runtime:
         await self.wake_engine(new_game=True)
         return status
 
-    def local_engine(self) -> tuple[Engine | None, str]:
-        """The chosen vision engine and its URL while a game reads it, if Oche runs it.
+    def board_engine(self) -> tuple[Engine | None, str]:
+        """The chosen vision engine and its URL, if Oche runs it on this machine.
 
-        Only an engine Oche runs on this machine is driven, never a detector set with
+        Only an engine Oche runs is driven, never a detector set with
         OCHE_CORE_LOCAL_AUTODARTS_URL.
         """
-        if not (self.local.active and self.local.saved.options.input == "autodarts"):
-            return None, ""
         item = registry.get(engines.chosen())
         url = self.board_url()
         if not item or not item.engine or not item.port or url != f"http://127.0.0.1:{item.port}":
             return None, url
         return item.engine, url
+
+    def local_engine(self) -> tuple[Engine | None, str]:
+        """The chosen vision engine and its URL while a game reads it, if Oche runs it."""
+        if not (self.local.active and self.local.saved.options.input == "autodarts"):
+            return None, ""
+        return self.board_engine()
+
+    def engine_asleep_check(self) -> Callable | None:
+        engine = self.board_engine()[0]
+        return engine.asleep if engine else None
+
+    async def wake_board_engine(self) -> bool:
+        """Wake the chosen engine before a game, such as when a game is chosen in Play."""
+        engine, url = self.board_engine()
+        if engine is None or engine.wake is None:
+            return False
+        try:
+            woke = bool(await engine.wake(self.http, url))
+        except (httpx.HTTPError, ValueError):
+            woke = False
+        self.detection.stale()
+        return woke
 
     def engine_gates_first_dart(self) -> bool:
         engine = self.local_engine()[0]

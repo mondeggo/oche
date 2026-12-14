@@ -35,6 +35,15 @@ async def live(request: Request):
         return {"board": runtime.local.live, "readiness": runtime.detection.status()}
 
 
+@router.post("/wake")
+async def wake(request: Request):
+    """Wake a vision engine in standby, so its cameras are ready by the time a game starts."""
+    runtime = request.app.state.runtime
+    woke = await runtime.wake_board_engine()
+    await runtime.detection.check(engines.process_status())
+    return {"woke": woke, "readiness": runtime.detection.status()}
+
+
 @router.post("/start")
 async def start(options: LocalOptions, request: Request):
     return await request.app.state.runtime.start_local(options)

@@ -1832,5 +1832,8 @@
   "Enter a domain name, such as example.com.": "Saisissez un nom de domaine, par exemple example.com.",
   "The game number is one digit.": "Le numéro du jeu est un seul chiffre.",
   "Enter both addresses, or neither.": "Saisissez les deux adresses, ou aucune.",
-  "Too many wrong codes. Wait a minute and try again.": "Trop de codes erronés. Attendez une minute et réessayez."
+  "Too many wrong codes. Wait a minute and try again.": "Trop de codes erronés. Attendez une minute et réessayez.",
+  "Standby": "En veille",
+  "Wake detection": "Réveiller la détection",
+  "The vision engine is in standby. It wakes when a game starts.": "Le moteur de vision est en veille. Il se réveille au lancement d'une partie."
 }

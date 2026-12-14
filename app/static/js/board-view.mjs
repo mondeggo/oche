@@ -7,9 +7,10 @@ const SVG = "http://www.w3.org/2000/svg";
 
 // Before a game: whether the chosen vision engine is detecting.
 export const READINESS = { detecting: "Ready", starting: "Starting", calibrating: "Calibrating", waiting: "Waiting",
-  stopped: "Stopped", unavailable: "Unavailable" };
+  standby: "Standby", stopped: "Stopped", unavailable: "Unavailable" };
+// Standby is not a fault: the engine wakes with the next game.
 export const READY_TONE = { detecting: "badge-green", starting: "badge-yellow", calibrating: "badge-yellow",
-  waiting: "badge-yellow", stopped: "badge-red", unavailable: "badge-red" };
+  waiting: "badge-yellow", standby: "", stopped: "badge-red", unavailable: "badge-red" };
 
 export function dartSlot(dart, index, latest, next = false, hint = null, football = false, bullup = false, removable = false, caption = tr("Suggested")) {
   const slot = document.createElement("li");

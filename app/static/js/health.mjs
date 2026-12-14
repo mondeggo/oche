@@ -1,6 +1,7 @@
 import { tr as defaultTranslate } from "./i18n.mjs";
 /* Status descriptions shared by the sidebar and its checks. */
 export function localHealth(detector, tr = defaultTranslate) {
+  if (detector?.state === "standby") return ["neutral", tr("Standby"), tr(detector.reason)];
   const tone = detector?.detecting ? "good"
     : ["starting", "calibrating", "waiting"].includes(detector?.state) ? "warn" : "bad";
   return [tone, detector?.detecting ? tr("Detecting") : tr("Not detecting"),

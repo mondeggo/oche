@@ -87,8 +87,11 @@ class Engine:
     scores: bool  # Whether Play can score darts from it yet.
     note: str = ""  # Shown when it cannot score.
     # async (http, url) -> bool: start an engine that sleeps between games, such as
-    # OcheCore's standby. Play calls it only while a game reads this engine.
+    # OcheCore's standby. A game, choosing one in Play, or Play's wake button call it.
     wake: Callable | None = None
+    # async (http, url) -> bool: whether the engine sleeps, so Play shows standby rather
+    # than a stopped engine; it wakes with the next game.
+    asleep: Callable | None = None
     # async (http, url) -> bool: when a game starts, drop darts the engine still lists
     # from before the game but that are not on the board. Runs beside the game.
     prepare: Callable | None = None

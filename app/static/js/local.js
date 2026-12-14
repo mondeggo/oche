@@ -55,6 +55,8 @@ let working = false;
 let revision = "";
 let generation = 0;
 let choosing = false;
+// The vision engine's readiness before a game, such as standby.
+let engineReadiness = null;
 let prefilled = false;
 // The roster row whose bot level the dialog changes, or null to add a bot.
 let editingBot = null;
@@ -287,6 +289,8 @@ function renderDetector(value) {
   $("local-detector").className = `badge ${manual ? "badge-green" : TONE[detector.state] || ""}`.trim();
   // The game's detector only reads the board during a game, so setup shows the engine's readiness.
   const ready = value.readiness;
+  engineReadiness = ready?.state;
+  $("local-engine-wake").hidden = value.active || ready?.state !== "standby";
   const setup = value.active || !ready ? [label, TONE[detector.state], ""]
     : [tr(READINESS[ready.state] || "Waiting"), READY_TONE[ready.state], tr(ready.reason)];
   $("local-setup-detector").textContent = setup[0];
@@ -737,7 +741,23 @@ function setupOptions() {
   };
 }
 
+// An engine in standby wakes once a game is chosen, so its cameras are ready when it starts.
+async function wakeEngine() {
+  try {
+    await api("/api/local/wake", "POST");
+  } catch {
+    // The game start wakes it too.
+  }
+  await refresh();
+}
+$("local-engine-wake").addEventListener("click", async () => {
+  $("local-engine-wake").disabled = true;
+  await wakeEngine();
+  $("local-engine-wake").disabled = false;
+});
+
 document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
+  if (engineReadiness === "standby" && engineChoice() !== "manual") wakeEngine();
   configureMode(button.dataset.mode);
   choosing = true;
   show("setup");

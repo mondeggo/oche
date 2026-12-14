@@ -1832,5 +1832,8 @@
   "Enter a domain name, such as example.com.": "Enter a domain name, such as example.com.",
   "The game number is one digit.": "The game number is one digit.",
   "Enter both addresses, or neither.": "Enter both addresses, or neither.",
-  "Too many wrong codes. Wait a minute and try again.": "Too many wrong codes. Wait a minute and try again."
+  "Too many wrong codes. Wait a minute and try again.": "Too many wrong codes. Wait a minute and try again.",
+  "Standby": "Standby",
+  "Wake detection": "Wake detection",
+  "The vision engine is in standby. It wakes when a game starts.": "The vision engine is in standby. It wakes when a game starts."
 }

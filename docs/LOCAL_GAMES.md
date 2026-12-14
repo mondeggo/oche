@@ -134,13 +134,18 @@ under `detector`.
 
 The one command Oche sends is OcheCore's start. OcheCore closes its cameras after
 its detection standby time (`standby_seconds`, 900 by default), and its
-Autodarts-compatible `/api/state` still reports a running board while they are
-closed. When OcheCore is the vision engine Play uses, a game with vision input
-reads OcheCore's `/api/v1/status` as it starts and every 30 seconds while it runs,
-and sends `{"command": "start"}` to `/api/v1/command` when the state is `stopped`
-or `standby`. Manual games, games with another engine, and a detector set with
-`OCHE_CORE_LOCAL_AUTODARTS_URL` are never woken. A failed wake leaves detection as
-it is. Engines register this through the `wake` field of their `Engine`.
+Autodarts-compatible `/api/state` then reports a board that is not running. Play
+reads OcheCore's `/api/v1/status` to tell standby from a stopped engine: it shows
+"Standby" in a neutral colour instead of a red "Stopped", with a Wake detection
+button. When OcheCore is the vision engine Play uses, Oche sends
+`{"command": "start"}` to `/api/v1/command` when the state is `stopped` or
+`standby`: as soon as a game is chosen in Play (so the cameras are ready when it
+starts), from the Wake detection button (`POST /api/local/wake`), when a game with
+vision input starts, and every 30 seconds while it runs. Looking at Play alone does
+not wake it, so a TV left on Play lets the cameras sleep. Manual games, games with
+another engine, and a detector set with `OCHE_CORE_LOCAL_AUTODARTS_URL` are never
+woken. A failed wake leaves detection as it is. Engines register this through the
+`wake` and `asleep` fields of their `Engine`.
 
 For a detector on another LAN computer, set the following in this project's `.env`
 and restart Oche (recreate the container when using Compose):

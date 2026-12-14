@@ -27,6 +27,11 @@ async def command(http: httpx.AsyncClient, url: str, name: str) -> None:
     response.raise_for_status()
 
 
+async def asleep(http: httpx.AsyncClient, url: str) -> bool:
+    """Whether OcheCore's cameras are closed for standby (or stopped) while it runs."""
+    return (await status(http, url)).get("state") in ASLEEP
+
+
 async def wake(http: httpx.AsyncClient, url: str) -> bool:
     """Send OcheCore's start command when its cameras are stopped or in standby; True if sent."""
     if (await status(http, url)).get("state") not in ASLEEP:

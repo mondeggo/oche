@@ -150,3 +150,45 @@ def live(**changes):
 def test_ochecore_holds_the_first_dart_until_the_board_is_lit_and_empty(snapshot, reason):
     result = hold_reason(snapshot)
     assert result is None if reason is None else reason in result
+
+
+def sleeping_ochecore(calls, state="standby"):
+    """OcheCore in standby: its board API reads stopped, its own status tells why."""
+    current = {"state": state}
+
+    def handler(request):
+        calls.append((request.method, request.url.path))
+        if request.url.path == "/api/v1/status":
+            return httpx.Response(200, json=current)
+        if request.url.path == "/api/v1/command":
+            current["state"] = "running"
+            return httpx.Response(200, json=current)
+        running = current["state"] == "running"
+        return httpx.Response(200, json={"connected": True, "running": running,
+                                         "status": "throw" if running else "stopped", "throws": []})
+
+    return handler
+
+
+def test_standby_reads_as_standby_and_play_can_wake_it(settings, monkeypatch):
+    calls = []
+    monkeypatch.setattr("app.services.engines.chosen", lambda: "ochecore")
+    monkeypatch.setattr("app.services.engines.process_status", lambda: {"status": "running", "pid": 1})
+    with TestClient(create_app(settings, transport=httpx.MockTransport(sleeping_ochecore(calls)))) as client:
+        readiness = client.get("/api/local").json()["readiness"]
+        assert readiness["state"] == "standby" and "wakes when a game starts" in readiness["reason"]
+        assert ("POST", "/api/v1/command") not in calls  # Looking at Play does not wake it.
+        woke = client.post("/api/local/wake", json={}).json()
+        assert woke["woke"] and woke["readiness"]["state"] == "detecting"
+        assert client.post("/api/local/wake", json={}).json()["woke"] is False
+
+
+def test_a_stopped_engine_without_standby_still_reads_as_stopped(settings, monkeypatch):
+    calls = []
+    monkeypatch.setattr("app.services.engines.chosen", lambda: "ochecore")
+    monkeypatch.setattr("app.services.engines.process_status", lambda: {"status": "running", "pid": 1})
+    transport = httpx.MockTransport(lambda request: httpx.Response(
+        200, json={"state": "running"} if request.url.path == "/api/v1/status"
+        else {"connected": True, "running": False, "status": "stopped", "throws": []}))
+    with TestClient(create_app(settings, transport=transport)) as client:
+        assert client.get("/api/local").json()["readiness"]["state"] == "stopped"
