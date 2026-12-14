@@ -302,13 +302,25 @@ when a position is known.
 Input is `autodarts` (default) or `manual`. Manual throw and undo controls are
 disabled for detector input to prevent diverging detection and scoring state.
 
+## X01 legs and sets
+
+X01 in Play is 301, 501 or 701, straight or double in, and straight or double out.
+A match is first to 1–11 legs; with sets, a set goes to the first to that many legs
+and the match to the first to 1–7 sets. A won leg sets `gameWinner` (the
+`leg_win` event); the match-deciding leg also sets `winner` (`match_win`). After a
+won leg, removing the darts or **Next turn** starts the next leg: scores reset,
+the first thrower moves round, and `set`/`leg` advance. Frames report the counts in
+`state` (`legs`, `sets`, `legsToWin`, `setsToWin`). With double in, darts score
+once a double opens the leg; bots aim at double 20 until then.
+
 ## Local tournaments
 
 Open **Tournament** beside **Choose a game** in Play. When no tournament is running,
 new tournament setup opens directly, with **Past tournaments** listed below a divider.
 If one is running, its card appears above the history instead. Enter a tournament name and
-2–32 distinct player names using the numbered player rows (or **Paste player names**), then choose the format and X01 rules. Each match is
-one 301/501 leg, with manual scoring or the vision engine selected in Play. Only
+2–32 distinct player names using the numbered player rows (or **Paste player names**), then choose the format and X01 rules. Every match is
+301, 501 or 701, straight or double in and out, first to 1–11 legs and optionally
+first to 1–7 sets, with manual scoring or the vision engine selected in Play. Only
 one match runs at a time on this board.
 
 - **Single elimination:** one loss eliminates a player. Registration order is the

@@ -1378,7 +1378,7 @@
   "Players in the final bracket": "Spieler in der Endrunde",
   "Scoring": "Punkteerfassung",
   "Selected vision engine": "Ausgewählte Darterkennung",
-  "Each match is one X01 leg. Progress is saved automatically; only one match runs at a time.": "Jedes Match besteht aus einem X01-Leg. Der Fortschritt wird automatisch gespeichert; es läuft immer nur ein Match.",
+  "Every match is X01 to the legs and sets you choose. Progress is saved automatically; only one match runs at a time.": "Jedes Match ist X01 mit den gewählten Legs und Sätzen. Der Fortschritt wird automatisch gespeichert; es läuft immer nur ein Match.",
   "Choose and start your vision engine in Play before using automatic scoring.": "Wähle und starte die Darterkennung unter Spielen, bevor du die automatische Erfassung nutzt.",
   "Create tournament": "Turnier erstellen",
   "Tournament winner": "Turniersieger",
@@ -1640,5 +1640,16 @@
   "Use a PIN of 4 to 12 digits.": "Verwende eine PIN mit 4 bis 12 Ziffern.",
   "Too many attempts. Wait 30 seconds and try again.": "Zu viele Versuche. Warte 30 Sekunden und versuche es erneut.",
   "Wrong PIN. Try again.": "Falsche PIN. Versuche es erneut.",
-  "Enter the access PIN on this device first.": "Gib zuerst auf diesem Gerät die Zugangs-PIN ein."
+  "Enter the access PIN on this device first.": "Gib zuerst auf diesem Gerät die Zugangs-PIN ein.",
+  "{0} wins the leg! Remove the darts for the next leg.": "{0} gewinnt das Leg! Zieh die Darts für das nächste Leg.",
+  "Double in": "Double In",
+  "Double in: darts score once a double opens the leg.": "Double In: Darts zählen erst, nachdem ein Doppel das Leg eröffnet hat.",
+  "First to legs": "Legs zum Sieg",
+  "Leg {0}": "Leg {0}",
+  "Legs {0}": "Legs {0}",
+  "Set {0}": "Satz {0}",
+  "Sets": "Sätze",
+  "Sets {0}": "Sätze {0}",
+  "Straight in": "Straight In",
+  "With sets, a set goes to the first to that many legs and the match to the first to that many sets. 0 sets plays legs only.": "Mit Sätzen gewinnt einen Satz, wer zuerst so viele Legs holt, und das Match, wer zuerst so viele Sätze holt. 0 Sätze spielt nur Legs."
 }

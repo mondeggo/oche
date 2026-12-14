@@ -707,3 +707,70 @@ def test_an_engine_hold_never_arms_a_board_with_darts(tmp_path):
 def test_engines_without_a_hold_arm_on_the_board_api_alone(detected):
     detected.consume_board(flat_board("calibrationFinished", "throw"))
     assert detected.armed
+
+
+def checkout_visit(game, darts):
+    for number, multiplier in darts:
+        hit(game, number, multiplier)
+
+
+def test_legs_and_sets_decide_the_x01_match(tmp_path):
+    game = LocalGames(tmp_path, None, EventBus(capacity=500))
+    game.start(LocalOptions(players=["Alice", "Bob"], input="manual", starting_score=301, legs=2, sets=2))
+    assert game.saved.frame.state["legsToWin"] == 2 and game.saved.frame.state["setsToWin"] == 2
+
+    def win_leg(player_name):
+        # The other player misses until the winner checks out 301 in two visits.
+        while game.saved.frame.players[game.saved.frame.player].name != player_name:
+            hit(game, 0, 1)
+            game.next_turn()
+        checkout_visit(game, [(20, 3), (20, 3), (20, 3)])
+        game.next_turn()
+        while game.saved.frame.players[game.saved.frame.player].name != player_name:
+            hit(game, 0, 1)
+            game.next_turn()
+        checkout_visit(game, [(20, 3), (17, 3), (5, 2)])
+
+    win_leg("Alice")
+    frame = game.saved.frame
+    assert frame.game_winner == 0 and frame.winner == -1 and not game.status()["finished"]
+    assert frame.state["legs"] == [1, 0]
+    assert len(events(game, "leg_win")) == 1 and not events(game, "match_win")
+    with pytest.raises(ConnectionProblem):
+        hit(game)
+    game.next_turn()
+    # The next leg starts afresh and Bob throws first.
+    frame = game.saved.frame
+    assert frame.leg == 1 and frame.game_scores == [301, 301] and frame.players[frame.player].name == "Bob"
+    win_leg("Alice")
+    assert game.saved.frame.state["sets"] == [1, 0] and game.saved.frame.winner == -1
+    game.next_turn()
+    frame = game.saved.frame
+    assert (frame.set, frame.leg) == (1, 0) and game.saved.sets_won == [1, 0] and game.saved.legs_won == [0, 0]
+    win_leg("Alice")
+    game.next_turn()
+    win_leg("Alice")
+    assert game.saved.frame.winner == 0 and game.status()["finished"]
+    assert len(events(game, "match_win")) == 1 and len(events(game, "leg_win")) == 4
+
+
+def test_double_in_scores_only_after_a_double(tmp_path):
+    game = LocalGames(tmp_path, None, EventBus(capacity=500))
+    game.start(LocalOptions(players=["Alice"], input="manual", starting_score=501, double_in=True))
+    checkout_visit(game, [(20, 3), (20, 1), (20, 2)])
+    assert game.saved.frame.game_scores == [461]
+    game.next_turn()
+    # Once open, every dart scores.
+    hit(game, 20, 3)
+    assert game.saved.frame.game_scores == [401]
+
+
+def test_saved_games_from_before_legs_load_as_one_leg(local, tmp_path):
+    data = json.loads((tmp_path / "local-game.json").read_text())
+    for key in ("legs_won", "sets_won", "leg_starter"):
+        data.pop(key)
+    (tmp_path / "local-game.json").write_text(json.dumps(data))
+    restored = LocalGames(tmp_path, None, EventBus(capacity=500))
+    assert restored.saved.legs_won == [0, 0]
+    checkout_visit(restored, [(20, 3)])
+    assert restored.saved.frame.game_scores[0] == 241

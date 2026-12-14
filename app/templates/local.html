@@ -128,10 +128,19 @@
           <div class="game-choices">{{ choice("atc-bull", "off", _("Off"), True) }}{{ choice("atc-bull", "on", _("On")) }}</div>
           <p class="hint">{{ _("Either bull counts after 20.") }}</p></fieldset>
         <fieldset id="local-score-option" class="game-option"><legend>{{ _("Starting score") }}</legend>
-          <div class="game-choices">{{ choice("score", "501", "501", True) }}{{ choice("score", "301", "301") }}</div></fieldset>
+          <div class="game-choices">{{ choice("score", "501", "501", True) }}{{ choice("score", "301", "301") }}{{ choice("score", "701", "701") }}</div></fieldset>
+        <fieldset id="local-in-option" class="game-option"><legend>{{ _("Start") }}</legend>
+          <div class="game-choices">{{ choice("in", "straight", _("Straight in"), True) }}{{ choice("in", "double", _("Double in")) }}</div>
+          <p class="hint">{{ _("Double in: darts score once a double opens the leg.") }}</p></fieldset>
         <fieldset id="local-out-option" class="game-option"><legend>{{ _("Finish") }}</legend>
           <div class="game-choices">{{ choice("out", "double", _("Double out"), True) }}{{ choice("out", "straight", _("Straight out")) }}</div>
           <p class="hint">{{ _("Double out ends the leg on a double or the bull.") }}</p></fieldset>
+        <fieldset id="local-legs-option" class="game-option"><legend>{{ _("Match") }}</legend>
+          <div class="game-steppers">
+            <label>{{ _("First to legs") }} <input id="local-legs" type="number" min="1" max="11" value="1" inputmode="numeric"></label>
+            <label>{{ _("Sets") }} <input id="local-sets" type="number" min="0" max="7" value="0" inputmode="numeric"></label>
+          </div>
+          <p class="hint">{{ _("With sets, a set goes to the first to that many legs and the match to the first to that many sets. 0 sets plays legs only.") }}</p></fieldset>
         <fieldset class="game-option"><legend>{{ _("Player names") }}</legend>
           <div class="game-choices">{{ choice("names", "numbered", _("Numbered"), True) }}{{ choice("names", "random", _("Random")) }}</div>
           <p class="hint">{{ _("Numbered names follow the list: Player 1, Player 2 and so on. Names you type are kept.") }}</p></fieldset>

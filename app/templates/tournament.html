@@ -48,11 +48,14 @@
         <div class="tournament-fields">
           <label id="tournament-rounds-field" hidden>{{ _("Swiss rounds") }}<input id="tournament-rounds" type="number" min="1" max="10" value="3" required></label>
           <label id="tournament-finalists-field" hidden>{{ _("Players in the final bracket") }}<select id="tournament-finalists"></select></label>
-          <label>{{ _("Starting score") }}<select id="tournament-score"><option value="501">501</option><option value="301">301</option></select></label>
+          <label>{{ _("Starting score") }}<select id="tournament-score"><option value="501">501</option><option value="301">301</option><option value="701">701</option></select></label>
+          <label>{{ _("Start") }}<select id="tournament-in"><option value="straight">{{ _("Straight in") }}</option><option value="double">{{ _("Double in") }}</option></select></label>
           <label>{{ _("Finish") }}<select id="tournament-out"><option value="double">{{ _("Double out") }}</option><option value="straight">{{ _("Straight out") }}</option></select></label>
           <label>{{ _("Scoring") }}<select id="tournament-input"><option value="manual">{{ _("Manual") }}</option><option id="tournament-automatic" value="autodarts" disabled>{{ _("Selected vision engine") }}</option></select></label>
+          <label>{{ _("First to legs") }}<input id="tournament-legs" type="number" min="1" max="11" value="1" inputmode="numeric"></label>
+          <label>{{ _("Sets") }}<input id="tournament-sets" type="number" min="0" max="7" value="0" inputmode="numeric"></label>
         </div>
-        <p class="hint">{{ _("Each match is one X01 leg. Progress is saved automatically; only one match runs at a time.") }}</p>
+        <p class="hint">{{ _("Every match is X01 to the legs and sets you choose. Progress is saved automatically; only one match runs at a time.") }}</p>
         <p class="hint">{{ _("Choose and start your vision engine in Play before using automatic scoring.") }} <a href="{{ play_href }}">{{ _("Play") }} →</a></p>
       </div>
       <div class="btn-row"><button id="tournament-edit-players" type="button" class="btn-neutral">← {{ _("Players") }}</button><button id="tournament-create" type="submit">{{ _("Create tournament") }}</button></div>

@@ -65,8 +65,12 @@ class LocalOptions(BaseModel):
     cricket_scoring: Literal["standard", "cutthroat"] = "standard"
     atc_ring: Literal["any", "double", "triple"] = "any"
     atc_bull: bool = False
-    starting_score: Literal[301, 501] = 501
+    starting_score: Literal[301, 501, 701] = 501
+    double_in: bool = False
     double_out: bool = True
+    # X01 matches: first to this many legs, and with sets, first to this many sets of those legs.
+    legs: int = Field(default=1, ge=1, le=11, strict=True)
+    sets: int = Field(default=0, ge=0, le=7, strict=True)
     input: Literal["autodarts", "manual"] = "autodarts"
     bot_speed: Literal["slow", "normal", "fast"] = "normal"
     show_board: bool = True
@@ -140,6 +144,10 @@ class SavedLocalGame(BaseModel):
     active: bool = True
     tournament_id: str | None = None
     tournament_match_id: str | None = None
+    # X01 legs and sets won before the current leg, and who threw first in it.
+    legs_won: list[int] = Field(default_factory=list)
+    sets_won: list[int] = Field(default_factory=list)
+    leg_starter: int = 0
 
     @model_validator(mode="after")
     def valid_frame(self):
@@ -153,6 +161,10 @@ class SavedLocalGame(BaseModel):
             or frame.turns[0].player_id != frame.players[frame.player].id
         ):
             raise ValueError("Invalid saved local game frame")
+        # Games saved before legs and sets played one leg.
+        if len(self.legs_won) != len(frame.players) or len(self.sets_won) != len(frame.players):
+            self.legs_won = [0] * len(frame.players)
+            self.sets_won = [0] * len(frame.players)
         if self.options.mode == "football" and (
             not self.football
             or not self.football_visit
@@ -169,6 +181,42 @@ class SavedLocalGame(BaseModel):
         ):
             raise ValueError("Invalid saved game state")
         return self
+
+
+def match_won(saved: "SavedLocalGame", player: int) -> bool:
+    """Whether winning the current leg also wins the X01 match."""
+    options = saved.options
+    if saved.legs_won[player] + 1 < options.legs:
+        return False
+    return not options.sets or saved.sets_won[player] + 1 >= options.sets
+
+
+def x01_state(options: LocalOptions, legs: list[int], sets: list[int], leg_winner: int) -> dict:
+    """Legs and sets for the scoreboard, counting a leg just won."""
+    legs = list(legs)
+    sets = list(sets)
+    if leg_winner >= 0:
+        legs[leg_winner] += 1
+        if options.sets and legs[leg_winner] >= options.legs:
+            sets[leg_winner] += 1
+    return {"legs": legs, "sets": sets, "legsToWin": options.legs, "setsToWin": options.sets}
+
+
+def next_leg(saved: "SavedLocalGame") -> None:
+    """Count the won leg (and set), then start the next leg; its first thrower moves round."""
+    frame, options, winner = saved.frame, saved.options, saved.frame.game_winner
+    saved.legs_won[winner] += 1
+    frame.leg += 1
+    if options.sets and saved.legs_won[winner] >= options.legs:
+        saved.sets_won[winner] += 1
+        saved.legs_won = [0] * len(frame.players)
+        frame.set += 1
+        frame.leg = 0
+    saved.leg_starter = (saved.leg_starter + 1) % len(frame.players)
+    frame.player, frame.round = saved.leg_starter, 0
+    frame.game_winner = frame.winner = -1
+    frame.game_scores = [options.starting_score] * len(frame.players)
+    frame.state = x01_state(options, saved.legs_won, saved.sets_won, -1)
 
 
 class LocalGames:
@@ -424,9 +472,14 @@ class LocalGames:
             if game
             else {
                 "baseScore": options.starting_score,
+                "inMode": "Double" if options.double_in else "Straight",
                 "outMode": "Double" if options.double_out else "Straight",
+                "legs": options.legs,
+                "sets": options.sets,
             },
         )
+        if options.mode == "x01":
+            frame.state = x01_state(options, [0] * len(players), [0] * len(players), -1)
         self._save(
             SavedLocalGame(
                 options=options,
@@ -438,6 +491,8 @@ class LocalGames:
                 game_visit=game.model_copy(deep=True) if game else None,
                 tournament_id=tournament_id,
                 tournament_match_id=tournament_match_id,
+                legs_won=[0] * len(players),
+                sets_won=[0] * len(players),
             )
         )
         self.bot_due = None
@@ -486,26 +541,33 @@ class LocalGames:
         if saved.game:
             LocalGames._score_game(saved, final)
             return
-        frame, remaining = saved.frame, saved.visit_start
+        frame, remaining, options = saved.frame, saved.visit_start, saved.options
         turn = frame.turns[0]
         turn.busted, turn.finished_at = False, None
         frame.winner = frame.game_winner = -1
+        # With double in, darts score once a double opens the leg; an opened leg is below the start.
+        opened = not options.double_in or saved.visit_start < options.starting_score
         for dart in turn.throws:
+            opened = opened or dart.segment.multiplier == 2
+            if not opened:
+                continue
             remaining -= dart.segment.number * dart.segment.multiplier
             if remaining < 0 or (
-                saved.options.double_out
+                options.double_out
                 and (remaining == 1 or (remaining == 0 and dart.segment.multiplier != 2))
             ):
                 turn.busted = True
                 remaining = saved.visit_start
                 break
             if remaining == 0:
-                frame.winner = frame.game_winner = frame.player
+                frame.game_winner = frame.player
+                frame.winner = frame.player if match_won(saved, frame.player) else -1
                 break
         turn.points = saved.visit_start - remaining
         turn.score = remaining
         frame.game_scores[frame.player] = remaining
-        if turn.busted or frame.winner >= 0 or len(turn.throws) == 3:
+        frame.state = x01_state(options, saved.legs_won, saved.sets_won, frame.game_winner)
+        if turn.busted or frame.game_winner >= 0 or len(turn.throws) == 3:
             turn.finished_at = datetime.now(UTC).isoformat()
 
     @staticmethod
@@ -637,9 +699,11 @@ class LocalGames:
             saved.football_visit = saved.football.model_copy(deep=True)
             frame.state = saved.football.model_dump()
             saved.football_confirmed = {}
+        elif frame.game_winner >= 0:
+            next_leg(saved)
         else:
             frame.player = (frame.player + 1) % len(frame.players)
-            if frame.player == 0:
+            if frame.player == saved.leg_starter:
                 frame.round += 1
         saved.visit_start = frame.game_scores[frame.player]
         frame.turns.insert(
@@ -932,7 +996,10 @@ class LocalGames:
             )
             segment, coords = bots.throw(aim, level, self.random)
         else:
-            aim = bots.target(turn.score, 3 - len(turn.throws), self.saved.options.double_out)
+            options = self.saved.options
+            # Before a double opens the leg, a double-in bot aims at double 20.
+            closed = options.double_in and turn.score == options.starting_score
+            aim = "D20" if closed else bots.target(turn.score, 3 - len(turn.throws), options.double_out)
             segment, coords = bots.throw(aim, level, self.random)
         self.throw(segment, bot=True, coords=coords)
 

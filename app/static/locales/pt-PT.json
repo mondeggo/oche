@@ -1378,7 +1378,7 @@
   "Players in the final bracket": "Jogadores no quadro final",
   "Scoring": "Registo de pontos",
   "Selected vision engine": "Motor de visão selecionado",
-  "Each match is one X01 leg. Progress is saved automatically; only one match runs at a time.": "Cada encontro é uma partida X01. O progresso é guardado automaticamente; joga-se um encontro de cada vez.",
+  "Every match is X01 to the legs and sets you choose. Progress is saved automatically; only one match runs at a time.": "Cada jogo é X01 com as partidas e sets escolhidos. O progresso é guardado automaticamente; só decorre um jogo de cada vez.",
   "Choose and start your vision engine in Play before using automatic scoring.": "Escolhe e inicia o motor de visão em Jogar antes de usar a pontuação automática.",
   "Create tournament": "Criar torneio",
   "Tournament winner": "Vencedor do torneio",
@@ -1640,5 +1640,16 @@
   "Use a PIN of 4 to 12 digits.": "Use um PIN de 4 a 12 dígitos.",
   "Too many attempts. Wait 30 seconds and try again.": "Demasiadas tentativas. Aguarde 30 segundos e tente novamente.",
   "Wrong PIN. Try again.": "PIN incorreto. Tente novamente.",
-  "Enter the access PIN on this device first.": "Introduza primeiro o PIN de acesso neste dispositivo."
+  "Enter the access PIN on this device first.": "Introduza primeiro o PIN de acesso neste dispositivo.",
+  "{0} wins the leg! Remove the darts for the next leg.": "{0} ganha a partida! Retire os dardos para a próxima partida.",
+  "Double in": "Entrada dupla",
+  "Double in: darts score once a double opens the leg.": "Entrada dupla: os dardos contam depois de um duplo abrir a partida.",
+  "First to legs": "Partidas para ganhar",
+  "Leg {0}": "Partida {0}",
+  "Legs {0}": "Partidas {0}",
+  "Set {0}": "Set {0}",
+  "Sets": "Sets",
+  "Sets {0}": "Sets {0}",
+  "Straight in": "Entrada simples",
+  "With sets, a set goes to the first to that many legs and the match to the first to that many sets. 0 sets plays legs only.": "Com sets, um set vai para quem primeiro ganhar esse número de partidas, e o jogo para quem primeiro ganhar esse número de sets. 0 sets joga só partidas."
 }

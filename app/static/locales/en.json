@@ -1378,7 +1378,7 @@
   "Players in the final bracket": "Players in the final bracket",
   "Scoring": "Scoring",
   "Selected vision engine": "Selected vision engine",
-  "Each match is one X01 leg. Progress is saved automatically; only one match runs at a time.": "Each match is one X01 leg. Progress is saved automatically; only one match runs at a time.",
+  "Every match is X01 to the legs and sets you choose. Progress is saved automatically; only one match runs at a time.": "Every match is X01 to the legs and sets you choose. Progress is saved automatically; only one match runs at a time.",
   "Choose and start your vision engine in Play before using automatic scoring.": "Choose and start your vision engine in Play before using automatic scoring.",
   "Create tournament": "Create tournament",
   "Tournament winner": "Tournament winner",
@@ -1640,5 +1640,16 @@
   "Use a PIN of 4 to 12 digits.": "Use a PIN of 4 to 12 digits.",
   "Too many attempts. Wait 30 seconds and try again.": "Too many attempts. Wait 30 seconds and try again.",
   "Wrong PIN. Try again.": "Wrong PIN. Try again.",
-  "Enter the access PIN on this device first.": "Enter the access PIN on this device first."
+  "Enter the access PIN on this device first.": "Enter the access PIN on this device first.",
+  "{0} wins the leg! Remove the darts for the next leg.": "{0} wins the leg! Remove the darts for the next leg.",
+  "Double in": "Double in",
+  "Double in: darts score once a double opens the leg.": "Double in: darts score once a double opens the leg.",
+  "First to legs": "First to legs",
+  "Leg {0}": "Leg {0}",
+  "Legs {0}": "Legs {0}",
+  "Set {0}": "Set {0}",
+  "Sets": "Sets",
+  "Sets {0}": "Sets {0}",
+  "Straight in": "Straight in",
+  "With sets, a set goes to the first to that many legs and the match to the first to that many sets. 0 sets plays legs only.": "With sets, a set goes to the first to that many legs and the match to the first to that many sets. 0 sets plays legs only."
 }

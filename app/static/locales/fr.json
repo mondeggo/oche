@@ -1378,7 +1378,7 @@
   "Players in the final bracket": "Joueurs dans le tableau final",
   "Scoring": "Saisie des scores",
   "Selected vision engine": "Moteur de vision sélectionné",
-  "Each match is one X01 leg. Progress is saved automatically; only one match runs at a time.": "Chaque match se joue en une manche X01. La progression est sauvegardée automatiquement ; un seul match se joue à la fois.",
+  "Every match is X01 to the legs and sets you choose. Progress is saved automatically; only one match runs at a time.": "Chaque match se joue en X01 avec les manches et sets choisis. La progression est enregistrée automatiquement ; un seul match à la fois.",
   "Choose and start your vision engine in Play before using automatic scoring.": "Choisissez et démarrez votre moteur de vision dans Jouer avant la saisie automatique.",
   "Create tournament": "Créer le tournoi",
   "Tournament winner": "Vainqueur du tournoi",
@@ -1640,5 +1640,16 @@
   "Use a PIN of 4 to 12 digits.": "Utilisez un code PIN de 4 à 12 chiffres.",
   "Too many attempts. Wait 30 seconds and try again.": "Trop d'essais. Attendez 30 secondes et réessayez.",
   "Wrong PIN. Try again.": "Code PIN incorrect. Réessayez.",
-  "Enter the access PIN on this device first.": "Saisissez d'abord le code PIN d'accès sur cet appareil."
+  "Enter the access PIN on this device first.": "Saisissez d'abord le code PIN d'accès sur cet appareil.",
+  "{0} wins the leg! Remove the darts for the next leg.": "{0} gagne la manche ! Retirez les fléchettes pour la manche suivante.",
+  "Double in": "Entrée double",
+  "Double in: darts score once a double opens the leg.": "Entrée double : les fléchettes comptent une fois qu'un double a ouvert la manche.",
+  "First to legs": "Manches gagnantes",
+  "Leg {0}": "Manche {0}",
+  "Legs {0}": "Manches {0}",
+  "Set {0}": "Set {0}",
+  "Sets": "Sets",
+  "Sets {0}": "Sets {0}",
+  "Straight in": "Entrée simple",
+  "With sets, a set goes to the first to that many legs and the match to the first to that many sets. 0 sets plays legs only.": "Avec des sets, un set revient au premier qui gagne ce nombre de manches, et le match au premier qui gagne ce nombre de sets. 0 set : on ne joue que des manches."
 }

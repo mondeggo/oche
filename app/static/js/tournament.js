@@ -112,6 +112,9 @@ $("tournament-setup").addEventListener("submit", event => {
       name: $("tournament-name").value.trim(), players: names(), format: format(),
       swiss_rounds: Number($("tournament-rounds").value), finalists: Number($("tournament-finalists").value),
       starting_score: Number($("tournament-score").value), double_out: $("tournament-out").value === "double",
+      double_in: $("tournament-in").value === "double",
+      legs: Math.min(11, Math.max(1, Math.round(Number($("tournament-legs").value)) || 1)),
+      sets: Math.min(7, Math.max(0, Math.round(Number($("tournament-sets").value)) || 0)),
       input: $("tournament-input").value,
     });
     window.ocheNavigate(`${TOURNAMENTS}?id=${encodeURIComponent(result.tournament.id)}`);

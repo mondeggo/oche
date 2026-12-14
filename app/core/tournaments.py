@@ -22,8 +22,11 @@ class TournamentOptions(BaseModel):
     format: Format = "single"
     swiss_rounds: int = Field(default=3, ge=1, le=10, strict=True)
     finalists: int = Field(default=2, ge=2, le=32, strict=True)
-    starting_score: Literal[301, 501] = 501
+    starting_score: Literal[301, 501, 701] = 501
+    double_in: bool = False
     double_out: bool = True
+    legs: int = Field(default=1, ge=1, le=11, strict=True)
+    sets: int = Field(default=0, ge=0, le=7, strict=True)
     input: Literal["autodarts", "manual"] = "manual"
 
     @field_validator("players")
@@ -355,7 +358,10 @@ class Tournaments:
         return LocalOptions(
             players=[names[player] for player in pair],
             starting_score=options.starting_score,
+            double_in=options.double_in,
             double_out=options.double_out,
+            legs=options.legs,
+            sets=options.sets,
             input=options.input,
         )
 

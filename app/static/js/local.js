@@ -190,7 +190,7 @@ function configureMode(mode) {
   const [title, description, rules] = modeInfo(mode);
   $("local-setup-title").textContent = title;
   $("local-setup-description").textContent = description;
-  for (const id of ["score", "out"]) $("local-" + id + "-option").hidden = !x01;
+  for (const id of ["score", "in", "out", "legs"]) $("local-" + id + "-option").hidden = !x01;
   $("local-board-option").hidden = football;
   $("local-cricket-option").hidden = mode !== "cricket";
   for (const id of ["ring", "bull"]) $("local-" + id + "-option").hidden = mode !== "atc";
@@ -218,6 +218,9 @@ function prefill(value) {
   addPlayer();
   setRadio("score", options.starting_score);
   setRadio("out", options.double_out ? "double" : "straight");
+  setRadio("in", options.double_in ? "double" : "straight");
+  $("local-legs").value = options.legs || 1;
+  $("local-sets").value = options.sets || 0;
   setRadio("speed", options.bot_speed);
   setRadio("board", options.show_board ? "show" : "hide");
   setRadio("goals", options.goals_to_win || 5);
@@ -322,6 +325,10 @@ function playerCard(player, index, frame, stats, won, setup, value) {
   }
   const parts = [mode === "cricket" ? tr("MPR {0}", { 0: marks === null ? "–" : marks.toFixed(1) })
     : tr("Avg {0}", { 0: average === null ? "–" : average.toFixed(1) })];
+  // X01 matches of several legs or sets count them on each card.
+  const match = mode === "x01" ? frame.state : null;
+  if (match?.setsToWin) parts.unshift(tr("Sets {0}", { 0: match.sets[index] }));
+  if (match && (match.setsToWin || match.legsToWin > 1)) parts.unshift(tr("Legs {0}", { 0: match.legs[index] }));
   if (mode === "atc") {
     // The next target is the big number; a finished player shows a tick.
     const next = targets.sequence[targets.progress[index]];
@@ -413,7 +420,7 @@ function manualEntry(value) {
 function renderChips(value) {
   const { options, frame, targets } = value, mode = options.mode;
   const chips = {
-    score: mode === "x01" ? String(options.starting_score)
+    score: mode === "x01" ? [String(options.starting_score), options.double_in ? tr("Double in") : ""].filter(Boolean).join(" · ")
       : mode === "football" ? (options.football_format === "rounds" ? tr("{0} rounds", { 0: options.football_rounds }) : tr("First to {0} goals", { 0: options.goals_to_win }))
       : mode === "cricket" ? tr(options.cricket_scoring === "cutthroat" ? "Cut-throat" : "Standard")
       : mode === "atc" ? tr({ any: "Any", double: "Doubles", triple: "Trebles" }[options.atc_ring])
@@ -423,7 +430,8 @@ function renderChips(value) {
       : mode === "atc" && options.atc_bull ? tr("Bull finish") : "",
     round: mode === "football" && options.football_format === "rounds" ? value.football.clock
       : ROUND_MODES.includes(mode) ? tr("Round {0} of {1}", { 0: Math.min(frame.round + 1, targets.rounds), 1: targets.rounds })
-      : tr("Round {0}", { 0: frame.round + 1 }),
+      : [options.sets ? tr("Set {0}", { 0: frame.set + 1 }) : "", options.sets || options.legs > 1 ? tr("Leg {0}", { 0: frame.leg + 1 }) : "",
+        tr("Round {0}", { 0: frame.round + 1 })].filter(Boolean).join(" · "),
   };
   for (const [id, text] of Object.entries(chips)) {
     $("local-chip-" + id).textContent = text;
@@ -516,7 +524,10 @@ function renderMatch(value) {
   // A manual bull-up dart is placed by tapping the board where it landed.
   $("local-board").dataset.pick = String(bullup && manual && !bot && !turn.finishedAt && !working);
   const hold = detectionHold(value);
+  // A won leg that does not end the match waits for the next leg.
+  const legWon = !won && frame.gameWinner >= 0;
   $("local-phase").textContent = hold || (bullup && (turn.finishedAt || !bot) ? bullupText(value)
+    : legWon ? tr("{0} wins the leg! Remove the darts for the next leg.", { 0: frame.players[frame.gameWinner].name })
     : bot ? tr(turn.busted ? "{0} · Bust" : "{0} is throwing…", { 0: player.name })
     : turn.busted ? tr("{0} · Bust — remove darts", { 0: player.name })
     : tr("{0} to throw", { 0: player.name }));
@@ -525,7 +536,10 @@ function renderMatch(value) {
   // X01 suggests a checkout; target games show what to aim for next.
   const route = football || turn.finishedAt || won ? null
     : value.targets ? targetHints(mode, value.targets, frame.player, turn.throws, value.options.atc_ring)
-    : checkout(frame.gameScores[frame.player], 3 - turn.throws.length, value.options.double_out);
+    // Before a double opens a double-in leg, aim at double 20.
+    : value.options.double_in && frame.gameScores[frame.player] === value.options.starting_score
+      ? Array(3 - turn.throws.length).fill("D20")
+      : checkout(frame.gameScores[frame.player], 3 - turn.throws.length, value.options.double_out);
   const removable = !TV && manual && !bot && !(won && Boolean(value.tournament));
   const dartsSignature = JSON.stringify([turn.throws, entry, route, football, removable]);
   if (dartsSignature !== dartsRevision) {
@@ -676,7 +690,10 @@ function setupOptions() {
       return difficulty ? { name, difficulty } : bot ? { name, bot } : auto ? { name, auto } : { name };
     }),
     starting_score: Number(radio("score")),
+    double_in: radio("in") === "double",
     double_out: radio("out") === "double",
+    legs: Math.min(11, Math.max(1, Math.round(Number($("local-legs").value)) || 1)),
+    sets: Math.min(7, Math.max(0, Math.round(Number($("local-sets").value)) || 0)),
     input: engineChoice() === "manual" ? "manual" : "autodarts",
     bot_speed: radio("speed"),
     show_board: selectedMode === "football" || radio("board") === "show",

@@ -362,3 +362,8 @@ button.game-mode .game-tag[data-tag="arcade"] { background: var(--coral); }
 .game-dart[data-hint="true"] { color: var(--fg-dim); background: transparent; }
 .game-dart[data-hint="true"] span { font-size: 1.35rem; opacity: .75; }
 a.game-back { border: var(--line-width) solid var(--outline); border-radius: 999px; text-decoration: none; box-shadow: var(--pop-sm); }
+
+/* X01 match length: legs and sets as small number fields side by side. */
+.game-steppers { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+.game-steppers label { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
+.game-steppers input { width: 4.5em; min-height: 40px; padding: 6px 10px; border: var(--line-width) solid var(--input-border); border-radius: var(--radius-sm); background: var(--bg-inset); color: var(--fg); font: inherit; text-align: center; }
