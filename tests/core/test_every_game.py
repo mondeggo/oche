@@ -39,3 +39,25 @@ def test_every_game_finishes(tmp_path, mode, players):
             continue
         game.throw(random_dart(rng).segment(), coords=random_dart(rng).coordinates())
     assert game.status()["finished"], f"{mode} with {players} players did not finish"
+
+
+def test_football_against_a_bot_finishes(tmp_path):
+    game = LocalGames(tmp_path, None, EventBus(capacity=500))
+    game.random = random.Random(1)
+    game.start(LocalOptions(mode="football", input="manual",
+                            players=[{"name": "Me", "guest": True}, {"name": "Bot", "difficulty": "medium"}]))
+    rng, now = random.Random(2), 0.0
+    for _ in range(20000):
+        if game.status()["finished"]:
+            break
+        if game.bot_level is not None:
+            now += 5
+            game.bot_step(now)
+        elif game.saved.football_pending:
+            game.confirm_football(LocalDart(number=0, multiplier=1))
+        elif game.saved.frame.turns[0].finished_at:
+            game.next_turn()
+        else:
+            dart = random_dart(rng)
+            game.throw(dart.segment(), coords=dart.coordinates())
+    assert game.status()["finished"]
