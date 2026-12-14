@@ -10,7 +10,10 @@
 .players-column { display: grid; align-content: start; gap: 14px; }
 .players-column h3 { margin: 8px 0 0; }
 .players-heat { width: min(100%, 360px); margin-inline: auto; display: block; }
-.players-heat-dots circle { fill: var(--accent); }
+/* The density reads best over a dimmed board; the numbers stay bright. */
+.players-heat-density > :is(path, circle) { opacity: .45; }
+.players-heat-density .board-wires { opacity: .4; }
+.players-heat-dots { mix-blend-mode: screen; }
 .players-stats { width: 100%; border-collapse: collapse; }
 .players-stats :is(th, td) { padding: 7px 4px; border-bottom: 1px dashed var(--border-strong); text-align: left; }
 .players-stats th { color: var(--fg-dim); font-weight: 600; }

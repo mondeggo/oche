@@ -65,3 +65,20 @@ def test_forgetting_a_player_removes_them_from_opponents(tmp_path):
     players.forget(bo)
     assert Players(tmp_path).detail(ana)["opponents"] == []
     assert [row["name"] for row in Players(tmp_path).listing()] == ["Ana"]
+
+
+def test_solo_practice_counts_as_a_game_but_not_a_win(tmp_path):
+    players = Players(tmp_path)
+    (ana,) = players.resolve([LocalPlayer(name="Ana")])
+    players.game("solo", "countup", [ana], 0)
+    totals = players.detail(ana)["totals"]
+    assert (totals["games"], totals["versus"], totals["wins"]) == (1, 0, 0)
+
+
+def test_heat_from_the_older_coarse_grid_moves_to_the_finer_one(tmp_path):
+    from app.core.players import HEAT_CELLS, Totals, rescale
+
+    totals = Totals(heat={"0,0": 2, "31,31": 1}, heat_cells=32)
+    rescale(totals)
+    assert totals.heat_cells == HEAT_CELLS == 64
+    assert totals.heat == {"1,1": 2, "63,63": 1}

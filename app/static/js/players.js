@@ -46,7 +46,9 @@ function toggle(id) {
   renderCompare();
 }
 
-/* The board coloured by the share of darts in each bed, with dots where positioned darts landed. */
+/* Where a player's darts gather: a soft density over the board, from blue where few darts land
+   to red where most do. Without positioned darts (keypad entry), each bed is tinted instead. */
+let heatIds = 0;
 function heatBoard(detail) {
   const svg = document.createElementNS(SVG, "svg");
   svg.setAttribute("viewBox", "-131 -131 262 262");
@@ -54,24 +56,39 @@ function heatBoard(detail) {
   svg.setAttribute("aria-label", tr("Heatmap of {0}'s darts", { 0: detail.name }));
   svg.classList.add("players-heat");
   svg.innerHTML = boardMarkup(WDF_RINGS);
-  const beds = detail.totals.beds, most = Math.max(1, ...Object.values(beds).filter((_, index) => Object.keys(beds)[index] !== "MISS"));
-  for (const path of svg.querySelectorAll("[data-hit]")) {
-    const share = (beds[path.dataset.hit] || 0) / most;
-    path.style.fill = `color-mix(in srgb, var(--board-hit) ${Math.round(share * 100)}%, var(--board-dark))`;
+  const cells = Object.entries(detail.totals.heat);
+  if (!cells.length) {
+    const beds = detail.totals.beds;
+    const most = Math.max(1, ...Object.entries(beds).filter(([key]) => key !== "MISS").map(([, count]) => count));
+    for (const path of svg.querySelectorAll("[data-hit]")) {
+      const share = (beds[path.dataset.hit] || 0) / most;
+      path.style.fill = `color-mix(in srgb, var(--board-hit) ${Math.round(share * 100)}%, var(--board-dark))`;
+    }
+    return svg;
   }
-  const cells = detail.totals.heat, size = 2 * detail.heat_reach * 100 / detail.heat_cells;
-  const top = Math.max(1, ...Object.values(cells));
+  svg.classList.add("players-heat-density");
+  const id = `players-blur-${++heatIds}`, size = 2 * detail.heat_reach * 100 / detail.heat_cells;
+  const filter = document.createElementNS(SVG, "filter");
+  filter.id = id;
+  filter.setAttribute("x", "-20%"); filter.setAttribute("y", "-20%"); filter.setAttribute("width", "140%"); filter.setAttribute("height", "140%");
+  filter.innerHTML = `<feGaussianBlur stdDeviation="${(size * 0.9).toFixed(2)}"/>`;
   const layer = document.createElementNS(SVG, "g");
   layer.setAttribute("class", "players-heat-dots");
-  for (const [key, count] of Object.entries(cells)) {
-    const [column, row] = key.split(",").map(Number);
+  layer.setAttribute("filter", `url(#${id})`);
+  const top = Math.max(...cells.map(([, count]) => count));
+  // Quieter cells first, so the busiest zones are drawn on top.
+  for (const [key, count] of cells.sort((a, b) => a[1] - b[1])) {
+    const [column, row] = key.split(",").map(Number), share = count / top;
     const dot = document.createElementNS(SVG, "circle");
     dot.setAttribute("cx", String(-detail.heat_reach * 100 + (column + 0.5) * size));
     dot.setAttribute("cy", String(-detail.heat_reach * 100 + (row + 0.5) * size));
-    dot.setAttribute("r", String(size * 0.45));
-    dot.setAttribute("opacity", String(0.2 + 0.8 * count / top));
+    dot.setAttribute("r", String(size * (0.9 + share * 0.8)));
+    // Blue, then yellow, then red as the share of darts grows.
+    dot.setAttribute("fill", `hsl(${Math.round(220 - share * 220)} 95% ${Math.round(55 + share * 5)}%)`);
+    dot.setAttribute("opacity", String(0.35 + 0.6 * share));
     layer.append(dot);
   }
+  svg.prepend(filter);
   svg.querySelector(".board-darts").before(layer);
   return svg;
 }
@@ -80,7 +97,8 @@ function heatBoard(detail) {
 const ROWS = [
   ["Games", item => item.totals.games, 1],
   ["Wins", item => item.totals.wins, 1],
-  ["Win rate", item => item.totals.games ? item.totals.wins / item.totals.games : null, 1, item => percent(item.totals.wins, item.totals.games)],
+  // Against other players only: solo practice has no winner.
+  ["Win rate", item => item.totals.versus ? item.totals.wins / item.totals.versus : null, 1, item => percent(item.totals.wins, item.totals.versus)],
   ["3-dart average", item => item.average, 1, item => item.average === null ? "–" : item.average.toFixed(1)],
   ["Best visit", item => item.totals.best_visit, 1],
   ["180s", item => item.totals.maximums, 1],

@@ -15,13 +15,16 @@ from pydantic import BaseModel, Field
 from app.core.errors import ConnectionProblem
 from app.core.storage import write_private_json
 
-# The heatmap counts darts in square cells across the board, 1.3 board radii each way.
-HEAT_CELLS, HEAT_REACH = 32, 1.3
+# The heatmap counts darts in square cells across the board, 1.3 board radii each way:
+# 64 cells are about 7 mm, fine enough to show where a player's darts gather.
+HEAT_CELLS, HEAT_REACH = 64, 1.3
 RECENT_GAMES = 50
 
 
 class Totals(BaseModel):
     games: int = 0
+    # Games against someone else; a solo practice game has no winner to count.
+    versus: int = 0
     wins: int = 0
     modes: dict[str, list[int]] = Field(default_factory=dict)  # mode -> [games, wins]
     darts: int = 0
@@ -38,7 +41,19 @@ class Totals(BaseModel):
     best_checkout: int = 0
     beds: dict[str, int] = Field(default_factory=dict)  # "T20", "S25", "MISS" -> darts
     heat: dict[str, int] = Field(default_factory=dict)  # "column,row" -> darts with a position
+    heat_cells: int = 32  # The grid the heat was counted on; older totals used 32 cells.
     opponents: dict[str, list[int]] = Field(default_factory=dict)  # profile id -> [wins, losses]
+
+
+def rescale(totals: Totals) -> None:
+    """Move heat counted on an older, coarser grid onto the current one."""
+    if totals.heat_cells == HEAT_CELLS:
+        return
+    factor, heat = HEAT_CELLS / totals.heat_cells, {}
+    for key, count in totals.heat.items():
+        column, row = (min(HEAT_CELLS - 1, int((int(part) + 0.5) * factor)) for part in key.split(","))
+        heat[f"{column},{row}"] = heat.get(f"{column},{row}", 0) + count
+    totals.heat, totals.heat_cells = heat, HEAT_CELLS
 
 
 class Profile(BaseModel):
@@ -122,6 +137,7 @@ class Players:
         if not profile or not turn.throws:
             return
         totals = profile.totals
+        rescale(totals)
         totals.darts += len(turn.throws)
         for dart in turn.throws:
             segment = dart.segment
@@ -155,10 +171,12 @@ class Players:
             return
         self.counted.append(game_id)
         present = [(index, profile_id) for index, profile_id in enumerate(profiles) if profile_id in self.profiles]
+        solo = len(profiles) < 2
         for index, profile_id in present:
             totals = self.profiles[profile_id].totals
-            won = index == winner
+            won = index == winner and not solo
             totals.games += 1
+            totals.versus += int(not solo)
             totals.wins += int(won)
             games, wins = totals.modes.get(mode, [0, 0])
             totals.modes[mode] = [games + 1, wins + int(won)]
@@ -189,6 +207,7 @@ class Players:
         if not profile:
             raise ConnectionProblem("This player does not exist.")
         totals = profile.totals
+        rescale(totals)
         names = {item.id: item.name for item in self.profiles.values()}
         doubles = sum(count for key, count in totals.beds.items() if key.startswith("D"))
         trebles = sum(count for key, count in totals.beds.items() if key.startswith("T"))
