@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {%- macro mode(name, tag, label, text, key=None) -%}
+{#- A big glyph for the compact cards on an organiser's phone. #}
+{%- set glyphs = {"x01": "501", "cricket": "15–20", "atc": "1→20", "countup": "+", "bobs27": "27", "shanghai": "S·D·T", "football": "⚽"} -%}
 {%- set body -%}
+<span class="game-mode-glyph" aria-hidden="true">{{ glyphs.get(key, "") }}</span>
 <span class="game-mode-head"><span class="game-mode-name">{{ name }}</span><span class="game-tag" data-tag="{{ tag }}">{{ label if key else _("Coming soon") }}</span></span>
 <span class="game-mode-text">{{ text }}</span>
 {%- endset -%}
@@ -100,25 +103,26 @@
     <div class="game-settings" role="group" aria-labelledby="local-options-title">
       <h2 id="local-options-title">{{ _("Settings") }}</h2>
       <p id="local-rules" class="hint" hidden></p>
+      {#- On an organiser's phone, settings marked data-advanced fold under "More options". #}
       <div class="game-options">
         <fieldset id="local-format-option" class="game-option" hidden><legend>{{ _("Match format") }}</legend>
           <div class="game-choices">{{ choice("football-format", "goals", _("Goals")) }}{{ choice("football-format", "rounds", _("Rounds"), True) }}</div></fieldset>
         <fieldset id="local-rounds-option" class="game-option" hidden><legend>{{ _("Rounds") }}</legend>
           <div class="game-choices">{{ choice("football-rounds", "10", "10", True) }}{{ choice("football-rounds", "16", "16") }}{{ choice("football-rounds", "custom", _("Custom")) }}</div>
           <label>{{ _("Custom rounds") }} <input id="football-custom-rounds" type="number" min="2" max="200" value="10"></label></fieldset>
-        <fieldset id="local-tiebreak-option" class="game-option" hidden><legend>{{ _("Tiebreaker") }}</legend>
+        <fieldset id="local-tiebreak-option" class="game-option" data-advanced hidden><legend>{{ _("Tiebreaker") }}</legend>
           <div class="game-choices">{{ choice("football-tiebreak", "penalties", _("Penalty shootout"), True) }}{{ choice("football-tiebreak", "golden", _("Golden goal")) }}{{ choice("football-tiebreak", "draw", _("Draw")) }}</div></fieldset>
-        <fieldset id="local-stoppage-option" class="game-option" hidden><legend>{{ _("Stoppage time") }}</legend>
+        <fieldset id="local-stoppage-option" class="game-option" data-advanced hidden><legend>{{ _("Stoppage time") }}</legend>
           <div class="game-choices">{{ choice("football-stoppage", "off", _("Off"), True) }}{{ choice("football-stoppage", "on", _("On")) }}</div>
           <p class="hint">{{ _("Adds 0–2 rounds to each half. Both players play each extra round.") }}</p></fieldset>
         <fieldset id="local-goals-option" class="game-option" hidden><legend>{{ _("Goals to win") }}</legend>
           <div class="game-choices">{{ choice("goals", "3", "3") }}{{ choice("goals", "5", "5", True) }}</div></fieldset>
-        <fieldset id="local-kickoff-option" class="game-option" hidden><legend>{{ _("Kick-off target") }}</legend>
+        <fieldset id="local-kickoff-option" class="game-option" data-advanced hidden><legend>{{ _("Kick-off target") }}</legend>
           <div class="game-choices">{{ choice("kickoff", "outer", _("Outer bull only")) }}{{ choice("kickoff", "bull", _("Either bull (inner or outer)")) }}{{ choice("kickoff", "inner", _("Bull or inner single"), True) }}</div></fieldset>
-        <fieldset id="local-movement-option" class="game-option" hidden><legend>{{ _("Movement") }}</legend>
+        <fieldset id="local-movement-option" class="game-option" data-advanced hidden><legend>{{ _("Movement") }}</legend>
           <div class="game-choices">{{ choice("movement", "strict", _("Strict")) }}{{ choice("movement", "beginner", _("Beginner"), True) }}</div>
           <p class="hint">{{ _("Strict: shared edges. Beginner: diagonals also count. Invalid hits use a dart without moving the ball.") }}</p></fieldset>
-        <fieldset id="local-own-goals-option" class="game-option" hidden><legend>{{ _("Own goals") }}</legend>
+        <fieldset id="local-own-goals-option" class="game-option" data-advanced hidden><legend>{{ _("Own goals") }}</legend>
           <div class="game-choices">{{ choice("own-goals", "off", _("Off")) }}{{ choice("own-goals", "on", _("On"), True) }}</div>
           <p class="hint">{{ _("A legal move into your own goal scores for your opponent when enabled. When disabled, the ball stays put.") }}</p></fieldset>
         <fieldset id="local-cricket-option" class="game-option" hidden><legend>{{ _("Scoring") }}</legend>
@@ -126,12 +130,12 @@
           <p class="hint">{{ _("Standard: extra marks on a number you closed score for you. Cut-throat: they score against opponents who have not closed it, and the lowest score wins.") }}</p></fieldset>
         <fieldset id="local-ring-option" class="game-option" hidden><legend>{{ _("Target ring") }}</legend>
           <div class="game-choices">{{ choice("atc-ring", "any", _("Any"), True) }}{{ choice("atc-ring", "double", _("Doubles")) }}{{ choice("atc-ring", "triple", _("Trebles")) }}</div></fieldset>
-        <fieldset id="local-bull-option" class="game-option" hidden><legend>{{ _("Finish on the bull") }}</legend>
+        <fieldset id="local-bull-option" class="game-option" data-advanced hidden><legend>{{ _("Finish on the bull") }}</legend>
           <div class="game-choices">{{ choice("atc-bull", "off", _("Off"), True) }}{{ choice("atc-bull", "on", _("On")) }}</div>
           <p class="hint">{{ _("Either bull counts after 20.") }}</p></fieldset>
         <fieldset id="local-score-option" class="game-option"><legend>{{ _("Starting score") }}</legend>
           <div class="game-choices">{{ choice("score", "501", "501", True) }}{{ choice("score", "301", "301") }}{{ choice("score", "701", "701") }}</div></fieldset>
-        <fieldset id="local-in-option" class="game-option"><legend>{{ _("Start") }}</legend>
+        <fieldset id="local-in-option" class="game-option" data-advanced><legend>{{ _("Start") }}</legend>
           <div class="game-choices">{{ choice("in", "straight", _("Straight in"), True) }}{{ choice("in", "double", _("Double in")) }}</div>
           <p class="hint">{{ _("Double in: darts score once a double opens the leg.") }}</p></fieldset>
         <fieldset id="local-out-option" class="game-option"><legend>{{ _("Finish") }}</legend>
@@ -143,13 +147,13 @@
             <label>{{ _("Sets") }} <input id="local-sets" type="number" min="0" max="7" value="0" inputmode="numeric"></label>
           </div>
           <p class="hint">{{ _("With sets, a set goes to the first to that many legs and the match to the first to that many sets. 0 sets plays legs only.") }}</p></fieldset>
-        <fieldset id="local-bulloff-option" class="game-option"><legend>{{ _("Bull-off") }}</legend>
+        <fieldset id="local-bulloff-option" class="game-option" data-advanced><legend>{{ _("Bull-off") }}</legend>
           <div class="game-choices">{{ choice("bulloff", "off", _("Off"), True) }}{{ choice("bulloff", "normal", _("Closest")) }}{{ choice("bulloff", "pdc", _("Bull beats 25")) }}</div>
           <p class="hint">{{ _("Each player throws one dart at the bull to decide who starts. Closest (WDF) wins by distance; Bull beats 25 (PDC) counts only the bull, and anything else throws again.") }}</p></fieldset>
-        <fieldset class="game-option"><legend>{{ _("Player names") }}</legend>
+        <fieldset class="game-option" data-advanced><legend>{{ _("Player names") }}</legend>
           <div class="game-choices">{{ choice("names", "numbered", _("Numbered"), True) }}{{ choice("names", "random", _("Random")) }}</div>
           <p class="hint">{{ _("Numbered names follow the list: Player 1, Player 2 and so on. Names you type are kept.") }}</p></fieldset>
-        <fieldset id="local-board-option" class="game-option"><legend>{{ _("Dartboard") }}</legend>
+        <fieldset id="local-board-option" class="game-option" data-advanced><legend>{{ _("Dartboard") }}</legend>
           <div class="game-choices">{{ choice("board", "show", _("Show"), True) }}{{ choice("board", "hide", _("Hide")) }}</div>
           <p class="hint">{{ _("Shows where each dart of the visit lands.") }}</p></fieldset>
       </div>

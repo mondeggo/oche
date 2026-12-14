@@ -187,6 +187,18 @@ function renameGenerated() {
   renderRoster();
 }
 
+/* An organiser's phone keeps the setup short: the main settings, then the rest folded under
+   "More options" with Play's usual defaults. */
+const moreOptions = DISPLAY === "guest" ? (() => {
+  const fold = document.createElement("details");
+  fold.className = "game-more";
+  const summary = document.createElement("summary");
+  summary.textContent = tr("More options");
+  fold.append(summary, ...document.querySelectorAll(".game-options [data-advanced]"));
+  document.querySelector(".game-options").append(fold);
+  return fold;
+})() : null;
+
 function configureMode(mode) {
   selectedMode = mode;
   const football = mode === "football", x01 = mode === "x01";
@@ -207,6 +219,7 @@ function configureMode(mode) {
     if (!x01 && (row.dataset.bot || row.dataset.autoBot)) setBot(row, null, null, row.dataset.autoBot || levelDifficulty(Number(row.dataset.bot)));
     else if (x01 && row.dataset.difficulty) setBot(row, DIFFICULTY_LEVEL[row.dataset.difficulty]);
   }
+  if (moreOptions) moreOptions.hidden = ![...moreOptions.querySelectorAll(".game-option")].some(option => !option.hidden);
   while ($("local-players").children.length > maxPlayers()) $("local-players").lastElementChild.remove();
   while ($("local-players").children.length < (football ? 2 : 1)) addPlayer();
   renderRoster();
