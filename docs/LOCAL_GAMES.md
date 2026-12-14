@@ -330,8 +330,14 @@ If one is running, its card appears above the history instead. Enter a tournamen
 first to 1–7 sets, with an optional bull-off, and manual scoring or the vision engine
 selected in Play. Only one match runs at a time on this board.
 
+- **League:** up to 16 players, everyone plays everyone, once or twice with a
+  return round. A win earns 2 points; two players level on points are split by the
+  match between them, then by registration order.
+- **Groups + elimination:** players snake into groups of 3–8 by registration
+  order, each group plays a league, and the top 1–4 of each group go into a
+  knockout bracket with the group winners seeded apart.
 - **Third place:** single elimination, and the knockout after Swiss rounds, can add
-  a match between the semi-final losers. It is listed before the final, and the
+  a match between the semi-final losers (also after groups). It is listed before the final, and the
   tournament ends once both are played.
 - **Withdraw a player:** their remaining matches go to their opponents by walkover;
   played results stay, and Swiss rounds stop pairing them. A player whose match is

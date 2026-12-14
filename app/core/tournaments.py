@@ -12,7 +12,9 @@ from app.core.errors import ConnectionProblem
 from app.core.local import LocalGames, LocalOptions
 from app.core.storage import write_private_json
 
-Format = Literal["single", "double", "swiss", "swiss_elimination"]
+Format = Literal["single", "double", "swiss", "swiss_elimination", "league", "groups"]
+GROUP_NAMES = "ABCDEFGH"
+LEAGUE_PLAYERS = 16
 
 
 class TournamentOptions(BaseModel):
@@ -30,6 +32,11 @@ class TournamentOptions(BaseModel):
     bull_off: Literal["off", "normal", "pdc"] = "off"
     # The semi-final losers play for third place in an elimination bracket of four or more.
     third_place: bool = False
+    # League and groups: everyone in a table plays everyone, twice with a return round.
+    return_round: bool = False
+    group_size: int = Field(default=4, ge=3, le=8, strict=True)
+    # The top players of each group go through to the knockout bracket.
+    group_qualifiers: int = Field(default=2, ge=1, le=4, strict=True)
     input: Literal["autodarts", "manual"] = "manual"
 
     @field_validator("players")
@@ -50,6 +57,14 @@ class TournamentOptions(BaseModel):
             self.finalists > len(self.players) or self.finalists & (self.finalists - 1)
         ):
             raise ValueError("The final bracket needs 2, 4, 8, 16 or 32 qualifying players.")
+        if self.format == "league" and len(self.players) > LEAGUE_PLAYERS:
+            raise ValueError("A league has at most 16 players; use groups for more.")
+        if self.format == "groups":
+            sizes = group_sizes(len(self.players), self.group_size)
+            if len(sizes) < 2 or len(sizes) > len(GROUP_NAMES):
+                raise ValueError("Groups need at least 2 and at most 8 groups; change the group size.")
+            if self.group_qualifiers >= min(sizes):
+                raise ValueError("Fewer players must go through than play in the smallest group.")
         return self
 
 
@@ -68,8 +83,10 @@ class Slot(BaseModel):
 
 class TournamentMatch(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid4()))
-    stage: Literal["swiss", "upper", "lower", "final", "reset", "third"]
+    stage: Literal["swiss", "upper", "lower", "final", "reset", "third", "league"]
     round: int
+    # League and group matches: the group's index; a league is group 0.
+    group: int | None = None
     slots: list[Slot] = Field(min_length=2, max_length=2)
     completed: bool = False
     winner: str | None = None
@@ -237,6 +254,81 @@ def add_bracket(
     round_matches("final", 1, [source(upper[-1][0]), lower_champion])
 
 
+def group_sizes(players: int, size: int) -> list[int]:
+    """Groups of about ``size`` players, differing by at most one."""
+    count = max(1, round(players / size))
+    return [players // count + (index < players % count) for index in range(count)]
+
+
+def make_groups(seeds: list[str], size: int) -> list[list[str]]:
+    """Seeds snake across the groups, so every group gets a fair share of strong players."""
+    sizes = group_sizes(len(seeds), size)
+    groups: list[list[str]] = [[] for _ in sizes]
+    order = list(range(len(sizes)))
+    index = 0
+    while index < len(seeds):
+        for group in order:
+            if len(groups[group]) < sizes[group] and index < len(seeds):
+                groups[group].append(seeds[index])
+                index += 1
+        order.reverse()
+    return groups
+
+
+def add_round_robin(saved: SavedTournament, players: list[str], group: int, twice: bool) -> None:
+    """Everyone plays everyone (the circle method), and again with home and away swapped."""
+    entries: list[str | None] = list(players) + ([None] if len(players) % 2 else [])
+    rounds = []
+    for _ in range(len(entries) - 1):
+        half = len(entries) // 2
+        rounds.append([(entries[i], entries[-1 - i]) for i in range(half)])
+        entries = [entries[0], entries[-1], *entries[1:-1]]
+    if twice:
+        rounds += [[(b, a) for a, b in pairs] for pairs in rounds]
+    for number, pairs in enumerate(rounds, start=1):
+        for a, b in pairs:
+            if a and b:
+                saved.matches.append(TournamentMatch(
+                    stage="league", round=number, group=group, slots=[Slot(ref=a), Slot(ref=b)]
+                ))
+
+
+def table(saved: SavedTournament, group: int) -> list[dict]:
+    """A league or group table: wins, then the result between two tied players, then seed."""
+    matches = {match.id: match for match in saved.matches}
+    games = [match for match in saved.matches if match.stage == "league" and match.group == group]
+    members = {player for match in games for player in participants(match, matches)[1] if player}
+    seeds = {player.id: player for player in saved.players}
+    rows = {player: {**seeds[player].model_dump(), "played": 0, "wins": 0, "losses": 0, "points": 0}
+            for player in members}
+    beaten: set[tuple[str, str]] = set()
+    for match in games:
+        if not match.completed:
+            continue
+        pair = participants(match, matches)[1]
+        loser = next(player for player in pair if player != match.winner)
+        if match.winner:
+            rows[match.winner]["wins"] += 1
+            rows[match.winner]["points"] += 2
+            beaten.add((match.winner, loser))
+        for player in pair:
+            rows[player]["played"] += 1
+        rows[loser]["losses"] += 1
+    ranked = sorted(rows.values(), key=lambda row: (-row["points"], row["seed"]))
+    # Two players level on points: the winner of their match goes first.
+    for index in range(len(ranked) - 1):
+        first, second = ranked[index], ranked[index + 1]
+        level = first["points"] == second["points"]
+        others = [row for row in ranked if row["points"] == first["points"]]
+        if level and len(others) == 2 and (second["id"], first["id"]) in beaten:
+            ranked[index], ranked[index + 1] = second, first
+    return ranked
+
+
+def group_count(saved: SavedTournament) -> int:
+    return len({match.group for match in saved.matches if match.stage == "league"})
+
+
 def advance(saved: SavedTournament) -> None:
     """Resolve byes and stage transitions; explicit completed flags make this idempotent."""
     if saved.state != "active":
@@ -254,6 +346,23 @@ def advance(saved: SavedTournament) -> None:
                 changed = True
         swiss = [match for match in saved.matches if match.stage == "swiss"]
         upper = [match for match in saved.matches if match.stage == "upper"]
+        league = [match for match in saved.matches if match.stage == "league"]
+        if league and all(match.completed for match in league) and not upper:
+            if saved.options.format == "groups":
+                # Group winners first, then runners-up, so they meet only later in the bracket.
+                tables = [table(saved, group) for group in range(group_count(saved))]
+                seeds = [
+                    rows[place]["id"]
+                    for place in range(saved.options.group_qualifiers)
+                    for rows in tables
+                    if place < len(rows)
+                ]
+                add_bracket(saved, seeds, third=saved.options.third_place)
+                changed = True
+                continue
+            ranked = [row for row in table(saved, 0) if not row["withdrawn"]] or table(saved, 0)
+            saved.state, saved.champion = "completed", ranked[0]["id"]
+            return
         if swiss and all(match.completed for match in swiss) and not upper:
             number = max(match.round for match in swiss)
             if number < saved.options.swiss_rounds:
@@ -339,6 +448,11 @@ class Tournaments:
         )
         if options.format.startswith("swiss"):
             add_swiss_round(saved, 1)
+        elif options.format in ("league", "groups"):
+            seeds = [player.id for player in saved.players]
+            groups = make_groups(seeds, options.group_size) if options.format == "groups" else [seeds]
+            for index, members in enumerate(groups):
+                add_round_robin(saved, members, index, options.return_round)
         else:
             add_bracket(
                 saved,
@@ -449,6 +563,11 @@ class Tournaments:
         game = self.local.saved
         result = saved.model_dump(mode="json")
         result["standings"] = standings(saved)
+        # League and group tables, by group: a league has one.
+        result["groups"] = [
+            {"name": GROUP_NAMES[group] if saved.options.format == "groups" else None, "rows": table(saved, group)}
+            for group in range(group_count(saved))
+        ]
         for item, match in zip(result["matches"], saved.matches, strict=True):
             ready, pair = participants(match, matches)
             item["players"] = pair if ready else [None, None]

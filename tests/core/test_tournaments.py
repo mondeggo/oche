@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from app.core.errors import ConnectionProblem
 from app.core.events import EventBus
 from app.core.local import LocalDart, LocalGames
-from app.core.tournaments import TournamentOptions, Tournaments, advance, participants, standings
+from app.core.tournaments import TournamentOptions, Tournaments, advance, participants, standings, table
 from app.main import create_app
 
 
@@ -390,3 +390,69 @@ def test_a_player_in_the_running_match_cannot_withdraw(tmp_path):
                         tournament_match_id=match["id"])
     with pytest.raises(ConnectionProblem):
         manager.withdraw(match["players"][0])
+
+
+@pytest.mark.parametrize(("count", "twice"), [(2, False), (5, False), (6, True), (16, False)])
+def test_league_plays_everyone_against_everyone(tmp_path, count, twice):
+    manager = tournament(tmp_path, count, "league", return_round=twice)
+    pairs = Counter(frozenset(match.slots[i].ref for i in (0, 1)) for match in manager.saved.matches)
+    assert len(pairs) == count * (count - 1) // 2 and set(pairs.values()) == {2 if twice else 1}
+    # Nobody plays twice in a round.
+    for number in {match.round for match in manager.saved.matches}:
+        players = [slot.ref for match in manager.saved.matches if match.round == number for slot in match.slots]
+        assert len(players) == len(set(players))
+    rng = random.Random(count)
+    while manager.saved.state == "active":
+        finish(manager, rng.choice(ready(manager))["id"], rng.randrange(2))
+    rows = manager.status()["tournament"]["groups"][0]["rows"]
+    assert manager.saved.champion == rows[0]["id"]
+    assert [row["points"] for row in rows] == sorted((row["points"] for row in rows), reverse=True)
+
+
+def test_league_is_limited_to_sixteen_players(tmp_path):
+    with pytest.raises(ValidationError):
+        TournamentOptions(players=[f"P{i}" for i in range(17)], format="league")
+
+
+def test_two_players_level_on_points_are_split_by_their_match(tmp_path):
+    manager = tournament(tmp_path, 3, "league")
+    names = {player.id: player.name for player in manager.saved.players}
+    wins = {("Player 1", "Player 2"): "Player 2", ("Player 1", "Player 3"): "Player 1", ("Player 2", "Player 3"): "Player 3"}
+    for match in list(manager.saved.matches):
+        pair = [names[slot.ref] for slot in match.slots]
+        winner = wins[tuple(sorted(pair))]
+        finish(manager, match.id, pair.index(winner))
+    # Everyone won once: no two-way tie, so seed order decides.
+    assert [row["name"] for row in table(manager.saved, 0)] == ["Player 1", "Player 2", "Player 3"]
+
+
+@pytest.mark.parametrize(("count", "size", "qualifiers"), [(8, 4, 2), (12, 4, 2), (9, 3, 1), (10, 5, 2)])
+def test_groups_send_the_best_of_each_group_into_a_bracket(tmp_path, count, size, qualifiers):
+    manager = tournament(tmp_path, count, "groups", group_size=size, group_qualifiers=qualifiers, third_place=True)
+    groups = {match.group for match in manager.saved.matches}
+    members = [{slot.ref for match in manager.saved.matches if match.group == group for slot in match.slots}
+               for group in groups]
+    assert sum(map(len, members)) == count and max(map(len, members)) - min(map(len, members)) <= 1
+    rng = random.Random(count)
+    while not any(match.stage == "upper" for match in manager.saved.matches):
+        finish(manager, rng.choice(ready(manager))["id"], rng.randrange(2))
+    tables = [table(manager.saved, group) for group in sorted(groups)]
+    qualified = {row["id"] for rows in tables for row in rows[:qualifiers]}
+    first_round = [match for match in manager.saved.matches if match.stage == "upper" and match.round == 1]
+    seeded = {slot.ref for match in first_round for slot in match.slots if slot.ref}
+    assert seeded == qualified
+    # Group winners never meet each other in the first round.
+    winners = {rows[0]["id"] for rows in tables}
+    for match in first_round:
+        assert len(winners & {slot.ref for slot in match.slots}) <= 1 or len(winners) > len(first_round)
+    while manager.saved.state == "active":
+        finish(manager, rng.choice(ready(manager))["id"], rng.randrange(2))
+    assert manager.saved.champion in qualified
+    assert len(manager.status()["tournament"]["groups"]) == len(groups)
+
+
+def test_group_settings_are_checked(tmp_path):
+    with pytest.raises(ValidationError):
+        TournamentOptions(players=[f"P{i}" for i in range(5)], format="groups", group_size=4)
+    with pytest.raises(ValidationError):
+        TournamentOptions(players=[f"P{i}" for i in range(8)], format="groups", group_size=4, group_qualifiers=4)

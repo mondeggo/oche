@@ -41,12 +41,17 @@
             ('single', _('Single elimination'), _('One loss ends your run. Winners advance to the final.')),
             ('double', _('Double elimination'), _('A first loss moves you to the lower bracket. A second loss eliminates you.')),
             ('swiss', _('Swiss rounds'), _('Everyone plays every round against players with similar results.')),
-            ('swiss_elimination', _('Swiss + elimination'), _('Start with Swiss rounds, then seed the top players into a knockout bracket.'))
+            ('swiss_elimination', _('Swiss + elimination'), _('Start with Swiss rounds, then seed the top players into a knockout bracket.')),
+            ('league', _('League'), _('Everyone plays everyone; the best record wins.')),
+            ('groups', _('Groups + elimination'), _('Round-robin groups, then the best of each group play a knockout bracket.'))
           ] %}<label class="tournament-format"><input type="radio" name="tournament-format" value="{{ value }}"{{ ' checked' if value == 'single' }}><span><strong>{{ title }}</strong><small>{{ description }}</small></span></label>{% endfor %}
         </fieldset>
         <p id="tournament-format-detail" class="hint"></p>
         <div class="tournament-fields">
           <label id="tournament-rounds-field" hidden>{{ _("Swiss rounds") }}<input id="tournament-rounds" type="number" min="1" max="10" value="3" required></label>
+          <label id="tournament-group-size-field" hidden>{{ _("Players per group") }}<input id="tournament-group-size" type="number" min="3" max="8" value="4"></label>
+          <label id="tournament-qualifiers-field" hidden>{{ _("Through from each group") }}<input id="tournament-qualifiers" type="number" min="1" max="4" value="2"></label>
+          <label id="tournament-return-field" hidden>{{ _("Matches per pairing") }}<select id="tournament-return"><option value="no">{{ _("Once") }}</option><option value="yes">{{ _("Twice (return round)") }}</option></select></label>
           <label id="tournament-finalists-field" hidden>{{ _("Players in the final bracket") }}<select id="tournament-finalists"></select></label>
           <label id="tournament-third-field">{{ _("Third place") }}<select id="tournament-third"><option value="no">{{ _("No match") }}</option><option value="yes">{{ _("Semi-final losers play") }}</option></select></label>
           <label>{{ _("Starting score") }}<select id="tournament-score"><option value="501">501</option><option value="301">301</option><option value="701">701</option></select></label>
@@ -86,6 +91,7 @@
       <p id="tournament-qualification" class="hint" hidden></p>
       <div class="tournament-table-wrap"><table><thead><tr><th scope="col">#</th><th scope="col">{{ _("Player") }}</th><th scope="col">{{ _("Points") }}</th><th scope="col">{{ _("Played") }}</th><th scope="col">{{ _("Buchholz") }}</th><th scope="col">{{ _("Byes") }}</th></tr></thead><tbody id="tournament-standings"></tbody></table></div>
     </section>
+    <div id="tournament-tables"></div>
     <div id="tournament-brackets"></div>
   </section>
 </div>

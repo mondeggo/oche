@@ -56,7 +56,7 @@
   --font-display: "Georgia", "Times New Roman", "DejaVu Serif", serif;
   --font-body: "Georgia", "Times New Roman", "DejaVu Serif", serif;
   --board-surround: #1B1A17; --board-number: #EFE8D8; --board-dark: #1B1A17; --board-light: #EFE8D8;
-  --board-red: #B3261E; --board-green: #4A4A40; --board-wire: #8C8473; --board-hit: #8EC9EE;
+  --board-red: #B3261E; --board-green: #4A4A40; --board-wire: #8C8473; --board-hit: #C4A06A;
   background: #EFE8D8;
 }
 :root[data-tv-look="gazette"] :is(.card, .game-player, .tv-kiosk) { border: 3px double var(--fg); }

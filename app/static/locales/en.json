@@ -1704,5 +1704,20 @@
   "Too much!": "Too much!",
   "TV look": "TV look",
   "World Cup": "World Cup",
-  "Wrong board?": "Wrong board?"
+  "Wrong board?": "Wrong board?",
+  "Everyone plays everyone; the best record wins.": "Everyone plays everyone; the best record wins.",
+  "Group {0}": "Group {0}",
+  "Groups + elimination": "Groups + elimination",
+  "League": "League",
+  "League matches": "League matches",
+  "League table": "League table",
+  "Lost": "Lost",
+  "Match {0} · Group {1}": "Match {0} · Group {1}",
+  "Matches per pairing": "Matches per pairing",
+  "Once": "Once",
+  "Players per group": "Players per group",
+  "Round-robin groups, then the best of each group play a knockout bracket.": "Round-robin groups, then the best of each group play a knockout bracket.",
+  "Through from each group": "Through from each group",
+  "Twice (return round)": "Twice (return round)",
+  "Won": "Won"
 }

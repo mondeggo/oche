@@ -1,8 +1,9 @@
 import { $, api, poll } from "./client.mjs";
 import { tr } from "./i18n.mjs";
 
-const formatLabels = { single: "Single elimination", double: "Double elimination", swiss: "Swiss rounds", swiss_elimination: "Swiss + elimination" };
-const stageLabels = { swiss: "Swiss rounds", upper: "Upper bracket", lower: "Lower bracket", final: "Grand final", reset: "Grand final reset", third: "Third place" };
+const formatLabels = { single: "Single elimination", double: "Double elimination", swiss: "Swiss rounds", swiss_elimination: "Swiss + elimination", league: "League", groups: "Groups + elimination" };
+const stageLabels = { swiss: "Swiss rounds", upper: "Upper bracket", lower: "Lower bracket", final: "Grand final", reset: "Grand final reset", third: "Third place", league: "League matches" };
+const GROUPS = "ABCDEFGH";
 let saved = null, busy = false, signature = "", generation = 0;
 // An organiser's phone has its own Play and tournament addresses.
 const { play: PLAY, tournaments: TOURNAMENTS } = $("tournament-page").dataset;
@@ -65,8 +66,10 @@ function updateFormat() {
   $("tournament-rounds-field").hidden = !swiss;
   $("tournament-rounds").disabled = !swiss;
   $("tournament-finalists-field").hidden = format() !== "swiss_elimination";
-  // Only single elimination and the knockout after Swiss rounds have semi-finals of their own.
-  $("tournament-third-field").hidden = ["double", "swiss"].includes(format());
+  // Only single elimination and the knockouts after Swiss rounds or groups have semi-finals of their own.
+  $("tournament-third-field").hidden = ["double", "swiss", "league"].includes(format());
+  for (const id of ["group-size", "qualifiers"]) $(`tournament-${id}-field`).hidden = format() !== "groups";
+  $("tournament-return-field").hidden = !["league", "groups"].includes(format());
   $("tournament-finalists").disabled = format() !== "swiss_elimination";
   $("tournament-format-detail").textContent = format() === "double"
     ? tr("The lower-bracket winner must beat the unbeaten finalist twice. A grand final reset is added if needed.")
@@ -119,6 +122,9 @@ $("tournament-setup").addEventListener("submit", event => {
       sets: Math.min(7, Math.max(0, Math.round(Number($("tournament-sets").value)) || 0)),
       bull_off: $("tournament-bulloff").value,
       third_place: $("tournament-third").value === "yes",
+      return_round: $("tournament-return").value === "yes",
+      group_size: Math.min(8, Math.max(3, Math.round(Number($("tournament-group-size").value)) || 4)),
+      group_qualifiers: Math.min(4, Math.max(1, Math.round(Number($("tournament-qualifiers").value)) || 2)),
       input: $("tournament-input").value,
     });
     window.ocheNavigate(`${TOURNAMENTS}?id=${encodeURIComponent(result.tournament.id)}`);
@@ -204,6 +210,24 @@ function render(result) {
     for (const value of [index + 1, name, player.points, player.played, player.buchholz, player.byes]) row.append(element("td", String(value)));
     return row;
   }));
+  // League and group tables: wins earn 2 points; level players are split by their match, then seed.
+  const qualifiers = saved.options.format === "groups" ? saved.options.group_qualifiers : 0;
+  $("tournament-tables").replaceChildren(...(saved.groups || []).map(group => {
+    const card = element("section", undefined, "card tournament-table");
+    card.append(element("h2", group.name ? tr("Group {0}", { 0: group.name }) : tr("League table")));
+    const table = element("table"), head = element("tr");
+    for (const title of ["#", tr("Player"), tr("Played"), tr("Won"), tr("Lost"), tr("Points")]) head.append(element("th", title));
+    const body = element("tbody");
+    group.rows.forEach((player, index) => {
+      const row = element("tr"); row.dataset.qualified = String(index < qualifiers);
+      const name = player.withdrawn ? tr("{0} (withdrawn)", { 0: player.name }) : player.name;
+      for (const value of [index + 1, name, player.played, player.wins, player.losses, player.points]) row.append(element("td", String(value)));
+      body.append(row);
+    });
+    const head_ = element("thead"); head_.append(head); table.append(head_, body);
+    const wrap = element("div", undefined, "tournament-table-wrap"); wrap.append(table); card.append(wrap);
+    return card;
+  }));
   const matches = new Map(saved.matches.map((match, index) => [match.id, { ...match, number: index + 1 }]));
   function slotText(slot) {
     if (slot.kind === "player") return playerNames.get(slot.ref) || tr("Bye");
@@ -213,8 +237,9 @@ function render(result) {
     return tr(slot.kind === "winner" ? "Winner of match {0}" : "Loser of match {0}", { 0: source.number });
   }
   const sections = [];
-  const stageOrder = saved.options.format === "swiss_elimination" && saved.matches.some(match => match.stage === "upper")
-    ? ["upper", "third", "swiss"] : Object.keys(stageLabels);
+  const knockout = saved.matches.some(match => match.stage === "upper");
+  const stageOrder = ["swiss_elimination", "groups"].includes(saved.options.format) && knockout
+    ? ["upper", "third", "swiss", "league"] : Object.keys(stageLabels);
   for (const stage of stageOrder) {
     const items = [...matches.values()].filter(match => match.stage === stage);
     if (!items.length) continue;
@@ -230,7 +255,9 @@ function render(result) {
       const cards = element("div", undefined, "tournament-round-matches");
       for (const match of items.filter(match => match.round === number)) {
         const card = element("article", undefined, "tournament-match"); card.dataset.ready = String(match.ready);
-        const header = element("header"); header.append(element("span", tr("Match {0}", { 0: match.number })));
+        const header = element("header");
+        header.append(element("span", match.group !== null && saved.options.format === "groups"
+          ? tr("Match {0} · Group {1}", { 0: match.number, 1: GROUPS[match.group] }) : tr("Match {0}", { 0: match.number })));
         if (match.completed) header.append(element("span", tr(match.players.every(Boolean) ? "Finished" : "Bye")));
         card.append(header);
         match.slots.forEach((slot, index) => {

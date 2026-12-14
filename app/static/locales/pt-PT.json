@@ -1704,5 +1704,20 @@
   "Too much!": "Demais!",
   "TV look": "Aspeto da TV",
   "World Cup": "Mundial",
-  "Wrong board?": "Alvo errado?"
+  "Wrong board?": "Alvo errado?",
+  "Everyone plays everyone; the best record wins.": "Todos jogam contra todos; ganha o melhor registo.",
+  "Group {0}": "Grupo {0}",
+  "Groups + elimination": "Grupos + eliminação",
+  "League": "Liga",
+  "League matches": "Jogos de grupo e de liga",
+  "League table": "Classificação da liga",
+  "Lost": "Perdidos",
+  "Match {0} · Group {1}": "Jogo {0} · Grupo {1}",
+  "Matches per pairing": "Jogos por confronto",
+  "Once": "Uma vez",
+  "Players per group": "Jogadores por grupo",
+  "Round-robin groups, then the best of each group play a knockout bracket.": "Grupos em que todos jogam contra todos, depois os melhores de cada grupo jogam a eliminar.",
+  "Through from each group": "Apurados por grupo",
+  "Twice (return round)": "Duas vezes (ida e volta)",
+  "Won": "Ganhos"
 }

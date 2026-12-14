@@ -1704,5 +1704,20 @@
   "Too much!": "Zu viel!",
   "TV look": "TV-Aussehen",
   "World Cup": "Weltmeisterschaft",
-  "Wrong board?": "Falsche Scheibe?"
+  "Wrong board?": "Falsche Scheibe?",
+  "Everyone plays everyone; the best record wins.": "Jeder spielt gegen jeden; die beste Bilanz gewinnt.",
+  "Group {0}": "Gruppe {0}",
+  "Groups + elimination": "Gruppen + K.-o.",
+  "League": "Liga",
+  "League matches": "Gruppen- und Ligaspiele",
+  "League table": "Ligatabelle",
+  "Lost": "Verloren",
+  "Match {0} · Group {1}": "Spiel {0} · Gruppe {1}",
+  "Matches per pairing": "Spiele pro Paarung",
+  "Once": "Einmal",
+  "Players per group": "Spieler pro Gruppe",
+  "Round-robin groups, then the best of each group play a knockout bracket.": "Gruppen, in denen jeder gegen jeden spielt, dann spielen die Besten jeder Gruppe im K.-o.-System.",
+  "Through from each group": "Weiter pro Gruppe",
+  "Twice (return round)": "Zweimal (Hin- und Rückrunde)",
+  "Won": "Gewonnen"
 }

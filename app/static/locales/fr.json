@@ -1704,5 +1704,20 @@
   "Too much!": "Trop !",
   "TV look": "Apparence de la TV",
   "World Cup": "Coupe du monde",
-  "Wrong board?": "Mauvaise cible ?"
+  "Wrong board?": "Mauvaise cible ?",
+  "Everyone plays everyone; the best record wins.": "Tout le monde joue contre tout le monde ; le meilleur bilan gagne.",
+  "Group {0}": "Poule {0}",
+  "Groups + elimination": "Poules + élimination",
+  "League": "Championnat",
+  "League matches": "Matchs de poule et de championnat",
+  "League table": "Classement du championnat",
+  "Lost": "Perdus",
+  "Match {0} · Group {1}": "Match {0} · Poule {1}",
+  "Matches per pairing": "Matchs par confrontation",
+  "Once": "Une fois",
+  "Players per group": "Joueurs par poule",
+  "Round-robin groups, then the best of each group play a knockout bracket.": "Des poules où chacun joue contre tous, puis les meilleurs de chaque poule passent en élimination directe.",
+  "Through from each group": "Qualifiés par poule",
+  "Twice (return round)": "Deux fois (aller-retour)",
+  "Won": "Gagnés"
 }
