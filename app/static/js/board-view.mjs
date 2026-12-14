@@ -11,12 +11,26 @@ export const READINESS = { detecting: "Ready", starting: "Starting", calibrating
 export const READY_TONE = { detecting: "badge-green", starting: "badge-yellow", calibrating: "badge-yellow",
   waiting: "badge-yellow", stopped: "badge-red", unavailable: "badge-red" };
 
+/* A plain monochrome dart marks a slot still to throw; it takes the text colour. */
+const DART_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+  // Point, barrel and shaft run from the top right; the flights spread at the back, bottom left.
+  + '<path d="M21.5 2.5 17.5 6.5" stroke-width="1.3"/><path d="M17.5 6.5l-5.5 5.5" stroke-width="3.6"/>'
+  + '<path d="M12 12 7.5 16.5" stroke-width="1.3"/>'
+  + '<path d="M8.5 15.5 2 16.8l4.4.8zM8.5 15.5 7.2 22l-.8-4.4z" fill="currentColor" stroke-width="1.2"/></svg>';
+
+function dartIcon() {
+  const icon = document.createElement("span");
+  icon.className = "game-dart-icon";
+  icon.innerHTML = DART_ICON;
+  return icon;
+}
+
 export function dartSlot(dart, index, latest, next = false, hint = null, football = false, bullup = false, removable = false, caption = tr("Suggested")) {
   const slot = document.createElement("li");
   slot.className = "game-dart";
   if (!dart) {
     slot.dataset.empty = "true";
-    slot.textContent = "–";
+    slot.replaceChildren(dartIcon());
     slot.setAttribute("aria-label", tr("Dart {0}: not thrown", { 0: index + 1 }));
     if (next) {
       slot.dataset.next = "true";
@@ -26,9 +40,11 @@ export function dartSlot(dart, index, latest, next = false, hint = null, footbal
       button.setAttribute("aria-label", tr("Enter dart {0}", { 0: index + 1 }));
       button.setAttribute("aria-haspopup", "dialog");
       button.setAttribute("aria-controls", "local-manual");
-      const number = document.createElement("span");
-      number.textContent = hint ? tr(hint) : "–";
-      button.append(number);
+      if (hint) {
+        const number = document.createElement("span");
+        number.textContent = tr(hint);
+        button.append(number);
+      } else button.append(dartIcon());
       if (hint) {
         const label = document.createElement("small");
         label.textContent = caption;
