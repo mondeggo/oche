@@ -141,11 +141,12 @@
 .game-page[data-display="guest"] .game-mode-wrap[data-category="practice"] > .game-mode { border-top-color: var(--cyan); }
 .game-page[data-display="guest"] .game-mode-wrap[data-category="party"] > .game-mode { border-top-color: var(--yellow); }
 .game-page[data-display="guest"] .game-mode-wrap[data-category="arcade"] > .game-mode { border-top-color: var(--coral); }
-.game-page[data-display="guest"] .game-mode-glyph { display: block; font-family: var(--font-display); font-size: clamp(1.3rem, 7vw, 2rem); line-height: 1; white-space: nowrap; }
 .game-page[data-display="guest"] .game-mode-head { justify-content: center; }
-.game-page[data-display="guest"] .game-mode-name { font-size: clamp(.78rem, 3.4vw, .95rem); line-height: 1.15; }
+.game-page[data-display="guest"] .game-mode-name { font-size: clamp(.95rem, 4.4vw, 1.25rem); line-height: 1.15; }
+.game-page[data-display="guest"] .game-mode-short { display: block; color: var(--fg-dim); font-size: clamp(.68rem, 2.9vw, .8rem); line-height: 1.25; }
 .game-page[data-display="guest"] :is(.game-mode-text, .game-mode .game-tag) { display: none; }
-.game-page[data-display="guest"] .game-mode-info { top: 6px; right: 6px; bottom: auto; width: 24px; height: 24px; font-size: .8rem; }
+.game-page[data-display="guest"] .game-mode-wrap > .game-mode { padding-bottom: 30px; }
+.game-page[data-display="guest"] .game-mode-info { right: 8px; bottom: 8px; width: 24px; height: 24px; font-size: .8rem; }
 
 /* Its setup: no rules paragraph (the i has them), and the rest folded under More options. */
 .game-page[data-display="guest"] :is(#local-rules, #local-setup-description) { display: none; }

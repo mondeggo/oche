@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {%- macro mode(name, tag, label, text, key=None) -%}
-{#- A big glyph for the compact cards on an organiser's phone. #}
-{%- set glyphs = {"x01": "501", "cricket": "15–20", "atc": "1→20", "countup": "+", "bobs27": "27", "shanghai": "S·D·T", "football": "⚽"} -%}
+{#- The compact cards on an organiser's phone show the name and a very short line instead. #}
+{%- set shorts = {"x01": _("Count down to zero"), "cricket": _("Close 15 to 20 and the bull"), "atc": _("Hit 1 to 20 in order"),
+    "countup": _("Most points wins"), "bobs27": _("Hit every double"), "shanghai": _("One number a round"), "football": _("Score goals with darts")} -%}
 {%- set body -%}
-<span class="game-mode-glyph" aria-hidden="true">{{ glyphs.get(key, "") }}</span>
 <span class="game-mode-head"><span class="game-mode-name">{{ name }}</span><span class="game-tag" data-tag="{{ tag }}">{{ label if key else _("Coming soon") }}</span></span>
 <span class="game-mode-text">{{ text }}</span>
+<span class="game-mode-short">{{ shorts.get(key, "") }}</span>
 {%- endset -%}
 {%- if key %}<div class="game-mode-wrap" data-category="{{ tag }}"><button type="button" class="game-mode" data-mode="{{ key }}" data-category="{{ tag }}">{{ body }}</button>
 <button type="button" class="game-mode-info" data-rules="{{ key }}" aria-haspopup="dialog" aria-label="{{ _('How to play {name}', name=name) }}" title="{{ _('How to play') }}">i</button></div>
