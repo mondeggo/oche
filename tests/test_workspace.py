@@ -301,10 +301,10 @@ def test_tv_look_is_shared_by_the_owner_and_an_organising_phone(application, tmp
         # The owner names the place for the kiosk; an organising phone cannot.
         assert client.get("/api/tv/session").json()["name"] == ""
         assert 'id="tv-kiosk-name-form"' in client.get("/integrations/tv").text
-        assert client.put("/api/tv/kiosk", json={"name": "  The Nether Quarters "}).json() == {"name": "The Nether Quarters"}
+        assert client.put("/api/tv/kiosk", json={"name": "  The Dart Room "}).json() == {"name": "The Dart Room"}
         assert client.put("/api/tv/kiosk", json={"name": "x" * 41}).status_code == 422
         assert phone.put("/api/tv/kiosk", json={"name": "Hacked"}).status_code == 403
-        assert phone.get("/api/tv/session").json()["name"] == "The Nether Quarters"
+        assert phone.get("/api/tv/session").json()["name"] == "The Dart Room"
         assert 'id="tv-kiosk-name"' in client.get("/tv/kiosk").text
 
 

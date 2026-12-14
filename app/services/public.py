@@ -1,8 +1,8 @@
 """Public access: guests reach Oche from the internet through a tunnel, such as Cloudflare's.
 
-A home page on its own domain (say tnq.ch) takes the TV's 4-digit code: the first digit picks
+A home page on its own domain (say example.com) takes the TV's 4-digit code: the first digit picks
 the game, so the home page knows to send darts codes to Oche at its public address (say
-darts.tnq.ch). A request from the internet reaches only what integrations `expose`, such as
+darts.example.com). A request from the internet reaches only what integrations `expose`, such as
 joining with the code and the organiser's pages; everything else is local only, even with
 the access PIN."""
 
@@ -21,7 +21,7 @@ def _host(value: str) -> str:
     value = value.strip().lower()
     value = re.sub(r"^[a-z]+://", "", value).split("/", 1)[0].rstrip(".")
     if value and not HOST.match(value):
-        raise ValueError("Enter a domain name, such as tnq.ch.")
+        raise ValueError("Enter a domain name, such as example.com.")
     return value
 
 

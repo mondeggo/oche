@@ -1829,7 +1829,7 @@
   "Oche's public address": "Adresse publique d'Oche",
   "Game number": "Numéro du jeu",
   "The first digit of the TV's code. The home page sends codes that start with it to Oche.": "Le premier chiffre du code de la TV. La page d'accueil envoie à Oche les codes qui commencent par ce chiffre.",
-  "Enter a domain name, such as tnq.ch.": "Saisissez un nom de domaine, par exemple tnq.ch.",
+  "Enter a domain name, such as example.com.": "Saisissez un nom de domaine, par exemple example.com.",
   "The game number is one digit.": "Le numéro du jeu est un seul chiffre.",
   "Enter both addresses, or neither.": "Saisissez les deux adresses, ou aucune.",
   "Too many wrong codes. Wait a minute and try again.": "Trop de codes erronés. Attendez une minute et réessayez."

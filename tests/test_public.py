@@ -38,22 +38,22 @@ def test_the_owner_sets_public_access_and_the_kiosk_points_at_the_home_page(appl
         assert local["code"].startswith("1") and len(local["code"]) == 4
         assert local["join_page"].endswith("/j")
 
-        assert owner.put("/api/public", json={"home": "tnq.ch", "host": ""}).status_code == 422
-        assert owner.put("/api/public", json={"home": "not a domain", "host": "darts.tnq.ch"}).status_code == 422
-        assert owner.put("/api/public", json={"home": "tnq.ch", "host": "darts.tnq.ch", "digit": "12"}).status_code == 422
-        saved = owner.put("/api/public", json={"home": "https://TNQ.ch/", "host": "darts.tnq.ch", "digit": "3"})
-        assert saved.json() == {"home": "tnq.ch", "host": "darts.tnq.ch", "digit": "3"}
+        assert owner.put("/api/public", json={"home": "example.com", "host": ""}).status_code == 422
+        assert owner.put("/api/public", json={"home": "not a domain", "host": "darts.example.com"}).status_code == 422
+        assert owner.put("/api/public", json={"home": "example.com", "host": "darts.example.com", "digit": "12"}).status_code == 422
+        saved = owner.put("/api/public", json={"home": "https://Example.com/", "host": "darts.example.com", "digit": "3"})
+        assert saved.json() == {"home": "example.com", "host": "darts.example.com", "digit": "3"}
 
         session = owner.get("/api/tv/session").json()
         code = session["code"]
         assert code.startswith("3") and len(code) == 4
-        assert session["join_page"] == "https://tnq.ch"
-        assert session["join_url"] == f"https://tnq.ch/start?code={code}"
+        assert session["join_page"] == "https://example.com"
+        assert session["join_url"] == f"https://example.com/start?code={code}"
 
 
 def test_the_internet_reaches_only_joining_and_the_organisers_pages(application):
     with TestClient(application) as owner:
-        owner.put("/api/public", json={"home": "tnq.ch", "host": "darts.tnq.ch"})
+        owner.put("/api/public", json={"home": "example.com", "host": "darts.example.com"})
         code = owner.get("/api/tv/session").json()["code"]
 
         guest = internet(application)
@@ -79,7 +79,7 @@ def test_the_internet_reaches_only_joining_and_the_organisers_pages(application)
                      "/api/tournament", "/api/players"):
             assert guest.get(path).status_code == 200, path
         assert guest.post("/api/local/stop", json={}).status_code not in (401, 403, 404)
-        assert guest.get("/api/tv/session").json()["invite_url"].startswith("https://darts.tnq.ch/j/")
+        assert guest.get("/api/tv/session").json()["invite_url"].startswith("https://darts.example.com/j/")
         for path in ("/config", "/tv", "/tv/kiosk", "/integrations/tv", "/api/status", "/api/public"):
             assert guest.get(path).status_code == 404, path
         assert guest.put("/api/tv/kiosk", json={"name": "x"}).status_code == 404
@@ -94,8 +94,8 @@ def test_the_internet_reaches_only_joining_and_the_organisers_pages(application)
 
 def test_the_public_address_counts_as_the_internet_without_cloudflare(application):
     with TestClient(application) as owner:
-        owner.put("/api/public", json={"home": "tnq.ch", "host": "darts.tnq.ch"})
-        other_tunnel = TestClient(application, base_url="https://darts.tnq.ch")
+        owner.put("/api/public", json={"home": "example.com", "host": "darts.example.com"})
+        other_tunnel = TestClient(application, base_url="https://darts.example.com")
         assert other_tunnel.get("/config").status_code == 404
         assert other_tunnel.get("/j").status_code == 200
         # The local network is unchanged.
@@ -124,10 +124,10 @@ def test_wrong_codes_wait_a_minute_and_then_renew_the_code(application):
 def test_the_home_page_joins_from_its_own_origin_only(application):
     with TestClient(application) as owner:
         code = owner.get("/api/tv/session").json()["code"]
-        home = {"origin": "https://tnq.ch", "sec-fetch-site": "same-site"}
+        home = {"origin": "https://example.com", "sec-fetch-site": "same-site"}
         # Before public access is set, another site cannot join.
         assert internet(application, **home).post("/j", data={"code": code}).status_code == 403
-        owner.put("/api/public", json={"home": "tnq.ch", "host": "darts.tnq.ch"})
+        owner.put("/api/public", json={"home": "example.com", "host": "darts.example.com"})
         other = internet(application, origin="https://evil.example")
         assert other.post("/j", data={"code": code}).status_code == 403
         # Only joining: the home page's origin changes nothing else.

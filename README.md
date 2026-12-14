@@ -56,8 +56,8 @@ can drive lighting and a caller.
   30 seconds. Autodarts and OcheCore keep their own ports, so limit a guest network
   to Oche's port. Forgot it? Delete `data/access.json` and restart Oche.
 - **Public access** (Settings): optional, for guests who are not on your Wi-Fi. A tunnel
-  such as Cloudflare Tunnel serves Oche at a public address (say `darts.tnq.ch`), and a
-  home page on your own domain (say `tnq.ch`) takes the TV's 4-digit code: its first
+  such as Cloudflare Tunnel serves Oche at a public address (say `darts.example.com`), and a
+  home page on your own domain (say `example.com`) takes the TV's 4-digit code: its first
   digit is the game number, the other three the session. The kiosk's QR code then opens
   `https://<home>/start?code=…`. From the internet Oche answers only joining with the
   code and the organiser's pages; everything else, including Settings and the TV
