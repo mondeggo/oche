@@ -45,3 +45,47 @@ def test_the_notice_clears_itself(client, monkeypatch):
     notice.announce(True)
     monkeypatch.setattr(notice.time, "time", lambda: notice._state["since"] + notice.SECONDS + 1)
     assert notice.status()["shutdown"] is False
+
+
+def test_the_game_button_restarts_asks_and_ends(client):
+    url = client.get("/api/shutdown-button").json()["game_url"]
+    token = url.split("token=")[1].split("&")[0]
+    press = lambda kind: client.get(f"/api/button?token={token}&press={kind}")  # noqa: E731
+    assert client.get("/api/button?token=wrong&press=short").status_code == 403
+    assert press("short").status_code == 409  # Nothing to restart yet.
+    players = [{"name": "A", "guest": True}, {"name": "B", "guest": True}]
+    first = client.post("/api/local/start", json={"input": "manual", "players": players}).json()
+    # Before any dart, a short press restarts at once.
+    assert press("short").json()["action"] == "restarted"
+    client.post("/api/local/throw", json={"number": 20, "multiplier": 3})
+    # After a dart, a short press only asks; the long press restarts.
+    asked = press("short").json()
+    assert asked["action"] == "confirm" and asked["message"]["kind"] == "confirm_restart"
+    assert client.get("/api/local").json()["frame"]["gameScores"][0] == 441
+    restarted = press("long").json()
+    assert restarted["action"] == "restarted" and restarted["message"]["kind"] == "restarted"
+    game = client.get("/api/local").json()
+    assert game["active"] and game["frame"]["gameScores"] == [501, 501]
+    assert game["frame"]["id"] != first["frame"]["id"]
+    assert [player["name"] for player in game["options"]["players"]] == ["A", "B"]
+    assert press("very_long").json()["action"] == "ended"
+    assert not client.get("/api/local").json()["active"]
+
+
+def test_the_game_button_works_without_the_access_pin(client):
+    token = client.get("/api/shutdown-button").json()["url"].split("token=")[1]
+    assert client.put("/api/access", json={"pin": "2468"}).status_code == 200
+    device = TestClient(client.app)
+    assert device.get(f"/api/button?token={token}&press=very_long").json()["action"] == "ended"
+
+
+def test_the_game_button_replays_a_tournament_match(client):
+    token = client.get("/api/shutdown-button").json()["url"].split("token=")[1]
+    data = client.post("/api/tournament", json={"players": ["A", "B"], "guests": [True, True], "bull_off": "off",
+                                                "input": "manual"}).json()["tournament"]
+    match_id = data["matches"][0]["id"]
+    client.post(f"/api/tournament/matches/{match_id}/start", json={})
+    client.post("/api/local/throw", json={"number": 20, "multiplier": 3})
+    assert client.get(f"/api/button?token={token}&press=long").json()["action"] == "restarted"
+    game = client.get("/api/local").json()
+    assert game["tournament"]["match_id"] == match_id and game["frame"]["gameScores"] == [501, 501]

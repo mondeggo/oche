@@ -1802,5 +1802,20 @@
   "Score goals with darts": "Marcar golos com dardos",
   "2 players": "2 jogadores",
   "1–8 players": "1–8 jogadores",
-  "2 players or vs a bot": "2 jogadores ou contra um bot"
+  "2 players or vs a bot": "2 jogadores ou contra um bot",
+  "Buttons": "Botões",
+  "Choose the next game.": "Escolha o próximo jogo.",
+  "Copy addresses": "Copiar endereços",
+  "End the address with short, long or very_long. Short restarts a game that has not started, or asks to hold the button; long (about 4 seconds) restarts with the same players and settings; very_long (about 10 seconds) ends the game.": "Termine o endereço com short, long ou very_long. Short recomeça um jogo ainda não iniciado, ou pede para manter o botão; long (cerca de 4 segundos) recomeça com os mesmos jogadores e definições; very_long (cerca de 10 segundos) termina o jogo.",
+  "Game button": "Botão de jogo",
+  "Game ended": "Jogo terminado",
+  "Game restarted": "Jogo recomeçado",
+  "Hold the button for 4 seconds to confirm.": "Mantenha o botão premido 4 segundos para confirmar.",
+  "Make a new secret token? The old addresses stop working, so update the buttons too.": "Criar um novo token secreto? Os endereços antigos deixam de funcionar, por isso atualize também os botões.",
+  "New addresses ready. Update the buttons' firmware.": "Novos endereços prontos. Atualize o firmware dos botões.",
+  "New secret token": "Novo token secreto",
+  "Physical buttons, such as ones on an ESP32, call these addresses with a plain GET request. Both share one secret token.": "Botões físicos, por exemplo num ESP32, chamam estes endereços com um pedido GET simples. Ambos partilham um token secreto.",
+  "Restart the game?": "Recomeçar o jogo?",
+  "Same players, same settings. Good darts!": "Mesmos jogadores, mesmas definições. Bom jogo!",
+  "There is no game to restart.": "Não há nenhum jogo para recomeçar."
 }

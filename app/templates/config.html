@@ -34,7 +34,7 @@
     </div>
   </header>
   <nav class="section-nav" aria-label="{{ _('Settings sections') }}">
-    <a href="#sidebar">{{ _("Sidebar") }}</a><a href="#engine">{{ _("Vision engine") }}</a><a href="#local-https">HTTPS</a><a href="#access">{{ _("Access PIN") }}</a><a href="#shutdown">{{ _("Power button") }}</a><a href="#panels">{{ _("Panels") }}</a><a href="#application">{{ _("Application") }}</a>
+    <a href="#sidebar">{{ _("Sidebar") }}</a><a href="#engine">{{ _("Vision engine") }}</a><a href="#local-https">HTTPS</a><a href="#access">{{ _("Access PIN") }}</a><a href="#shutdown">{{ _("Buttons") }}</a><a href="#panels">{{ _("Panels") }}</a><a href="#application">{{ _("Application") }}</a>
   </nav>
   <section class="card" id="sidebar">
     <h2>{{ _("Sidebar") }}</h2>
@@ -78,10 +78,15 @@
     </form>
   </section>
   <section class="card" id="shutdown">
-    <h2>{{ _("Power button") }}</h2>
+    <h2>{{ _("Buttons") }}</h2>
+    <p class="hint">{{ _("Physical buttons, such as ones on an ESP32, call these addresses with a plain GET request. Both share one secret token.") }}</p>
+    <h3>{{ _("Game button") }}</h3>
+    <p class="hint">{{ _("End the address with short, long or very_long. Short restarts a game that has not started, or asks to hold the button; long (about 4 seconds) restarts with the same players and settings; very_long (about 10 seconds) ends the game.") }}</p>
+    <p class="shutdown-url"><code id="game-button-url">…</code></p>
+    <h3>{{ _("Power button") }}</h3>
     <p class="hint">{{ _("A button that turns the setup off can call this address first: every screen then shows that Oche is shutting down. It is a plain GET request, so a microcontroller such as an ESP32 needs one HTTP call. Add &cancel=1 to clear the message; it also clears itself after 10 minutes.") }}</p>
     <p class="shutdown-url"><code id="shutdown-url">…</code></p>
-    <div class="btn-row"><button id="shutdown-copy" type="button" class="btn-neutral">{{ _("Copy address") }}</button><button id="shutdown-renew" type="button" class="btn-neutral">{{ _("New secret address") }}</button></div>
+    <div class="btn-row"><button id="shutdown-copy" type="button" class="btn-neutral">{{ _("Copy addresses") }}</button><button id="shutdown-renew" type="button" class="btn-neutral">{{ _("New secret token") }}</button></div>
     <p id="shutdown-status" class="hint" role="status" aria-live="polite"></p>
   </section>
   <section class="card" id="panels">

@@ -54,10 +54,14 @@ can drive lighting and a caller.
   the PIN once at `/login` (a 30-day cookie). Five wrong PINs lock a device out for
   30 seconds. Autodarts and OcheCore keep their own ports, so limit a guest network
   to Oche's port. Forgot it? Delete `data/access.json` and restart Oche.
-- **Power button** (Settings): a secret address that a power button, such as one on
-  an ESP32, calls before the board computer turns off. Every open screen then shows
-  that Oche is shutting down. It is a plain GET; `&cancel=1` clears the message,
-  which also clears itself after 10 minutes. It works with the access PIN on.
+- **Buttons** (Settings): secret addresses for physical buttons, such as ones on an
+  ESP32, called with a plain GET; both share one token and work with the access PIN on.
+  - Game button, `/api/button?token=…&press=short|long|very_long`: a short press
+    restarts a game with no dart yet, or asks every screen to hold the button to
+    confirm; a long press (about 4 s) restarts with the same players and settings (a
+    tournament match is replayed); a very long press (about 10 s) ends the game.
+  - Power button, `/api/shutdown?token=…`: every screen shows that Oche is shutting
+    down; `&cancel=1` clears it, and it clears itself after 10 minutes.
 - **Profiles**: save integration settings, theme and language as profiles and
   switch between them from the sidebar.
 - **Languages**: English, French, German and European Portuguese, selected beside

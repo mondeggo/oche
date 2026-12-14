@@ -181,6 +181,24 @@ class Runtime:
                 self.start_sources()
             return self.local.status()
 
+    async def restart_local(self) -> dict:
+        """The game again from the start, with the same players and settings; a tournament
+        match is replayed. Used by a physical game button."""
+        async with self.lock, self.local.lock:
+            saved = self.local.saved
+            if not saved:
+                raise ConnectionProblem("There is no game to restart.")
+            options, match = saved.options, saved.tournament_match_id if saved.tournament_id else None
+        await self.stop_local()
+        if match:
+            return await self.start_tournament_match(match)
+        return await self.start_local(options)
+
+    def local_started(self) -> bool:
+        """Whether the current game has had a dart, so restarting it would lose something."""
+        saved = self.local.saved
+        return bool(saved and self.local.active and any(turn.throws for turn in saved.frame.turns))
+
     def local_status(self) -> dict:
         self.tournaments.sync()
         return self.local.status()

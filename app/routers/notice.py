@@ -1,5 +1,7 @@
 """The shutdown notice: the button's secret URL, the state screens poll, and the setting."""
 
+from typing import Literal
+
 from fastapi import APIRouter, HTTPException, Request
 
 from app.services import notice
@@ -17,6 +19,25 @@ async def shutdown(token: str = "", cancel: bool = False):
     return notice.status()
 
 
+@router.get("/api/button")
+async def game_button(request: Request, token: str = "", press: Literal["short", "long", "very_long"] = "short"):
+    """The game button: a short press restarts a game that has not started yet, or asks to hold
+    the button to confirm; a long press restarts; a very long press ends the game."""
+    if not notice.valid(token):
+        raise HTTPException(403, "Wrong token.")
+    runtime = request.app.state.runtime
+    if press == "very_long":
+        await runtime.stop_local()
+        notice.flash("ended", 4)
+        return {"action": "ended", **notice.status()}
+    if press == "short" and runtime.local_started():
+        notice.flash("confirm_restart", notice.CONFIRM_SECONDS)
+        return {"action": "confirm", **notice.status()}
+    await runtime.restart_local()
+    notice.flash("restarted", 4)
+    return {"action": "restarted", **notice.status()}
+
+
 @router.get("/api/notice")
 async def status():
     return notice.status()
@@ -25,7 +46,8 @@ async def status():
 @router.get("/api/shutdown-button")
 async def button(request: Request):
     base = str(request.base_url).rstrip("/")
-    return {"url": f"{base}/api/shutdown?token={notice.token()}"}
+    token = notice.token()
+    return {"url": f"{base}/api/shutdown?token={token}", "game_url": f"{base}/api/button?token={token}&press="}
 
 
 @router.post("/api/shutdown-button")

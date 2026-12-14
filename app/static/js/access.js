@@ -33,22 +33,24 @@ api("/api/access").then(result => render(result.enabled)).catch(() => {});
 /* Settings › Power button: the secret shutdown address, to copy into the button's firmware. */
 async function showButton(method = "GET") {
   try {
-    $("shutdown-url").textContent = (await api("/api/shutdown-button", method, method === "POST" ? {} : undefined)).url;
+    const urls = await api("/api/shutdown-button", method, method === "POST" ? {} : undefined);
+    $("shutdown-url").textContent = urls.url;
+    $("game-button-url").textContent = `${urls.game_url}short`;
   } catch (cause) {
     $("shutdown-status").textContent = cause.message;
   }
 }
 $("shutdown-copy").addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText($("shutdown-url").textContent);
+    await navigator.clipboard.writeText(`${$("game-button-url").textContent}\n${$("shutdown-url").textContent}`);
     $("shutdown-status").textContent = tr("Address copied.");
   } catch {
     $("shutdown-status").textContent = tr("Select and copy the address above.");
   }
 });
 $("shutdown-renew").addEventListener("click", async () => {
-  if (!confirm(tr("Make a new secret address? The old one stops working, so update the button too."))) return;
+  if (!confirm(tr("Make a new secret token? The old addresses stop working, so update the buttons too."))) return;
   await showButton("POST");
-  $("shutdown-status").textContent = tr("New address ready. Update the button's firmware.");
+  $("shutdown-status").textContent = tr("New addresses ready. Update the buttons' firmware.");
 });
 showButton();

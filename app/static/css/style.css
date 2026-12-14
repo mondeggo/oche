@@ -706,3 +706,16 @@ span.nav-icon { display: inline-grid; place-items: center; width: 20px; height: 
 @keyframes shutdown-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .shutdown-notice-spinner { animation: none; } }
 .shutdown-url code { display: block; overflow-wrap: anywhere; }
+
+/* The game button's messages: a small card at the top, or a question in the middle. */
+.button-notice { position: fixed; left: 50%; top: 18px; z-index: 900; display: grid; gap: 4px; min-width: min(90vw, 420px); padding: 16px 24px; transform: translateX(-50%); border: var(--line-width) solid var(--outline); border-radius: var(--radius); background: var(--card); box-shadow: var(--pop), 0 18px 40px #0008; text-align: center; animation: button-notice-in .3s ease-out both; }
+.button-notice[hidden] { display: none; }
+.button-notice strong { font-family: var(--font-display); font-size: clamp(1.3rem, 3vw, 2rem); }
+.button-notice p { margin: 0; color: var(--fg-dim); }
+.button-notice-ask { top: 50%; transform: translate(-50%, -50%); min-width: min(92vw, 560px); padding: 28px 36px 22px; box-shadow: var(--pop), 0 0 0 100vmax #0009; }
+.button-notice-ask strong { font-size: clamp(1.8rem, 5vw, 3rem); color: var(--primary); }
+.button-notice-ask p { font-size: clamp(1rem, 2.2vw, 1.35rem); }
+.button-notice-bar { display: block; height: 6px; margin-top: 10px; border-radius: 999px; background: var(--primary); transform-origin: left; animation: button-notice-drain linear both; }
+@keyframes button-notice-in { from { opacity: 0; } }
+@keyframes button-notice-drain { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .button-notice, .button-notice-bar { animation: none; } }

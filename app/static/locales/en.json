@@ -1802,5 +1802,20 @@
   "Score goals with darts": "Score goals with darts",
   "2 players": "2 players",
   "1–8 players": "1–8 players",
-  "2 players or vs a bot": "2 players or vs a bot"
+  "2 players or vs a bot": "2 players or vs a bot",
+  "Buttons": "Buttons",
+  "Choose the next game.": "Choose the next game.",
+  "Copy addresses": "Copy addresses",
+  "End the address with short, long or very_long. Short restarts a game that has not started, or asks to hold the button; long (about 4 seconds) restarts with the same players and settings; very_long (about 10 seconds) ends the game.": "End the address with short, long or very_long. Short restarts a game that has not started, or asks to hold the button; long (about 4 seconds) restarts with the same players and settings; very_long (about 10 seconds) ends the game.",
+  "Game button": "Game button",
+  "Game ended": "Game ended",
+  "Game restarted": "Game restarted",
+  "Hold the button for 4 seconds to confirm.": "Hold the button for 4 seconds to confirm.",
+  "Make a new secret token? The old addresses stop working, so update the buttons too.": "Make a new secret token? The old addresses stop working, so update the buttons too.",
+  "New addresses ready. Update the buttons' firmware.": "New addresses ready. Update the buttons' firmware.",
+  "New secret token": "New secret token",
+  "Physical buttons, such as ones on an ESP32, call these addresses with a plain GET request. Both share one secret token.": "Physical buttons, such as ones on an ESP32, call these addresses with a plain GET request. Both share one secret token.",
+  "Restart the game?": "Restart the game?",
+  "Same players, same settings. Good darts!": "Same players, same settings. Good darts!",
+  "There is no game to restart.": "There is no game to restart."
 }
