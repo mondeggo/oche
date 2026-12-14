@@ -4,9 +4,10 @@
 {%- set shorts = {"x01": _("Count down to zero"), "cricket": _("Close 15 to 20 and the bull"), "atc": _("Hit 1 to 20 in order"),
     "countup": _("Most points wins"), "bobs27": _("Hit every double"), "shanghai": _("One number a round"), "football": _("Score goals with darts")} -%}
 {%- set body -%}
-<span class="game-mode-head"><span class="game-mode-name">{{ name }}</span><span class="game-tag" data-tag="{{ tag }}">{{ label if key else _("Coming soon") }}</span></span>
+<span class="game-mode-head"><span class="game-mode-name{{ ' game-mode-name-long' if name | length > 12 }}">{{ name }}</span><span class="game-tag" data-tag="{{ tag }}">{{ label if key else _("Coming soon") }}</span></span>
 <span class="game-mode-text">{{ text }}</span>
 <span class="game-mode-short">{{ shorts.get(key, "") }}</span>
+<span class="game-mode-players">{{ _("2 players") if key == "football" else _("1–8 players") }}</span>
 {%- endset -%}
 {%- if key %}<div class="game-mode-wrap" data-category="{{ tag }}"><button type="button" class="game-mode" data-mode="{{ key }}" data-category="{{ tag }}">{{ body }}</button>
 <button type="button" class="game-mode-info" data-rules="{{ key }}" aria-haspopup="dialog" aria-label="{{ _('How to play {name}', name=name) }}" title="{{ _('How to play') }}">i</button></div>
