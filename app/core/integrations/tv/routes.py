@@ -7,7 +7,7 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from app.core.integrations import registry
-from app.services import engines
+from app.services import engines, public
 from app.templating import templates
 
 from . import look
@@ -100,13 +100,17 @@ async def join_code(request: Request, code: str = Form("")):
     code = re.sub(r"\s", "", code)
     if organiser(request):
         return RedirectResponse(GUEST_PLAY, status_code=303)
-    token = sessions.claim(code)
+    try:
+        token = sessions.claim(code, public.client(request))
+    except PermissionError as cause:
+        return join_page(request, str(cause), 429, code)
     if token is None:
         message = ("Someone is already organising. Ask them to invite you from their phone."
                    if sessions.status()["organisers"] else "This code is not valid. Check the code on the TV.")
         return join_page(request, message, 404, code)
     response = RedirectResponse(GUEST_PLAY, status_code=303)
-    response.set_cookie(COOKIE, token, max_age=24 * 3600, httponly=True, samesite="lax")
+    response.set_cookie(COOKIE, token, max_age=24 * 3600, httponly=True, samesite="lax",
+                        secure=request.url.scheme == "https" or public.from_internet(request))
     return response
 
 
@@ -155,15 +159,18 @@ async def session(request: Request):
     base = public_base(request)
     status = sessions.status()
     role = "organiser" if organiser(request) else "ended" if request.cookies.get(COOKIE) else "owner"
+    reach = public.load()
+    # With public access the code is typed on the home page, from any network.
+    home = f"https://{reach.home}" if public.enabled() else ""
     result = {
         **status,
         "role": role,
         "name": look.kiosk_name(),
-        "join_page": f"{base}/j",
-        "join_url": f"{base}/j/{status['code']}" if status["code"] else None,
+        "join_page": home or f"{base}/j",
+        "join_url": None if not status["code"] else f"{home}/start?code={status['code']}" if home else f"{base}/j/{status['code']}",
     }
     if role == "organiser":
-        result["invite_url"] = f"{base}/j/{sessions.invite}"
+        result["invite_url"] = f"{f'https://{reach.host}' if home else base}/j/{sessions.invite}"
     return result
 
 

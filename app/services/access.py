@@ -1,6 +1,9 @@
 """An optional access PIN. Without one, everyone on the network is the owner, as before.
 With one, other devices reach only what integrations admit, such as the TV and the kiosk,
-until they enter the PIN on /login. The PIN lives in access.json, apart from settings."""
+until they enter the PIN on /login. The PIN lives in access.json, apart from settings.
+
+A request from the internet never counts as the owner, PIN or not: it reaches only static
+files and what integrations expose (see app/services/public.py)."""
 
 import hashlib
 import hmac
@@ -14,6 +17,7 @@ from starlette.responses import JSONResponse, RedirectResponse
 
 from app import config
 from app.core.integrations import registry
+from app.services import public
 
 COOKIE = "oche_owner"
 SESSION_DAYS = 30
@@ -113,6 +117,18 @@ def admitted(connection: HTTPConnection, method: str) -> bool:
                if integration.admits and integration.enabled for admit in integration.admits)
 
 
+# What a request from the internet may load besides what integrations expose.
+INTERNET = ("/static/", "/favicon.ico")
+
+
+def exposed(connection: HTTPConnection, method: str) -> bool:
+    path = connection.url.path
+    if path.startswith(INTERNET) or (path == "/api/notice" and method == "GET"):
+        return True
+    return any(expose(connection, method) for integration in registry.integrations()
+               if integration.exposes and integration.enabled for expose in integration.exposes)
+
+
 class AccessMiddleware:
     """Checks HTTP requests and WebSockets alike, so terminals and event streams need the PIN too."""
 
@@ -124,6 +140,17 @@ class AccessMiddleware:
             return await self.app(scope, receive, send)
         connection = HTTPConnection(scope)
         method = scope.get("method", "GET")
+        if public.from_internet(connection):
+            if scope["type"] == "http" and exposed(connection, method):
+                return await self.app(scope, receive, send)
+            if scope["type"] == "websocket":
+                return await send({"type": "websocket.close", "code": 4404})
+            # The rest is local only and stays out of sight: the address itself leads to joining.
+            if connection.url.path == "/" and method in {"GET", "HEAD"}:
+                response = RedirectResponse("/j", status_code=303)
+            else:
+                response = JSONResponse({"detail": "Not Found"}, status_code=404)
+            return await response(scope, receive, send)
         if owner(connection) or (scope["type"] == "http" and admitted(connection, method)):
             return await self.app(scope, receive, send)
         if scope["type"] == "websocket":

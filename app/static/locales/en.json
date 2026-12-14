@@ -1822,5 +1822,15 @@
   "Shutdown button": "Shutdown button",
   "Name of the place": "Name of the place",
   "Optional": "Optional",
-  "Shown large above the code. Leave it empty to show nothing.": "Shown large above the code. Leave it empty to show nothing."
+  "Shown large above the code. Leave it empty to show nothing.": "Shown large above the code. Leave it empty to show nothing.",
+  "Public access": "Public access",
+  "For guests who are not on your Wi-Fi. A tunnel, such as Cloudflare Tunnel, brings Oche's public address to this device, and a home page on your own domain takes the TV's code. From the internet, Oche answers only joining with the code and the organiser's pages; everything else stays on your network, even with the access PIN.": "For guests who are not on your Wi-Fi. A tunnel, such as Cloudflare Tunnel, brings Oche's public address to this device, and a home page on your own domain takes the TV's code. From the internet, Oche answers only joining with the code and the organiser's pages; everything else stays on your network, even with the access PIN.",
+  "Home page address": "Home page address",
+  "Oche's public address": "Oche's public address",
+  "Game number": "Game number",
+  "The first digit of the TV's code. The home page sends codes that start with it to Oche.": "The first digit of the TV's code. The home page sends codes that start with it to Oche.",
+  "Enter a domain name, such as tnq.ch.": "Enter a domain name, such as tnq.ch.",
+  "The game number is one digit.": "The game number is one digit.",
+  "Enter both addresses, or neither.": "Enter both addresses, or neither.",
+  "Too many wrong codes. Wait a minute and try again.": "Too many wrong codes. Wait a minute and try again."
 }

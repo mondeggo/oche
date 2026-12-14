@@ -30,6 +30,26 @@ $("access-remove").addEventListener("click", () => {
 });
 api("/api/access").then(result => render(result.enabled)).catch(() => {});
 
+/* Settings › Public access: the home page and Oche's address through the tunnel. */
+function showPublic(value) {
+  $("public-home").value = value.home;
+  $("public-host").value = value.host;
+  $("public-digit").value = value.digit;
+  const on = Boolean(value.home && value.host);
+  $("public-state").textContent = tr(on ? "On" : "Off");
+  $("public-state").className = `badge ${on ? "badge-green" : ""}`.trim();
+}
+$("public-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  try {
+    showPublic(await api("/api/public", "PUT", Object.fromEntries(new FormData($("public-form")))));
+    $("public-status").textContent = tr("Saved. The TV changes in a few seconds.");
+  } catch (cause) {
+    $("public-status").textContent = cause.message;
+  }
+});
+api("/api/public").then(showPublic).catch(() => {});
+
 /* Settings › Power button: the secret shutdown address, to copy into the button's firmware. */
 async function showButton(method = "GET") {
   try {

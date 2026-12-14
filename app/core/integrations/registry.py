@@ -130,6 +130,9 @@ class Integration:
     guards: tuple[Callable, ...] = ()
     # (connection, method) -> bool: what a device may reach without the access PIN.
     admits: tuple[Callable, ...] = ()
+    # (connection, method) -> bool: what a request from the internet may reach, through a
+    # tunnel. Nothing else answers it, even with the access PIN.
+    exposes: tuple[Callable, ...] = ()
 
     @property
     def enabled(self) -> bool:

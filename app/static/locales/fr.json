@@ -1822,5 +1822,15 @@
   "Shutdown button": "Bouton shutdown",
   "Name of the place": "Nom du lieu",
   "Optional": "Facultatif",
-  "Shown large above the code. Leave it empty to show nothing.": "Affiché en grand au-dessus du code. Laissez vide pour ne rien afficher."
+  "Shown large above the code. Leave it empty to show nothing.": "Affiché en grand au-dessus du code. Laissez vide pour ne rien afficher.",
+  "Public access": "Accès public",
+  "For guests who are not on your Wi-Fi. A tunnel, such as Cloudflare Tunnel, brings Oche's public address to this device, and a home page on your own domain takes the TV's code. From the internet, Oche answers only joining with the code and the organiser's pages; everything else stays on your network, even with the access PIN.": "Pour les invités qui ne sont pas sur votre Wi-Fi. Un tunnel, comme Cloudflare Tunnel, amène l'adresse publique d'Oche jusqu'à cet appareil, et une page d'accueil sur votre propre domaine reçoit le code de la TV. Depuis Internet, Oche ne répond qu'à la saisie du code et aux pages de l'organisateur ; tout le reste reste sur votre réseau, même avec le PIN d'accès.",
+  "Home page address": "Adresse de la page d'accueil",
+  "Oche's public address": "Adresse publique d'Oche",
+  "Game number": "Numéro du jeu",
+  "The first digit of the TV's code. The home page sends codes that start with it to Oche.": "Le premier chiffre du code de la TV. La page d'accueil envoie à Oche les codes qui commencent par ce chiffre.",
+  "Enter a domain name, such as tnq.ch.": "Saisissez un nom de domaine, par exemple tnq.ch.",
+  "The game number is one digit.": "Le numéro du jeu est un seul chiffre.",
+  "Enter both addresses, or neither.": "Saisissez les deux adresses, ou aucune.",
+  "Too many wrong codes. Wait a minute and try again.": "Trop de codes erronés. Attendez une minute et réessayez."
 }

@@ -10,16 +10,20 @@ import time
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
-from app.services import access
+from app.services import access, public
 
 COOKIE = "oche_guest"
 IDLE_SECONDS = 20 * 60
+# Five wrong codes keep a phone waiting a minute; twenty in all give the TV a new code, so the
+# code's 1,000 choices cannot be tried one after another from the internet.
+ATTEMPTS, LOCKOUT_SECONDS, RENEW_AFTER = 5, 60, 20
 # Organisers run games and tournaments; everything else stays with the owner.
 GUEST_WRITES = ("/api/local/", "/api/tournament", "/api/tv/session/", "/api/tv/look", "/api/players")
 
 
 def _join_code() -> str:
-    return f"{secrets.randbelow(10_000):04d}"
+    """Four digits: the game's digit, which the public home page routes by, then three."""
+    return f"{public.load().digit}{secrets.randbelow(1000):03d}"
 
 
 class GuestSessions:
@@ -33,18 +37,32 @@ class GuestSessions:
         self.invite = secrets.token_urlsafe(9)
         self.organisers: set[str] = set()
         self.seen = self.clock()
+        self.failures: dict[str, tuple[int, float]] = {}
+        self.wrong = 0
 
     def _expire(self) -> None:
         if self.organisers and self.clock() - self.seen > IDLE_SECONDS:
             self.reset()
+        elif not self.organisers and not self.join.startswith(public.load().digit):
+            # The owner chose another game number: the TV shows a code that starts with it.
+            self.join = _join_code()
 
-    def claim(self, code: str) -> str | None:
+    def claim(self, code: str, client: str = "") -> str | None:
         self._expire()
+        count, until = self.failures.get(client, (0, 0.0))
+        if until > self.clock():
+            raise PermissionError("Too many wrong codes. Wait a minute and try again.")
         if (code == self.join and not self.organisers) or (code == self.invite and self.organisers):
             token = secrets.token_urlsafe(24)
             self.organisers.add(token)
             self.seen = self.clock()
+            self.failures.pop(client, None)
             return token
+        count += 1
+        self.failures[client] = (0, self.clock() + LOCKOUT_SECONDS) if count >= ATTEMPTS else (count, 0.0)
+        self.wrong += 1
+        if self.wrong >= RENEW_AFTER and not self.organisers:
+            self.join, self.wrong = _join_code(), 0
         return None
 
     def organiser(self, token: str | None) -> bool:
@@ -74,7 +92,10 @@ def lan_address() -> str | None:
 
 
 def public_base(request: Request) -> str:
-    """The address phones should open: the TV's own address, unless it is this device only."""
+    """The address phones should open: the TV's own address, unless it is this device only,
+    or the public address for a phone that came from the internet."""
+    if public.from_internet(request) and (reach := public.load().host):
+        return f"https://{reach}"
     host = request.url.hostname or ""
     try:
         loopback = host == "localhost" or ipaddress.ip_address(host).is_loopback
@@ -102,6 +123,25 @@ def admit(connection, method: str) -> bool:
     if path.startswith("/api/players") and method != "POST":
         return False
     return path.startswith(GUEST_WRITES) and sessions.organiser(connection.cookies.get(COOKIE))
+
+
+# From the internet: joining with the code, then the organiser's pages and what they use.
+# The TV screens and the owner's pages stay on the local network.
+JOIN = "/j"
+GUEST_PAGES = ("/tv/guest", "/tv/guest/tournament", "/tv/guest/players")
+
+
+def expose(connection, method: str) -> bool:
+    path = connection.url.path
+    if path == JOIN or path.startswith(JOIN + "/"):
+        return method in {"GET", "HEAD"} or (method == "POST" and path == JOIN)
+    if not sessions.organiser(connection.cookies.get(COOKIE)):
+        return False
+    if method in {"GET", "HEAD"}:
+        return path in GUEST_PAGES or path in READS or path.startswith(("/api/tournament/history", "/api/players"))
+    if path.startswith("/api/players") and method != "POST":
+        return False
+    return path.startswith(GUEST_WRITES)
 
 
 def guard(request: Request):

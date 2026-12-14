@@ -2,9 +2,9 @@
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import JSONResponse, RedirectResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
-from app.services import access
+from app.services import access, public
 from app.templating import templates
 
 router = APIRouter(include_in_schema=False)
@@ -68,3 +68,26 @@ async def remove_pin():
     access.set_pin(None)
     return {"enabled": False}
 
+
+
+class Public(BaseModel):
+    home: str = ""
+    host: str = ""
+    digit: str = "1"
+
+
+@router.get("/api/public")
+async def public_status():
+    return public.load().model_dump()
+
+
+@router.put("/api/public")
+async def set_public(body: Public):
+    """Only the owner on the local network reaches this: the internet never gets settings."""
+    try:
+        value = public.PublicAccess(**body.model_dump())
+    except ValidationError as cause:
+        raise HTTPException(422, cause.errors()[0]["msg"].removeprefix("Value error, ")) from cause
+    if bool(value.home) != bool(value.host):
+        raise HTTPException(422, "Enter both addresses, or neither.")
+    return public.save(value).model_dump()

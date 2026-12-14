@@ -41,6 +41,15 @@ owner can name the place on the TV view page (`PUT /api/tv/kiosk`, not open to
 organisers); the kiosk shows it above the code in the bundled Cinzel Decorative
 font (`app/static/vendor/fonts/`).
 
+Public access (`app/services/public.py`) is for guests on the internet, through a
+tunnel. A request counts as from the internet when Cloudflare marks it
+(`Cf-Connecting-IP`) or when it asks for the configured public host. The access
+middleware never treats such a request as the owner: it reaches only static files,
+`/api/notice` and what enabled integrations `expose`. The TV exposes joining (`/j`)
+and, with an organiser's cookie, the organiser's pages and the reads and writes they
+use. Join codes start with the configured game digit, so the separate home page can
+route codes to the right game; wrong codes are limited per client and renew the code.
+
 Integrations that install and run a program live in their own package under
 `app/core/integrations/<id>/`, with their routes, templates (`<id>/<name>.html`)
 and static files (`/static/integrations/<id>/`). Each one registers an
