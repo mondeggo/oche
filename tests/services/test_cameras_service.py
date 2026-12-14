@@ -107,7 +107,7 @@ class CameraServiceTests(unittest.IsolatedAsyncioTestCase):
             return web.json_response(self.devices)
         if request.path == "/api/cams/stats":
             return web.json_response(self.stats)
-        if request.path == "/api/cams/state":
+        if request.path == "/api/cams/state" and self.state is not None:
             return web.json_response(self.state)
         if request.path.startswith("/api/img/cams/"):
             await asyncio.sleep(self.frame_delay)
@@ -155,6 +155,15 @@ class CameraServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(data["opened"])
         self.assertIsNone(data["cameras"][1]["fps"])
         self.assertTrue(data["warnings"])
+
+    async def test_autodarts_3_without_camera_state_reads_capture_from_frame_rates(self):
+        self.state = None
+        data = await cameras.get_data()
+        self.assertTrue(data["capturing"])
+        self.assertTrue(data["opened"])
+        self.stats["fps"] = [0, 0, 0]
+        data = await cameras.get_data()
+        self.assertFalse(data["capturing"])
 
     async def test_save_sends_camera_subset_and_preserves_other_settings(self):
         before = copy.deepcopy(self.config)

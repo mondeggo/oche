@@ -71,9 +71,12 @@ async def _read_limited(response, limit: int) -> bytes:
     return bytes(result)
 
 
-async def _json_request(session, base: str, path: str, *, method="GET", payload=None):
+async def _json_request(session, base: str, path: str, *, method="GET", payload=None, optional=False):
+    """The JSON at a path of the Autodarts API; an optional route that this version lacks is None."""
     try:
         async with session.request(method, base + path, json=payload, allow_redirects=False) as response:
+            if optional and response.status == 404:
+                return None
             if response.status != 200:
                 raise CameraError(503, "Autodarts could not provide the camera settings. Try again shortly.")
             if response.content_type != "application/json":
@@ -215,13 +218,15 @@ async def _catalog(raw) -> tuple[list[dict], dict[str, set[str]]]:
 
 
 async def _data(session, base: str) -> tuple[dict, dict[str, set[str]]]:
-    config, raw_devices, stats, state = await asyncio.gather(*[
-        _json_request(session, base, path) for path in
-        ("/api/config", "/api/devices", "/api/cams/stats", "/api/cams/state")
-    ])
+    config, raw_devices, stats, state = await asyncio.gather(
+        *[_json_request(session, base, path) for path in ("/api/config", "/api/devices", "/api/cams/stats")],
+        # Whether the cameras are open and capturing. Autodarts 3 dropped this route; without
+        # it the frame rates tell whether images arrive.
+        _json_request(session, base, "/api/cams/state", optional=True),
+    )
     settings = _settings(config)
     devices, identities = await _catalog(raw_devices)
-    if not isinstance(stats, dict) or not isinstance(state, dict):
+    if not isinstance(stats, dict) or not (state is None or isinstance(state, dict)):
         raise CameraError(502, "Autodarts returned invalid camera status.")
     resolution = stats.get("resolution")
     capture_resolution = None
@@ -244,6 +249,9 @@ async def _data(session, base: str) -> tuple[dict, dict[str, set[str]]]:
     available = {device["id"] for device in devices}
     if any(device and device not in available for device in settings["devices"]):
         warnings.append("A configured camera is missing from the available camera list.")
+    if state is None:
+        receiving = any(camera["fps"] for camera in cameras)
+        state = {"isRunning": receiving, "isOpened": receiving}
     return {"running": True, "capturing": state.get("isRunning") is True,
             "opened": state.get("isOpened") is True, "capture_resolution": capture_resolution, "settings": settings,
             "revision": _revision(settings), "devices": devices, "cameras": cameras,

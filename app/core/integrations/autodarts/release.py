@@ -17,8 +17,9 @@ def discover_autodarts(download, architecture):
         download(AD_FEED, path, 1024 * 1024)
         entry = json.loads(path.read_text())["platforms"]["linux-" + architecture]
         version = entry["version"]
-        if not re.fullmatch(r"2\.\d+\.\d+", version):
-            raise ValueError("Unsupported AutoDarts stable version")
+        # Any stable release; the version only names the file, so it must be plain numbers.
+        if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+            raise ValueError("Unexpected AutoDarts stable version")
         filename = f"autodarts_{version}_linux-{architecture}.tar.gz"
         asset = next((f for f in entry["files"] if f["name"] == filename and f["kind"] == "archive"), None)
         if not asset or asset["url"] != AD_BASE + filename:
