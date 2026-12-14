@@ -1776,5 +1776,20 @@
   "Every match is one game. A draw plays again. Progress is saved automatically; only one match runs at a time.": "Every match is one game. A draw plays again. Progress is saved automatically; only one match runs at a time.",
   "Format": "Format",
   "Penalties": "Penalties",
-  "Targets": "Targets"
+  "Targets": "Targets",
+  "{0} and {1}, to the oche!": "{0} and {1}, to the oche!",
+  "{0} pts": "{0} pts",
+  "{0} throws first.": "{0} throws first.",
+  "{0} throws first. Good darts!": "{0} throws first. Good darts!",
+  "{0} W": "{0} W",
+  "A bull-up decides who kicks off: one dart each at the bull, closest starts.": "A bull-up decides who kicks off: one dart each at the bull, closest starts.",
+  "Bull-off: {0}, throw one dart at the bull.": "Bull-off: {0}, throw one dart at the bull.",
+  "Champion": "Champion",
+  "First, each player throws one dart at the bull. The closest starts.": "First, each player throws one dart at the bull. The closest starts.",
+  "Remove the darts: the closest starts.": "Remove the darts: the closest starts.",
+  "Start the match from the organiser's phone or from Play.": "Start the match from the organiser's phone or from Play.",
+  "Tie! {0}, throw again at the bull.": "Tie! {0}, throw again at the bull.",
+  "vs": "vs",
+  "Waiting for the next match…": "Waiting for the next match…",
+  "Bracket": "Bracket"
 }

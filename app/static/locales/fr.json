@@ -1776,5 +1776,20 @@
   "Every match is one game. A draw plays again. Progress is saved automatically; only one match runs at a time.": "Chaque match est une partie. En cas d'égalité, on rejoue. La progression est enregistrée automatiquement ; un seul match à la fois.",
   "Format": "Format",
   "Penalties": "Tirs au but",
-  "Targets": "Cibles"
+  "Targets": "Cibles",
+  "{0} and {1}, to the oche!": "{0} et {1}, au pas de tir !",
+  "{0} pts": "{0} pts",
+  "{0} throws first.": "{0} lance en premier.",
+  "{0} throws first. Good darts!": "{0} lance en premier. Bon match !",
+  "{0} W": "{0} V",
+  "A bull-up decides who kicks off: one dart each at the bull, closest starts.": "Un bull-up décide qui donne le coup d'envoi : une fléchette chacun vers le bull, le plus proche commence.",
+  "Bull-off: {0}, throw one dart at the bull.": "Bull-off : {0}, lance une fléchette vers le bull.",
+  "Champion": "Champion",
+  "First, each player throws one dart at the bull. The closest starts.": "D'abord, chaque joueur lance une fléchette vers le bull. Le plus proche commence.",
+  "Remove the darts: the closest starts.": "Retirez les fléchettes : le plus proche commence.",
+  "Start the match from the organiser's phone or from Play.": "Lancez le match depuis le téléphone de l'organisateur ou depuis Play.",
+  "Tie! {0}, throw again at the bull.": "Égalité ! {0}, relance vers le bull.",
+  "vs": "contre",
+  "Waiting for the next match…": "En attente du prochain match…",
+  "Bracket": "Tableau"
 }

@@ -84,3 +84,42 @@
 /* On the kiosk the join card says what to do, so the practice board drops its own title. */
 .game-page:has(#tv-kiosk:not([hidden])) .game-practice-head { grid-template-columns: minmax(0, 1fr) auto; }
 .game-page:has(#tv-kiosk:not([hidden])) .game-practice-head > div:first-child { display: none; }
+
+/* Between tournament matches: the next match, then the bracket or the tables. */
+.game-page[data-tournament="true"] #local-practice { display: none !important; }
+.tv-tournament:not([hidden]) { display: grid; gap: 20px; align-content: start; min-height: calc(100dvh - 44px); }
+.tv-tournament-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.tv-tournament-head h1 { margin: 0; font-size: clamp(2rem, 4vw, 3.2rem); }
+.tv-tournament-head .subtitle { margin: 4px 0 0; }
+.tv-next { display: grid; justify-items: center; gap: 6px; padding: 24px; text-align: center; }
+.tv-next .eyebrow { margin: 0; }
+.tv-next-versus { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 28px; font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.1; }
+.tv-versus-vs { padding: 4px 14px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-family: var(--font-body); font-size: .45em; font-weight: 800; text-transform: uppercase; }
+.tv-next-call { margin: 6px 0 0; font-size: clamp(1.2rem, 2.2vw, 1.7rem); font-weight: 800; }
+.tv-next-start { margin: 0; color: var(--fg-dim); font-size: clamp(1rem, 1.8vw, 1.35rem); }
+.tv-next-trophy { width: clamp(96px, 12vw, 160px); height: auto; }
+.tv-next-champion { margin: 0; font-family: var(--font-display); font-size: clamp(2.6rem, 6vw, 5rem); color: var(--primary); }
+.tv-tournament-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start; }
+.tv-tournament-board h2 { margin: 0 0 10px; font-size: 1.2rem; }
+.tv-table table { width: 100%; border-collapse: collapse; font-size: 1.05rem; }
+.tv-table td { padding: 6px 4px; border-bottom: 1px dashed var(--border-strong); }
+.tv-table td:first-child { width: 2em; color: var(--fg-dim); }
+.tv-table td:nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; color: var(--fg-dim); }
+.tv-bracket { grid-column: 1 / -1; }
+.tv-bracket-rounds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 14px; overflow: hidden; }
+.tv-bracket-round { display: grid; align-content: space-around; gap: 10px; }
+.tv-bracket-match { border: var(--line-width) solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-inset); overflow: hidden; }
+.tv-bracket-match[data-ready="true"] { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+.tv-bracket-match p { margin: 0; padding: 6px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-bracket-match p + p { border-top: 1px dashed var(--border); }
+.tv-bracket-match p[data-winner="true"] { font-weight: 800; color: var(--primary); }
+
+/* During a match: who plays whom, with the bull-off's instruction or who throws first. */
+.tv-versus { position: fixed; left: 50%; top: 12px; z-index: 60; transform: translateX(-50%); display: grid; justify-items: center; gap: 2px; min-width: min(90vw, 640px); padding: 12px 28px; border: var(--line-width) solid var(--outline); border-radius: var(--radius); background: var(--card); box-shadow: var(--pop), 0 18px 40px #0008; text-align: center; animation: tv-versus-in .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.tv-versus[hidden] { display: none; }
+.tv-versus-names { display: flex; align-items: center; gap: 18px; font-family: var(--font-display); font-size: clamp(1.4rem, 3vw, 2.4rem); }
+.tv-versus p { margin: 0; color: var(--fg-dim); font-size: clamp(1rem, 1.8vw, 1.3rem); font-weight: 700; }
+.tv-versus[data-mode="intro"] { top: 50%; transform: translate(-50%, -50%); padding: 32px 48px; }
+.tv-versus[data-mode="intro"] .tv-versus-names { font-size: clamp(2.4rem, 6vw, 4.6rem); }
+@keyframes tv-versus-in { from { opacity: 0; scale: .8; } }
+@media (prefers-reduced-motion: reduce) { .tv-versus { animation: none; } }

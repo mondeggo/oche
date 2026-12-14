@@ -51,14 +51,15 @@ def join_page(request: Request, error: str = "", status_code: int = 200, code: s
 
 
 # The TV screens: the practice board between games, then the look, heatmap and scenes.
-SCREEN_SCRIPTS = ["tv.js", "look.js", "scenes.js"]
+SCREEN_SCRIPTS = ["tv.js", "look.js", "scenes.js", "tournament.js"]
 SCREEN_STYLES = [f"{STATIC}/looks.css"]
 
 
 @pages.get("/tv")
 async def tv(request: Request):
     """Read-only: whatever game is on, or a practice board between games."""
-    return play(request, "tv", ["tv/practice.html", "tv/scene.html"], SCREEN_SCRIPTS, extra_styles=SCREEN_STYLES)
+    return play(request, "tv", ["tv/practice.html", "tv/tournament.html", "tv/scene.html"], SCREEN_SCRIPTS,
+                extra_styles=SCREEN_STYLES)
 
 
 @pages.get("/tv/remote")
@@ -70,7 +71,8 @@ async def remote(request: Request):
 @pages.get("/tv/kiosk")
 async def kiosk(request: Request):
     """The TV for guests: between games it shows a code to scan, beside the practice board."""
-    return play(request, "tv", ["tv/kiosk.html", "tv/practice.html", "tv/scene.html"], [*SCREEN_SCRIPTS, "kiosk.js"],
+    return play(request, "tv", ["tv/kiosk.html", "tv/practice.html", "tv/tournament.html", "tv/scene.html"],
+                [*SCREEN_SCRIPTS, "kiosk.js"],
                 extra_styles=SCREEN_STYLES)
 
 

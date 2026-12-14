@@ -1776,5 +1776,20 @@
   "Every match is one game. A draw plays again. Progress is saved automatically; only one match runs at a time.": "Cada jogo é uma partida. Em caso de empate, joga-se de novo. O progresso é guardado automaticamente; só decorre um jogo de cada vez.",
   "Format": "Formato",
   "Penalties": "Penáltis",
-  "Targets": "Alvos"
+  "Targets": "Alvos",
+  "{0} and {1}, to the oche!": "{0} e {1}, à linha de lançamento!",
+  "{0} pts": "{0} pts",
+  "{0} throws first.": "{0} lança primeiro.",
+  "{0} throws first. Good darts!": "{0} lança primeiro. Bom jogo!",
+  "{0} W": "{0} V",
+  "A bull-up decides who kicks off: one dart each at the bull, closest starts.": "Um bull-up decide quem dá o pontapé de saída: um dardo cada ao bull, o mais perto começa.",
+  "Bull-off: {0}, throw one dart at the bull.": "Bull-off: {0}, lança um dardo ao bull.",
+  "Champion": "Campeão",
+  "First, each player throws one dart at the bull. The closest starts.": "Primeiro, cada jogador lança um dardo ao bull. O mais perto começa.",
+  "Remove the darts: the closest starts.": "Retirem os dardos: o mais perto começa.",
+  "Start the match from the organiser's phone or from Play.": "Comece o jogo no telemóvel do organizador ou em Play.",
+  "Tie! {0}, throw again at the bull.": "Empate! {0}, lança de novo ao bull.",
+  "vs": "contra",
+  "Waiting for the next match…": "À espera do próximo jogo…",
+  "Bracket": "Quadro"
 }

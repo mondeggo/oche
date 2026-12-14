@@ -1,0 +1,14 @@
+{#- Between tournament matches the TV shows who plays next, how they start, and the bracket
+    or the tables; tournament.js fills it from /api/tournament. #}
+<section id="tv-tournament" class="tv-tournament" aria-labelledby="tv-tournament-name" hidden>
+  <header class="tv-tournament-head">
+    <div><p class="eyebrow">{{ _("Tournament") }}</p><h1 id="tv-tournament-name"></h1><p id="tv-tournament-meta" class="subtitle"></p></div>
+    <span id="tv-tournament-progress" class="badge"></span>
+  </header>
+  <div id="tv-tournament-next" class="card tv-next"></div>
+  <div id="tv-tournament-board" class="tv-tournament-board"></div>
+</section>
+<div id="tv-versus" class="tv-versus" aria-live="polite" hidden>
+  <div class="tv-versus-names"><strong id="tv-versus-a"></strong><span class="tv-versus-vs">{{ _("vs") }}</span><strong id="tv-versus-b"></strong></div>
+  <p id="tv-versus-text"></p>
+</div>
