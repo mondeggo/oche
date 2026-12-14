@@ -382,3 +382,7 @@ input[aria-invalid="true"] { border-color: var(--warning) !important; }
 .game-mode-info:hover:not(:disabled) { background: var(--surface-hover); }
 .game-rules-dialog { max-width: 520px; }
 .game-rules-dialog #local-rules-text { margin: 12px 0 20px; line-height: 1.55; }
+/* The game's rules above its settings, with room before the first setting. */
+#local-rules { margin: 0 0 20px; color: var(--fg-dim); font-size: .9rem; line-height: 1.5; }
+/* Player suggestions appear while typing; the browser's own arrow only adds noise. */
+.game-roster input::-webkit-calendar-picker-indicator { display: none !important; }
