@@ -7,7 +7,7 @@ from app.services import engines
 from app.templating import templates
 
 pages = APIRouter(include_in_schema=False)
-STYLE = "/static/integrations/tv/tv.css"
+STATIC = "/static/integrations/tv"
 
 
 def play(request: Request, display: str):
@@ -19,7 +19,10 @@ def play(request: Request, display: str):
         "vision_engines": engines.status(),
         "display": display,
         "bare": True,
-        "page_styles": [STYLE],
+        "page_styles": [f"{STATIC}/tv.css"],
+        # The TV view fills the time between games with a practice board.
+        "page_sections": ["tv/practice.html"] if display == "tv" else [],
+        "page_scripts": [f"{STATIC}/tv.js"] if display == "tv" else [],
     })
 
 

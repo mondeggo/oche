@@ -17,6 +17,13 @@ Stable launcher
         └── tv/         TV view and phone or tablet remote, both Play without the sidebar
 ```
 
+Play (`app/templates/local.html`, `app/static/js/local.js`) also serves display
+integrations: a route can render it with a `display`, extra `page_styles`,
+`page_sections` (templates shown between games) and `page_scripts`. Play announces
+each view with an `oche:local-view` event; the TV view uses it to show its practice
+board (`tv/practice.html`, `tv.js`). The board and dart slots come from
+`app/static/js/board-view.mjs`.
+
 Integrations that install and run a program live in their own package under
 `app/core/integrations/<id>/`, with their routes, templates (`<id>/<name>.html`)
 and static files (`/static/integrations/<id>/`). Each one registers an

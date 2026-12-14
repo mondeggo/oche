@@ -78,21 +78,8 @@
   </div>
 </section>
 
-{%- if display == "tv" %}
-<section id="local-practice" class="game-view game-practice" aria-labelledby="local-practice-title" hidden>
-  {#- The darts sit in the top row, as on the game screens and OcheCore's live view. #}
-  <header class="game-practice-head">
-    <div><p class="eyebrow">{{ _("Practice") }}</p><h1 id="local-practice-title">{{ _("Waiting for a game") }}</h1>
-    <p class="subtitle">{{ _("Throw to practise. A game started in Play shows here.") }}</p></div>
-    <div class="game-visit game-practice-visit">
-      <ol id="local-practice-darts" class="game-darts" aria-label="{{ _('Darts') }}"></ol>
-      <div class="game-visit-total"><span>{{ _("Visit") }}</span><strong id="local-practice-total">0</strong></div>
-    </div>
-    <span id="local-practice-state" class="badge">{{ _("Waiting") }}</span>
-  </header>
-  <div class="game-board game-practice-board"><svg id="local-practice-svg" viewBox="-131 -131 262 262" role="img" aria-label="{{ _('Dartboard with the darts on the board') }}"></svg></div>
-</section>
-{%- endif %}
+{#- A display integration fills the time between games, such as the TV view's practice board. #}
+{%- for name in page_sections | default([]) %}{% include name %}{% endfor %}
 
 <form id="local-setup" class="game-view game-setup" aria-labelledby="local-setup-title" hidden>
   <header class="page-head">
@@ -280,4 +267,5 @@
 </div>
 <template id="local-player-row"><li><input type="text" maxlength="60" autocomplete="off"><button type="button" class="game-bot-level" hidden></button><button type="button" class="btn-neutral game-remove">✕</button></li></template>
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/js/local.js"></script>{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/local.js"></script>
+{%- for src in page_scripts | default([]) %}<script type="module" src="{{ src }}"></script>{% endfor %}{% endblock %}

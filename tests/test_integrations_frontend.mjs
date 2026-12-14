@@ -559,8 +559,8 @@ test("checkout hints remain unthrown slots and preserve manual entry", () => {
   }
   const tr = (text, values = {}) => text.replace(/\{(\d+)\}/g, (_, key) => values[key]);
   const context = vm.createContext({ document: { createElement: node }, tr });
-  const source = readFileSync(new URL("local.js", scripts), "utf8");
-  vm.runInContext(source.slice(source.indexOf("function dartSlot("), source.indexOf("function playerCard(")), context);
+  const source = readFileSync(new URL("board-view.mjs", scripts), "utf8");
+  vm.runInContext(source.slice(source.indexOf("function dartSlot("), source.indexOf("/* Marks the visit's darts")), context);
   const next = context.dartSlot(null, 1, false, true, "T20");
   assert.equal(next.dataset.empty, "true");
   assert.equal(next.dataset.next, "true");

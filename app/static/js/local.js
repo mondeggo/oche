@@ -1,6 +1,7 @@
 import { tr } from "./i18n.mjs";
 import { $, api } from "./client.mjs";
-import { CRICKET, WDF_RINGS, boardMarkup, boardPoint, checkout, cricketMarks, funnyName, hitKey, hitRegion, nextStarter, playerStats, seats, targetBeds, targetHints, targetLabel } from "./game.mjs";
+import { READINESS, READY_TONE, dartSlot, renderBoard } from "./board-view.mjs";
+import { CRICKET, WDF_RINGS, boardMarkup, checkout, cricketMarks, funnyName, nextStarter, playerStats, seats, targetBeds, targetHints, targetLabel } from "./game.mjs";
 
 import { cellDart } from "./football-pitch.mjs";
 import { dartRegion, regionLabel, renderFootball } from "./football.mjs";
@@ -9,7 +10,6 @@ let selectedMode = "x01";
 let footballKeypad = false;
 let footballBoard = true;
 const maxPlayers = () => selectedMode === "football" ? 2 : 8;
-const SVG = "http://www.w3.org/2000/svg";
 const DETECTOR = { stopped: "Stopped", waiting: "Waiting", waiting_for_clear: "Clear the board",
   not_ready: "Not ready", connected: "Connected", unavailable: "Unavailable" };
 const AUTO = { easy: "Easy", medium: "Medium", hard: "Hard" };
@@ -39,16 +39,11 @@ function modeInfo(mode) {
 }
 const TONE = { connected: "badge-green", waiting: "badge-yellow", waiting_for_clear: "badge-yellow",
   not_ready: "badge-yellow", stopped: "badge-red", unavailable: "badge-red" };
-// Before a game: whether the chosen vision engine is detecting.
-const READINESS = { detecting: "Ready", starting: "Starting", calibrating: "Calibrating", waiting: "Waiting",
-  stopped: "Stopped", unavailable: "Unavailable" };
-const READY_TONE = { detecting: "badge-green", starting: "badge-yellow", calibrating: "badge-yellow",
-  waiting: "badge-yellow", stopped: "badge-red", unavailable: "badge-red" };
 // The board's halo shows detection: red when stopped, yellow while waiting, green when scoring.
 const HALO = { connected: "green", waiting: "yellow", waiting_for_clear: "yellow", not_ready: "yellow",
   stopped: "red", unavailable: "red" };
 
-// An integration can show Play as a TV view (read-only, with a practice board between games)
+// An integration can show Play as a TV view (read-only; the integration fills the time between games)
 // or as a remote for a phone or tablet, both without the sidebar.
 const DISPLAY = $("game-page").dataset.display || "";
 const TV = DISPLAY === "tv", REMOTE = DISPLAY === "remote";
@@ -76,7 +71,8 @@ function show(view) {
   $("game-modes").hidden = view !== "modes";
   $("local-setup").hidden = view !== "setup";
   $("local-match").hidden = view !== "match";
-  if (TV) $("local-practice").hidden = view !== "practice";
+  // A display such as the TV view fills the time between games itself.
+  document.dispatchEvent(new CustomEvent("oche:local-view", { detail: { view, state } }));
 }
 
 /* Players */
@@ -286,65 +282,6 @@ function renderDetector(value) {
 }
 
 /* Game screen */
-function dartSlot(dart, index, latest, next = false, hint = null, football = false, bullup = false, removable = false, caption = tr("Suggested")) {
-  const slot = document.createElement("li");
-  slot.className = "game-dart";
-  if (!dart) {
-    slot.dataset.empty = "true";
-    slot.textContent = "–";
-    slot.setAttribute("aria-label", tr("Dart {0}: not thrown", { 0: index + 1 }));
-    if (next) {
-      slot.dataset.next = "true";
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "game-dart-entry";
-      button.setAttribute("aria-label", tr("Enter dart {0}", { 0: index + 1 }));
-      button.setAttribute("aria-haspopup", "dialog");
-      button.setAttribute("aria-controls", "local-manual");
-      const number = document.createElement("span");
-      number.textContent = hint ? tr(hint) : "–";
-      button.append(number);
-      if (hint) {
-        const label = document.createElement("small");
-        label.textContent = caption;
-        button.append(label);
-      }
-      slot.replaceChildren(button);
-    }
-    if (hint) {
-      slot.dataset.hint = "true";
-      slot.setAttribute("aria-label", tr("Dart {0}: suggested {1}", { 0: index + 1, 1: tr(hint) }));
-      if (next) slot.firstElementChild.setAttribute("aria-label",
-        tr("Enter dart {0}, suggested {1}", { 0: index + 1, 1: tr(hint) }));
-      else {
-        const label = document.createElement("span"); label.textContent = tr(hint);
-        const small = document.createElement("small"); small.textContent = caption;
-        slot.replaceChildren(label, small);
-      }
-    }
-    return slot;
-  }
-  const name = bullup && dart.coords ? (Math.hypot(dart.coords.x, dart.coords.y) * 170).toFixed(1) : football ? (dartRegion(dart) ? regionLabel(dartRegion(dart)) : tr("Miss")) : dart.segment.name === "MISS" ? tr("Miss")
-    : dart.segment.number === 25 ? (dart.segment.multiplier === 2 ? tr("Bull") : "25") : dart.segment.name;
-  const points = document.createElement("small");
-  points.textContent = bullup ? "mm" : football ? "" : String(dart.segment.number * dart.segment.multiplier);
-  const label = document.createElement("span");
-  label.textContent = name;
-  slot.append(label, points);
-  slot.dataset.latest = String(latest);
-  if (removable) {
-    // Manual darts are taken back by tapping the last one; there is no separate undo button.
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "game-dart-remove";
-    button.title = tr("Tap to take this dart back");
-    button.setAttribute("aria-label", tr("Take back dart {0}: {1}", { 0: index + 1, 1: name }));
-    button.append(label, points);
-    slot.replaceChildren(button);
-  }
-  return slot;
-}
-
 function playerCard(player, index, frame, stats, won, setup, value) {
   const mode = value.options.mode, targets = value.targets;
   const card = document.createElement("article");
@@ -422,42 +359,6 @@ function cricketRow(marks) {
     row.append(item);
   });
   return row;
-}
-
-/* Marks the visit's darts like OcheCore's live board: each dart's bed is tinted, and a dart
-   with coordinates is a small dot in its own colour with its number above. The newest one pulses. */
-function renderBoard(turn, board = $("local-board-svg")) {
-  for (const path of board.querySelectorAll("[data-state]")) delete path.dataset.state;
-  const marks = [];
-  turn.throws.forEach((dart, index) => {
-    const state = index === turn.throws.length - 1 ? "latest" : "hit";
-    const region = hitRegion(dart.segment, dart.coords);
-    const key = hitKey(dart.segment);
-    const beds = region ? board.querySelectorAll(`[data-region="${region}"]`)
-      : key ? board.querySelectorAll(`[data-hit="${key}"]`) : [];
-    // Without a position, the blinking bed is the only sign of the newest dart.
-    for (const path of beds) path.dataset.state = dart.coords ? "hit" : state;
-    if (!dart.coords) return;
-    const [x, y] = boardPoint(dart.coords);
-    const mark = document.createElementNS(SVG, "g");
-    mark.setAttribute("class", "game-dart-mark");
-    mark.dataset.state = state;
-    mark.dataset.dart = String(index % 3 + 1);
-    mark.setAttribute("transform", `translate(${x} ${y})`);
-    const pulse = document.createElementNS(SVG, "circle");
-    pulse.setAttribute("class", "game-dart-pulse");
-    pulse.setAttribute("r", "2.2");
-    // About the size of a dart's barrel, so it marks a spot within a ring.
-    const dot = document.createElementNS(SVG, "circle");
-    dot.setAttribute("class", "game-dart-dot");
-    dot.setAttribute("r", "2.2");
-    const label = document.createElementNS(SVG, "text");
-    label.setAttribute("y", "-5.6");
-    label.textContent = String(index + 1);
-    mark.append(pulse, dot, label);
-    marks.push(mark);
-  });
-  board.querySelector(".board-darts").replaceChildren(...marks);
 }
 
 /* Players sit on both sides of the board. In X01 the current visit is a line above the board,
@@ -647,7 +548,7 @@ function renderMatch(value) {
   if (signature === revision) return;
   revision = signature;
   // Only redraw on changes so the blinking animation is not restarted by every poll.
-  renderBoard(turn);
+  renderBoard(turn, $("local-board-svg"));
   renderFootball(value);
   if (REMOTE) $("local-football").hidden = true;
   markTargets(value);
@@ -718,25 +619,9 @@ function render(value) {
   } else {
     revision = "";
     if ($("local-manual").open) $("local-manual").close();
-    show(TV ? "practice" : choosing ? "setup" : "modes");
+    show(TV ? "idle" : choosing ? "setup" : "modes");
   }
   $("local-start").disabled = working;
-}
-
-/* The TV view between games: the darts on the board, like OcheCore's live view. */
-let practiceRevision = "";
-function renderPractice(live) {
-  const ready = live.readiness;
-  $("local-practice-state").textContent = tr(READINESS[ready?.state] || "Waiting");
-  $("local-practice-state").className = `badge ${READY_TONE[ready?.state] || ""}`.trim();
-  $("local-practice-state").title = ready ? tr(ready.reason) : "";
-  const darts = (live.board?.darts || []).map((dart, index) => ({ id: String(index), ...dart }));
-  const signature = JSON.stringify(darts);
-  if (signature === practiceRevision) return;
-  practiceRevision = signature;
-  renderBoard({ throws: darts }, $("local-practice-svg"));
-  $("local-practice-darts").replaceChildren(...[0, 1, 2].map(index => dartSlot(darts[index], index, index === darts.length - 1)));
-  $("local-practice-total").textContent = darts.reduce((total, dart) => total + dart.segment.number * dart.segment.multiplier, 0);
 }
 
 /* Actions */
@@ -952,14 +837,11 @@ async function refresh() {
     const [value, engines] = await Promise.all([api("/api/local"), api("/api/engines")]);
     renderEngineStart(engines);
     if (!working && currentGeneration === generation) render(value);
-    // Polling the board's darts keeps the read-only feed open for the practice board.
-    if (TV && !value.active) renderPractice(await api("/api/local/live"));
   } catch (cause) {
     fail(cause);
   }
 }
 $("local-board-svg").innerHTML = boardMarkup();
-if (TV) $("local-practice-svg").innerHTML = boardMarkup(WDF_RINGS);
 setInterval(refresh, 1000);
 document.addEventListener("visibilitychange", refresh);
 addEventListener("resize", () => fitBoard(true));
