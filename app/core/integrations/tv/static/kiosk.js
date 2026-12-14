@@ -14,6 +14,8 @@ async function refresh() {
 }
 
 function render(session) {
+  $("tv-kiosk-name").textContent = session.name || "";
+  $("tv-kiosk-name").hidden = !session.name;
   const open = Boolean(session.code);
   $("tv-kiosk-open").hidden = !open;
   $("tv-kiosk-busy").hidden = open;

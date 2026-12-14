@@ -158,6 +158,7 @@ async def session(request: Request):
     result = {
         **status,
         "role": role,
+        "name": look.kiosk_name(),
         "join_page": f"{base}/j",
         "join_url": f"{base}/j/{status['code']}" if status["code"] else None,
     }
@@ -176,6 +177,13 @@ async def end(request: Request):
     response = JSONResponse({"ended": True})
     response.delete_cookie(COOKIE)
     return response
+
+
+@api.put("/kiosk")
+async def set_kiosk_name(body: look.KioskName):
+    """The owner names the place; organising phones cannot change it."""
+    require_enabled()
+    return {"name": look.save_kiosk_name(body)}
 
 
 @api.get("/look")

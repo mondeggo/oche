@@ -36,7 +36,10 @@ checks HTTP requests and WebSockets: without the owner's signed cookie, a device
 reaches only `/login`, static files and what enabled integrations `admits`. The
 PIN's PBKDF2 hash and the cookie key live in `data/access.json`, apart from
 settings, and a new PIN signs every other device out. QR codes are
-drawn in the browser by the bundled `app/static/vendor/qrcode/` generator.
+drawn in the browser by the bundled `app/static/vendor/qrcode/` generator. The
+owner can name the place on the TV view page (`PUT /api/tv/kiosk`, not open to
+organisers); the kiosk shows it above the code in the bundled Cinzel Decorative
+font (`app/static/vendor/fonts/`).
 
 Integrations that install and run a program live in their own package under
 `app/core/integrations/<id>/`, with their routes, templates (`<id>/<name>.html`)

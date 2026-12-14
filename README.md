@@ -41,7 +41,8 @@ can drive lighting and a caller.
 - **TV view** (Integrations): `/tv` shows the game on a TV, with a practice board
   between games, and `/tv/remote` runs games from a phone or tablet. The
   self-service kiosk, `/tv/kiosk`, is for guests: between games the TV shows a QR
-  code and a 4-digit code (also typed at `/j`). The first phone to join organises
+  code and a 4-digit code (also typed at `/j`), under the name of the place if the
+  owner sets one. The first phone to join organises
   games and tournaments, invites co-organisers with its own QR code, and cannot
   change Oche's settings. The session ends from the phone, from the TV view page,
   or after 20 minutes without activity, and the TV then shows a new code.

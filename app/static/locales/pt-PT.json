@@ -1819,5 +1819,8 @@
   "Same players, same settings. Good darts!": "Mesmos jogadores, mesmas definições. Bom jogo!",
   "There is no game to restart.": "Não há nenhum jogo para recomeçar.",
   "Reset button": "Botão de reset",
-  "Shutdown button": "Botão de desligar"
+  "Shutdown button": "Botão de desligar",
+  "Name of the place": "Nome do local",
+  "Optional": "Opcional",
+  "Shown large above the code. Leave it empty to show nothing.": "Mostrado em grande acima do código. Deixe vazio para não mostrar nada."
 }

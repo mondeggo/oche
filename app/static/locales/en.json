@@ -1819,5 +1819,8 @@
   "Same players, same settings. Good darts!": "Same players, same settings. Good darts!",
   "There is no game to restart.": "There is no game to restart.",
   "Reset button": "Reset button",
-  "Shutdown button": "Shutdown button"
+  "Shutdown button": "Shutdown button",
+  "Name of the place": "Name of the place",
+  "Optional": "Optional",
+  "Shown large above the code. Leave it empty to show nothing.": "Shown large above the code. Leave it empty to show nothing."
 }

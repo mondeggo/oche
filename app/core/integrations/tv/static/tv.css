@@ -43,17 +43,22 @@
 .game-page:is([data-display="remote"], [data-display="guest"]) .game-stage .game-player { flex: 1 1 140px; padding: 12px 14px; }
 .game-page:is([data-display="remote"], [data-display="guest"]) .game-player-score { margin: 2px 0; font-size: clamp(2.2rem, 24cqw, 3.6rem); }
 
-/* Kiosk: between games the join code sits beside the practice board. */
-.game-page[data-view="idle"]:has(#tv-kiosk:not([hidden])) { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); align-items: center; gap: 32px; }
-.tv-kiosk { text-align: center; }
+/* Kiosk: between games the join code takes the left third, the practice board the rest. */
+.game-page[data-view="idle"]:has(#tv-kiosk:not([hidden])) { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(0, 2fr); align-items: center; gap: 32px; }
+.tv-kiosk { justify-self: center; width: min(100%, 540px); text-align: center; }
+/* The name in capitals: this font's small letters run the H and E together. */
+@font-face { font-family: "Cinzel Decorative"; font-weight: 700; font-display: swap; src: url("/static/vendor/fonts/cinzel-decorative/cinzel-decorative-700.woff2") format("woff2"); }
+.tv-kiosk-name { margin: 0 0 16px; padding-bottom: 16px; border-bottom: var(--line-width) solid var(--border); font-family: "Cinzel Decorative", Georgia, serif; font-size: clamp(2rem, 3.2vw, 3rem); font-weight: 700; line-height: 1.15; letter-spacing: .06em; text-transform: uppercase; overflow-wrap: anywhere; }
+.tv-kiosk-name[hidden] { display: none; }
 .tv-kiosk h2 { margin: 0 0 8px; font-size: clamp(1.8rem, 3vw, 2.6rem); }
 .tv-kiosk .subtitle { margin-bottom: 16px; }
 /* The code stays black on white in both themes so every phone reads it. */
 .tv-qr { width: min(100%, 300px); margin-inline: auto; border-radius: var(--radius-sm); overflow: hidden; background: #fff; line-height: 0; }
+.tv-kiosk .tv-qr { width: min(100%, 400px); }
 .tv-qr svg { width: 100%; height: auto; }
-.tv-kiosk-type { margin: 16px 0 4px; color: var(--fg-dim); }
-.tv-kiosk-type strong { color: var(--fg); }
-.tv-kiosk-code { margin: 0; font-family: var(--font-mono); font-size: clamp(2.4rem, 5vw, 3.6rem); font-weight: 800; letter-spacing: .3em; }
+.tv-kiosk-type { margin: 16px 0 4px; color: var(--fg-dim); font-size: 1.15rem; }
+.tv-kiosk-type strong { color: var(--fg); font-size: 1.3em; }
+.tv-kiosk-code { margin: 0; font-family: var(--font-mono); font-size: clamp(3rem, 6vw, 5rem); font-weight: 800; letter-spacing: .3em; padding-left: .3em; }
 @media (max-width: 900px) {
   .game-page[data-view="idle"]:has(#tv-kiosk:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
 }
@@ -80,10 +85,14 @@
 .tv-look-form { display: grid; gap: 12px; }
 .tv-look-form label { display: grid; gap: 6px; font-weight: 700; }
 .tv-look-form .tv-look-check { display: flex; align-items: center; gap: 8px; font-weight: 600; }
-.tv-look-form select { min-height: 40px; padding: 6px 10px; border: var(--line-width) solid var(--input-border); border-radius: var(--radius-sm); background: var(--bg-inset); color: var(--fg); font: inherit; }
-/* On the kiosk the join card says what to do, so the practice board drops its own title. */
-.game-page:has(#tv-kiosk:not([hidden])) .game-practice-head { grid-template-columns: minmax(0, 1fr) auto; }
+.tv-look-form :is(select, input:not([type="checkbox"])) { width: 100%; min-height: 40px; padding: 6px 10px; border: var(--line-width) solid var(--input-border); border-radius: var(--radius-sm); background: var(--bg-inset); color: var(--fg); font: inherit; }
+/* On the kiosk the join card says what to do, so the practice board drops its own title and
+   the darts sit centred above the board. */
 .game-page:has(#tv-kiosk:not([hidden])) .game-practice-head > div:first-child { display: none; }
+.game-page:has(#tv-kiosk:not([hidden])) .game-practice-visit { grid-column: 2; }
+@media (max-width: 900px) {
+  .game-page:has(#tv-kiosk:not([hidden])) .game-practice-visit { grid-column: auto; }
+}
 
 /* Between tournament matches: the next match, then the bracket or the tables. */
 .game-page[data-tournament="true"] #local-practice { display: none !important; }

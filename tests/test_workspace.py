@@ -298,6 +298,15 @@ def test_tv_look_is_shared_by_the_owner_and_an_organising_phone(application, tmp
         assert changed.status_code == 200
         assert client.get("/api/tv/look").json()["theme"] == "pop"
 
+        # The owner names the place for the kiosk; an organising phone cannot.
+        assert client.get("/api/tv/session").json()["name"] == ""
+        assert 'id="tv-kiosk-name-form"' in client.get("/integrations/tv").text
+        assert client.put("/api/tv/kiosk", json={"name": "  The Nether Quarters "}).json() == {"name": "The Nether Quarters"}
+        assert client.put("/api/tv/kiosk", json={"name": "x" * 41}).status_code == 422
+        assert phone.put("/api/tv/kiosk", json={"name": "Hacked"}).status_code == 403
+        assert phone.get("/api/tv/session").json()["name"] == "The Nether Quarters"
+        assert 'id="tv-kiosk-name"' in client.get("/tv/kiosk").text
+
 
 def test_players_page_for_the_owner_and_an_organising_phone(application, tmp_path):
     from app.core.integrations.tv.guests import sessions
