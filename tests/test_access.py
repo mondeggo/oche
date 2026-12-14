@@ -15,8 +15,12 @@ def application(tmp_path):
     def offline(request):
         raise AssertionError(f"Unconfigured Oche made an external request: {request.url}")
 
+    from app.core.integrations.tv.guests import sessions
+
     with patch("app.config.CONFIG_FILE", tmp_path / "settings.json"):
         access._failures.clear()
+        # The kiosk's session lives in memory, so another test may have left an organiser.
+        sessions.reset()
         yield create_app(Settings(_env_file=None, data_dir=tmp_path / "core"), transport=httpx.MockTransport(offline))
 
 
