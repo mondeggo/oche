@@ -301,6 +301,10 @@ def test_busy_manager_skips_the_background_check(manager):
 
 
 def test_check_records_when_it_ran(manager):
-    with patch.object(manager, "_check_bundle_feed", return_value={}):
+    # Only Oche's own feed, stubbed: the test must not depend on upstream release servers.
+    with (
+        patch.object(manager, "_check_bundle_feed", return_value={}),
+        patch("app.services.updates.module_names", return_value=("oche",)),
+    ):
         manager.check()
     assert manager.status()["checked_at"] == pytest.approx(time.time(), abs=5)
