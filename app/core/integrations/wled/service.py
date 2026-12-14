@@ -19,6 +19,7 @@ from zeroconf.asyncio import AsyncServiceBrowser, AsyncServiceInfo, AsyncZerocon
 from app.core.errors import ConnectionProblem
 from app.core.events import Event, EventBus
 from app.core.integrations.sources import PlaySources, event_allowed, integration_view
+from app.core.integrations.wled import font
 from app.core.storage import write_private_json
 
 Phase = Literal["idle", "ready", "takeout", "waiting"]
@@ -112,6 +113,12 @@ class Matrix(Model):
     player_slot: PlayerSlot = 1
     # Red digits, like a classic darts scoreboard.
     appearance: Appearance = Field(default_factory=lambda: Appearance(color="#ff0000"))
+    # Digits and words stretch to the panel's height, such as 16 rows on a 16x16 panel.
+    fill_height: bool = True
+    # Words for the panel's effects, such as BUST or 180, in place of the score.
+    words: bool = True
+    # Shown between games, scrolling when wider than the panel; empty keeps the panel dark.
+    idle_text: str = Field(default="", max_length=60)
 
     @model_validator(mode="after")
     def valid_dimensions(self):
@@ -372,11 +379,42 @@ LARGE_DIGITS = {
 }
 
 
+def _draw(matrix: Matrix, cells, color: str) -> list[str]:
+    """Light logical cells (x, y) on a panel, applying its rotation and row wiring."""
+    width, height = matrix.width, matrix.height
+    pixels = ["000000"] * (width * height)
+    for x, y in cells:
+        if matrix.rotation == 90:
+            x, y = width - 1 - y, x
+        elif matrix.rotation == 180:
+            x, y = width - 1 - x, height - 1 - y
+        elif matrix.rotation == 270:
+            x, y = y, height - 1 - x
+        if not (0 <= x < width and 0 <= y < height):
+            continue
+        if matrix.serpentine and y % 2:
+            x = width - 1 - x
+        pixels[y * width + x] = color
+    return pixels
+
+
+def _logical(matrix: Matrix) -> tuple[int, int]:
+    return (matrix.height, matrix.width) if matrix.rotation in {90, 270} else (matrix.width, matrix.height)
+
+
+def _cells(rows, glyph_w: int, left: int, top: int, scale: int, logical_w: int):
+    for row, bits in enumerate(rows):
+        for column in range(glyph_w):
+            x = left + column
+            if bits & (1 << (glyph_w - 1 - column)) and 0 <= x < logical_w:
+                for step in range(scale):
+                    yield x, top + row * scale + step
+
+
 def matrix_pixels(
     matrix: Matrix, value: int | None, appearance: Appearance, *, white: bool = False
 ) -> list[str]:
-    width, height = matrix.width, matrix.height
-    logical_w, logical_h = (height, width) if matrix.rotation in {90, 270} else (width, height)
+    logical_w, logical_h = _logical(matrix)
     text = str(value) if isinstance(value, int) and 0 <= value <= 9999 else "---"
     if len(text) * 4 - 1 > logical_w:
         text = "---"
@@ -385,27 +423,59 @@ def matrix_pixels(
         if logical_h >= 8 and logical_w >= max(3, len(text)) * 5 - 1
         else (DIGITS, 3, 5)
     )
+    scale = max(1, logical_h // glyph_h) if matrix.fill_height else 1
     advance = glyph_w + 1
-    pixels = ["000000"] * (width * height)
     offset_x = (logical_w - (len(text) * advance - 1)) // 2
-    offset_y = (logical_h - glyph_h) // 2
-    color = rgb(appearance, scale=True, white=white)
-    for digit, character in enumerate(text):
-        for row, bits in enumerate(digits[character]):
-            for column in range(glyph_w):
-                if not bits & (1 << (glyph_w - 1 - column)):
-                    continue
-                x, y = offset_x + digit * advance + column, offset_y + row
-                if matrix.rotation == 90:
-                    x, y = width - 1 - y, x
-                elif matrix.rotation == 180:
-                    x, y = width - 1 - x, height - 1 - y
-                elif matrix.rotation == 270:
-                    x, y = y, height - 1 - x
-                if matrix.serpentine and y % 2:
-                    x = width - 1 - x
-                pixels[y * width + x] = color
-    return pixels
+    offset_y = (logical_h - glyph_h * scale) // 2
+    cells = [
+        cell
+        for index, character in enumerate(text)
+        for cell in _cells(digits[character], glyph_w, offset_x + index * advance, offset_y, scale, logical_w)
+    ]
+    return _draw(matrix, cells, rgb(appearance, scale=True, white=white))
+
+
+# Words on a panel scroll at this many pixels per second when wider than the panel.
+SCROLL_SPEED = 12
+WORDS = {"bust": "BUST", "score_180": "180", "bull": "BULL", "leg_win": "GAME SHOT", "match_win": "MATCH!"}
+
+
+def matrix_text(matrix: Matrix, view: dict, word: str | None) -> str | None:
+    """Words in place of the score: an effect's word, or the idle text between games."""
+    if matrix.words and word in WORDS:
+        return WORDS[word]
+    if matrix.idle_text and view.get("phase") == "idle":
+        return matrix.idle_text
+    return None
+
+
+def text_scrolls(matrix: Matrix, text: str) -> bool:
+    if text.isdigit() and len(text) <= 4:
+        return False
+    return font.width(text) > _logical(matrix)[0]
+
+
+def matrix_text_pixels(
+    matrix: Matrix, text: str, appearance: Appearance, *, white: bool = False, elapsed: float = 0.0
+) -> list[str]:
+    """Centred when it fits; otherwise it enters from the right and scrolls left, then repeats.
+    Numbers, such as 180, use the narrower score digits so they fit without scrolling."""
+    if text.isdigit() and len(text) <= 4:
+        return matrix_pixels(matrix, int(text), appearance, white=white)
+    logical_w, logical_h = _logical(matrix)
+    scale = max(1, logical_h // font.HEIGHT) if matrix.fill_height else 1
+    top = (logical_h - font.HEIGHT * scale) // 2
+    total = font.width(text)
+    if total <= logical_w:
+        left = (logical_w - total) // 2
+    else:
+        left = logical_w - int(elapsed * SCROLL_SPEED) % (total + logical_w)
+    cells = [
+        cell
+        for index, rows in enumerate(font.glyphs(text))
+        for cell in _cells(rows, font.WIDTH, left + index * (font.WIDTH + 1), top, scale, logical_w)
+    ]
+    return _draw(matrix, cells, rgb(appearance, scale=True, white=white))
 
 
 # Panel corners in reading order: first pixel, top-right, bottom-left, bottom-right. The
@@ -518,8 +588,15 @@ def payload(
     *,
     info: dict | None = None,
     corners: set[str] = frozenset(),
+    words: dict[str, tuple[str, float]] | None = None,
+    now: float | None = None,
 ) -> dict:
-    """Compose once per segment so independent pixel targets share one frozen frame."""
+    """Compose once per segment so independent pixel targets share one frozen frame.
+
+    ``words`` names each target's current effect and when it began, so a matrix can show
+    its word (BUST, 180) and scroll it from the start."""
+    now = time.monotonic() if now is None else now
+    words = words or {}
     segments: dict[int, dict] = {}
     metadata = {s["id"]: s for s in (info or {}).get("segments", [])}
     for target in device.targets:
@@ -562,12 +639,16 @@ def payload(
                     # corner preview runs; the digits come back as soon as they are off.
                     pixels = corner_pixels(matrix, white=white)
                 else:
-                    value = (
-                        preview.value
-                        if preview and preview.target_id == target.id
-                        else matrix_value(target.matrix, view)
-                    )
-                    pixels = matrix_pixels(matrix, value, appearance, white=white)
+                    word, started = words.get(target.id, (None, now))
+                    previewing = preview and preview.target_id == target.id
+                    text = None if previewing else matrix_text(target.matrix, view, word)
+                    if text:
+                        # The idle text scrolls continuously; an effect's word from its start.
+                        elapsed = now - started if word in WORDS else now
+                        pixels = matrix_text_pixels(matrix, text, appearance, white=white, elapsed=elapsed)
+                    else:
+                        value = preview.value if previewing else matrix_value(target.matrix, view)
+                        pixels = matrix_pixels(matrix, value, appearance, white=white)
                 if canvas and (matrix.x or matrix.y or matrix.width != canvas["width"]):
                     for row in range(matrix.height):
                         start = (matrix.y + row) * canvas["width"] + matrix.x
@@ -1053,6 +1134,8 @@ class DeviceWorker:
         self.idle_since: float | None = None
         self.checked_at = 0.0
         self.corners: set[str] = set()
+        # While a matrix scrolls words, frames go out more often.
+        self.scrolling = False
 
     async def probe(self, *, refresh: bool = False) -> dict:
         self.checked_at = time.monotonic()
@@ -1118,8 +1201,15 @@ class DeviceWorker:
         if not view["available"]:
             self.overlays.clear()
         overlays = {key: item[2] for key, item in self.overlays.items()}
+        words = {key: (item[3], item[0] - item[2].duration) for key, item in self.overlays.items()}
+        self.scrolling = any(
+            (text := matrix_text(target.matrix, view, words.get(target.id, (None, 0))[0]))
+            and text_scrolls(target.matrix, text)
+            for target in self.device.targets
+            if target.enabled and target.mode == "matrix"
+        )
         return self.apply_power(
-            payload(self.device, view, overlays, info=self.info, corners=self.corners)
+            payload(self.device, view, overlays, info=self.info, corners=self.corners, words=words, now=now)
         )
 
     def faces(self, view: dict) -> dict[str, list[str]]:
@@ -1165,7 +1255,7 @@ class DeviceWorker:
             try:
                 while True:
                     try:
-                        event = await asyncio.wait_for(queue.get(), timeout=0.25)
+                        event = await asyncio.wait_for(queue.get(), timeout=0.1 if self.scrolling else 0.25)
                         self.accept(event)
                         while not queue.empty():
                             self.accept(queue.get_nowait())

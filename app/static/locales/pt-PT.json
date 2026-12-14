@@ -1666,5 +1666,10 @@
   "Their remaining matches go to their opponents by walkover. Results already played stay.": "Os jogos restantes vão para os adversários por falta de comparência. Os resultados já jogados mantêm-se.",
   "Third place": "Terceiro lugar",
   "Withdraw": "Retirar",
-  "Withdraw a player": "Retirar um jogador"
+  "Withdraw a player": "Retirar um jogador",
+  "Show words for effects (BUST, 180, GAME SHOT)": "Mostrar palavras nos efeitos (BUST, 180, GAME SHOT)",
+  "Text between games": "Texto entre jogos",
+  "For example: SCAN TO PLAY": "Por exemplo: LEIA PARA JOGAR",
+  "Fill the panel's height": "Preencher a altura do painel",
+  "Text wider than the panel scrolls. Numbers use the score digits so they fit.": "Texto mais largo do que o painel desliza. Os números usam os algarismos da pontuação para caberem."
 }

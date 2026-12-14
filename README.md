@@ -27,7 +27,9 @@ can drive lighting and a caller.
   Oche profiles or the Autodarts account.
 - **Integrations**: connect your Autodarts account and turn on WLED and Caller.
   WLED offers **List / Visual** views of the same setup, with **Strip / Ring / Matrix**
-  choices when adding a light. Both views share effects and app profiles. Each integration
+  choices when adding a light. Matrix score panels fill their height (16 rows on a
+  16x16 panel), show words for their effects (BUST, 180, GAME SHOT) and can scroll a
+  text between games, such as SCAN TO PLAY. Both views share effects and app profiles. Each integration
   can follow Autodarts Play, local play, or both. Camera Enhancer provides optional previews, focus and exposure controls.
   The Camera Enhancer switch controls sidebar visibility independently of detection.
 - **TV view** (Integrations): `/tv` shows the game on a TV, with a practice board

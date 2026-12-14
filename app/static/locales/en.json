@@ -1666,5 +1666,10 @@
   "Their remaining matches go to their opponents by walkover. Results already played stay.": "Their remaining matches go to their opponents by walkover. Results already played stay.",
   "Third place": "Third place",
   "Withdraw": "Withdraw",
-  "Withdraw a player": "Withdraw a player"
+  "Withdraw a player": "Withdraw a player",
+  "Show words for effects (BUST, 180, GAME SHOT)": "Show words for effects (BUST, 180, GAME SHOT)",
+  "Text between games": "Text between games",
+  "For example: SCAN TO PLAY": "For example: SCAN TO PLAY",
+  "Fill the panel's height": "Fill the panel's height",
+  "Text wider than the panel scrolls. Numbers use the score digits so they fit.": "Text wider than the panel scrolls. Numbers use the score digits so they fit."
 }

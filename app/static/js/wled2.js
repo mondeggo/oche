@@ -823,6 +823,11 @@ function renderInspector() {
       if (item.matrix.source === "player_remaining") number(area, tr("Player slot (match order)"), item.matrix, "player_slot", 1, 10);
       const canvas = segmentGeometry(controllerFor(item), item.connection?.segment)?.matrix;
       appearance(area, item.matrix.appearance, controllerFor(item), false);
+      // Words take the score's place during an effect, and the idle text between games.
+      field(area, tr("Show words for effects (BUST, 180, GAME SHOT)"), item.matrix.words ?? true, v => item.matrix.words = v, { type: "checkbox" });
+      field(area, tr("Text between games"), item.matrix.idle_text || "", v => item.matrix.idle_text = v, { maxLength: 60, placeholder: tr("For example: SCAN TO PLAY") });
+      field(area, tr("Fill the panel's height"), item.matrix.fill_height ?? true, v => item.matrix.fill_height = v, { type: "checkbox" });
+      area.append(element("p", tr("Text wider than the panel scrolls. Numbers use the score digits so they fit."), "hint"));
       // Panel geometry is set once, so it lives in its own fold below the live controls. The
       // corner markers belong to it: they are what those settings are checked against.
       const geometry = details(area, "geometry", tr("Panel geometry"), "w2-fold");

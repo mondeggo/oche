@@ -28,6 +28,9 @@ from app.core.integrations.wled.service import (
     Target,
     WLEDConfig,
     corner_pixels,
+    matrix_text,
+    matrix_text_pixels,
+    text_scrolls,
     discover_devices,
     effect_colors,
     inspect_device,
@@ -1089,7 +1092,7 @@ def test_matrix_rotation_wiring_and_unknown_scores(rotation):
 
 @pytest.mark.parametrize("height", [8, 16])
 def test_matrix_uses_centered_four_by_eight_digits(height):
-    matrix = Matrix(width=16, height=height, serpentine=False)
+    matrix = Matrix(width=16, height=height, serpentine=False, fill_height=False)
     pixels = matrix_pixels(matrix, 501, Appearance(brightness=255))
     rows = [
         "".join("#" if p != "000000" else "." for p in pixels[y * 16 : (y + 1) * 16])
@@ -1107,12 +1110,18 @@ def test_matrix_uses_centered_four_by_eight_digits(height):
     ]
     margin = ["." * 16] * ((height - 8) // 2)
     assert rows == margin + expected + margin
+    # By default the digits stretch to fill a taller panel: every row twice on 16 rows.
+    tall = matrix_pixels(matrix.model_copy(update={"fill_height": True}), 501, Appearance(brightness=255))
+    tall_rows = [
+        "".join("#" if p != "000000" else "." for p in tall[y * 16 : (y + 1) * 16]) for y in range(height)
+    ]
+    assert tall_rows == ([row for row in expected for _ in range(2)] if height == 16 else expected)
 
 
 @pytest.mark.parametrize("width,height,value", [(11, 8, 501), (16, 5, 501), (16, 16, 9999)])
 def test_matrix_retains_compact_font_when_large_digits_do_not_fit(width, height, value):
     pixels = matrix_pixels(
-        Matrix(width=width, height=height, serpentine=False), value, Appearance(brightness=255)
+        Matrix(width=width, height=height, serpentine=False, fill_height=False), value, Appearance(brightness=255)
     )
     lit = [(i % width, i // width) for i, pixel in enumerate(pixels) if pixel != "000000"]
     assert max(y for _, y in lit) - min(y for _, y in lit) == 4
@@ -2065,3 +2074,32 @@ async def test_discovery_network_failure_is_actionable(monkeypatch):
     async with httpx.AsyncClient() as http:
         with pytest.raises(ConnectionProblem, match="add an address manually"):
             await discover_devices(http)
+
+
+def lit_columns(pixels, width):
+    return sorted({index % width for index, pixel in enumerate(pixels) if pixel != "000000"})
+
+
+def test_matrix_words_replace_the_score_and_scroll_when_wide():
+    matrix = Matrix(width=16, height=16, serpentine=False)
+    assert matrix_text(matrix, {"phase": "ready"}, "bust") == "BUST"
+    assert matrix_text(matrix, {"phase": "ready"}, "single") is None
+    assert matrix_text(matrix.model_copy(update={"words": False}), {"phase": "ready"}, "bust") is None
+    # "180" uses the score digits, so it fits; letters are 14 rows tall on a 16-row panel.
+    assert matrix_text_pixels(matrix, "180", Appearance()) == matrix_pixels(matrix, 180, Appearance())
+    assert not text_scrolls(matrix, "180") and text_scrolls(matrix, "BUST")
+    word = matrix_text_pixels(Matrix(width=32, height=16, serpentine=False), "BUST", Appearance())
+    rows = {index // 32 for index, pixel in enumerate(word) if pixel != "000000"}
+    assert min(rows) == 1 and max(rows) == 14
+    # A wide word enters from the right and moves left over time.
+    start = lit_columns(matrix_text_pixels(matrix, "BUST", Appearance(), elapsed=0.0), 16)
+    later = lit_columns(matrix_text_pixels(matrix, "BUST", Appearance(), elapsed=1.0), 16)
+    assert start == [] and later and min(later) < 16
+
+
+def test_idle_text_shows_between_games_only():
+    matrix = Matrix(width=16, height=8, serpentine=False, idle_text="Scan to play")
+    assert matrix_text(matrix, {"phase": "idle"}, None) == "Scan to play"
+    assert matrix_text(matrix, {"phase": "ready"}, None) is None
+    with pytest.raises(ValidationError):
+        Matrix(idle_text="x" * 61)

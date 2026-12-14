@@ -1108,7 +1108,9 @@ import {
         target.phases = collectRules(root, "[data-phase-rows]", target.mode);
         target.effects = collectRules(root, "[data-effect-rows]", target.mode);
         target.players = collectRules(root, "[data-player-rows]", target.mode);
+        // Keep settings only the Visual view edits, such as words and the idle text.
         target.matrix = {
+          ...target.matrix,
           width: Number(matrixField(root, "width").value),
           height: Number(matrixField(root, "height").value),
           x: Number(matrixField(root, "x").value),
