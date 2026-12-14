@@ -52,6 +52,14 @@ async def start(match_id: str, request: Request):
     return await request.app.state.runtime.start_tournament_match(match_id)
 
 
+@router.post("/players/{player_id}/withdraw")
+async def withdraw(player_id: str, request: Request):
+    runtime = request.app.state.runtime
+    async with runtime.lock, runtime.local.lock:
+        runtime.tournaments.withdraw(player_id)
+        return runtime.tournaments.status()
+
+
 @router.post("/cancel")
 async def cancel(request: Request):
     return await request.app.state.runtime.cancel_tournament()

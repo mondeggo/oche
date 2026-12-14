@@ -28,6 +28,8 @@ class TournamentOptions(BaseModel):
     legs: int = Field(default=1, ge=1, le=11, strict=True)
     sets: int = Field(default=0, ge=0, le=7, strict=True)
     bull_off: Literal["off", "normal", "pdc"] = "off"
+    # The semi-final losers play for third place in an elimination bracket of four or more.
+    third_place: bool = False
     input: Literal["autodarts", "manual"] = "manual"
 
     @field_validator("players")
@@ -55,6 +57,8 @@ class Entrant(BaseModel):
     id: str
     name: str
     seed: int
+    # A withdrawn player loses their remaining matches by walkover.
+    withdrawn: bool = False
 
 
 class Slot(BaseModel):
@@ -64,7 +68,7 @@ class Slot(BaseModel):
 
 class TournamentMatch(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid4()))
-    stage: Literal["swiss", "upper", "lower", "final", "reset"]
+    stage: Literal["swiss", "upper", "lower", "final", "reset", "third"]
     round: int
     slots: list[Slot] = Field(min_length=2, max_length=2)
     completed: bool = False
@@ -175,13 +179,15 @@ def swiss_pairs(rows: list[dict]) -> list[list[str | None]]:
 
 
 def add_swiss_round(saved: SavedTournament, number: int) -> None:
-    for pair in swiss_pairs(standings(saved)):
+    for pair in swiss_pairs([row for row in standings(saved) if not row["withdrawn"]]):
         saved.matches.append(
             TournamentMatch(stage="swiss", round=number, slots=[Slot(ref=player) for player in pair])
         )
 
 
-def add_bracket(saved: SavedTournament, seeds: list[str], *, double: bool = False) -> None:
+def add_bracket(
+    saved: SavedTournament, seeds: list[str], *, double: bool = False, third: bool = False
+) -> None:
     size = 1 << (len(seeds) - 1).bit_length()
     order = [1, 2]
     while len(order) < size:
@@ -204,6 +210,11 @@ def add_bracket(saved: SavedTournament, seeds: list[str], *, double: bool = Fals
     for number in range(2, int(math.log2(size)) + 1):
         upper.append(round_matches("upper", number, [source(match) for match in upper[-1]]))
     if not double:
+        if third and len(upper) >= 2:
+            # Listed before the final, so it is played first.
+            (match,) = round_matches("third", 1, [source(match, "loser") for match in upper[-2]])
+            saved.matches.remove(match)
+            saved.matches.insert(saved.matches.index(upper[-1][0]), match)
         return
     if size == 2:
         lower_champion = source(upper[0][0], "loser")
@@ -230,13 +241,16 @@ def advance(saved: SavedTournament) -> None:
     """Resolve byes and stage transitions; explicit completed flags make this idempotent."""
     if saved.state != "active":
         return
+    withdrawn = {player.id for player in saved.players if player.withdrawn}
     while True:
         changed = False
         matches = {match.id: match for match in saved.matches}
         for match in saved.matches:
             ready, pair = participants(match, matches)
-            if ready and not match.completed and None in pair:
-                match.completed, match.winner = True, next(filter(None, pair), None)
+            # Byes and walkovers: the player still in the tournament goes through.
+            if ready and not match.completed and (None in pair or withdrawn & set(pair)):
+                match.completed = True
+                match.winner = next((player for player in pair if player and player not in withdrawn), None)
                 changed = True
         swiss = [match for match in saved.matches if match.stage == "swiss"]
         upper = [match for match in saved.matches if match.stage == "upper"]
@@ -246,14 +260,18 @@ def advance(saved: SavedTournament) -> None:
                 add_swiss_round(saved, number + 1)
                 changed = True
             elif saved.options.format == "swiss_elimination":
-                add_bracket(saved, [row["id"] for row in standings(saved)[: saved.options.finalists]])
+                ranked = [row["id"] for row in standings(saved) if not row["withdrawn"]]
+                add_bracket(saved, ranked[: saved.options.finalists], third=saved.options.third_place)
                 changed = True
             else:
-                saved.state, saved.champion = "completed", standings(saved)[0]["id"]
+                ranked = [row for row in standings(saved) if not row["withdrawn"]] or standings(saved)
+                saved.state, saved.champion = "completed", ranked[0]["id"]
                 return
         if upper:
-            last = saved.matches[-1]
-            if last.completed:
+            # The third-place match is played beside the final; the champion waits for both.
+            last = next(match for match in reversed(saved.matches) if match.stage != "third")
+            third_open = any(match.stage == "third" and not match.completed for match in saved.matches)
+            if last.completed and not (third_open and last.stage == "upper"):
                 if last.stage == "final" and last.winner == participants(last, matches)[1][1]:
                     # The upper winner's first loss requires a reset: everyone gets two losses.
                     saved.matches.append(
@@ -322,7 +340,12 @@ class Tournaments:
         if options.format.startswith("swiss"):
             add_swiss_round(saved, 1)
         else:
-            add_bracket(saved, [player.id for player in saved.players], double=options.format == "double")
+            add_bracket(
+                saved,
+                [player.id for player in saved.players],
+                double=options.format == "double",
+                third=options.third_place and options.format == "single",
+            )
         advance(saved)
         self._save(saved)
 
@@ -366,6 +389,25 @@ class Tournaments:
             bull_off=options.bull_off,
             input=options.input,
         )
+
+    def withdraw(self, player_id: str) -> None:
+        """The player's remaining matches go to their opponents by walkover."""
+        self.sync()
+        if not self.saved or self.saved.state != "active":
+            raise ConnectionProblem("There is no active tournament.")
+        saved = self.saved.model_copy(deep=True)
+        player = next((player for player in saved.players if player.id == player_id), None)
+        if not player or player.withdrawn:
+            raise ConnectionProblem("This player is not in the tournament.")
+        game = self.local.saved
+        if game and game.active and game.tournament_id == saved.id:
+            match = next((match for match in saved.matches if match.id == game.tournament_match_id), None)
+            _, pair = participants(match, {match.id: match for match in saved.matches}) if match else (False, [])
+            if player_id in pair:
+                raise ConnectionProblem("End this player's match in Play before withdrawing them.")
+        player.withdrawn = True
+        advance(saved)
+        self._save(saved)
 
     def cancel(self) -> None:
         self.sync()

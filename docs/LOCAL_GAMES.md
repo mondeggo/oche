@@ -327,8 +327,15 @@ new tournament setup opens directly, with **Past tournaments** listed below a di
 If one is running, its card appears above the history instead. Enter a tournament name and
 2–32 distinct player names using the numbered player rows (or **Paste player names**), then choose the format and X01 rules. Every match is
 301, 501 or 701, straight or double in and out, first to 1–11 legs and optionally
-first to 1–7 sets, with manual scoring or the vision engine selected in Play. Only
-one match runs at a time on this board.
+first to 1–7 sets, with an optional bull-off, and manual scoring or the vision engine
+selected in Play. Only one match runs at a time on this board.
+
+- **Third place:** single elimination, and the knockout after Swiss rounds, can add
+  a match between the semi-final losers. It is listed before the final, and the
+  tournament ends once both are played.
+- **Withdraw a player:** their remaining matches go to their opponents by walkover;
+  played results stay, and Swiss rounds stop pairing them. A player whose match is
+  running in Play must finish or end it first.
 
 - **Single elimination:** one loss eliminates a player. Registration order is the
   initial seeding; higher seeds receive byes where needed.

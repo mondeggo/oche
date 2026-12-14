@@ -1657,5 +1657,14 @@
   "Bull beats 25": "Bull beats 25",
   "Bull-off": "Bull-off",
   "Closest": "Closest",
-  "Each player throws one dart at the bull to decide who starts. Closest (WDF) wins by distance; Bull beats 25 (PDC) counts only the bull, and anything else throws again.": "Each player throws one dart at the bull to decide who starts. Closest (WDF) wins by distance; Bull beats 25 (PDC) counts only the bull, and anything else throws again."
+  "Each player throws one dart at the bull to decide who starts. Closest (WDF) wins by distance; Bull beats 25 (PDC) counts only the bull, and anything else throws again.": "Each player throws one dart at the bull to decide who starts. Closest (WDF) wins by distance; Bull beats 25 (PDC) counts only the bull, and anything else throws again.",
+  "{0} (withdrawn)": "{0} (withdrawn)",
+  "First to {0} legs": "First to {0} legs",
+  "First to {0} sets": "First to {0} sets",
+  "No match": "No match",
+  "Semi-final losers play": "Semi-final losers play",
+  "Their remaining matches go to their opponents by walkover. Results already played stay.": "Their remaining matches go to their opponents by walkover. Results already played stay.",
+  "Third place": "Third place",
+  "Withdraw": "Withdraw",
+  "Withdraw a player": "Withdraw a player"
 }

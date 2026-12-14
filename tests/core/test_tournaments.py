@@ -341,3 +341,52 @@ def test_history_api_syncs_final_and_preserves_detail(settings):
         old = client.get(f"/api/tournament/history/{first['id']}").json()["tournament"]
         assert old["state"] == "completed"
         assert old["matches"][0]["completed"]
+
+
+@pytest.mark.parametrize("count", [3, 4, 5, 8])
+def test_semi_final_losers_play_for_third_place_before_the_final(tmp_path, count):
+    manager = tournament(tmp_path, count, third_place=True)
+    stages = [match.stage for match in manager.saved.matches]
+    assert stages.count("third") == 1 and stages.index("third") == len(stages) - 2
+    semis = [match for match in manager.saved.matches if match.stage == "upper"][-3:-1]
+    while manager.saved.state == "active":
+        finish(manager, ready(manager)[0]["id"])
+    third = next(match for match in manager.saved.matches if match.stage == "third")
+    matches = {match.id: match for match in manager.saved.matches}
+    semi_losers = {next(p for p in participants(semi, matches)[1] if p != semi.winner) for semi in semis
+                   if None not in participants(semi, matches)[1]}
+    assert third.completed and set(filter(None, participants(third, matches)[1])) == semi_losers
+    assert manager.saved.champion == next(match for match in reversed(manager.saved.matches)
+                                          if match.stage == "upper").winner
+
+
+def test_no_third_place_match_for_two_players_or_double_elimination(tmp_path):
+    assert all(match.stage != "third" for match in tournament(tmp_path / "a", 2, third_place=True).saved.matches)
+    assert all(match.stage != "third" for match in tournament(tmp_path / "b", 8, "double", third_place=True).saved.matches)
+
+
+@pytest.mark.parametrize("format", ["single", "swiss"])
+def test_withdrawn_player_loses_remaining_matches_by_walkover(tmp_path, format):
+    manager = tournament(tmp_path, 4, format, **({"swiss_rounds": 2} if format == "swiss" else {}))
+    quitter = manager.saved.players[0]
+    manager.withdraw(quitter.id)
+    with pytest.raises(ConnectionProblem):
+        manager.withdraw(quitter.id)
+    matches = {match.id: match for match in manager.saved.matches}
+    for match in manager.saved.matches:
+        pair = participants(match, matches)[1]
+        if quitter.id in pair:
+            assert match.completed and match.winner != quitter.id
+    while manager.saved.state == "active":
+        finish(manager, ready(manager)[0]["id"])
+    assert manager.saved.champion != quitter.id
+    assert next(row for row in standings(manager.saved) if row["id"] == quitter.id)["withdrawn"]
+
+
+def test_a_player_in_the_running_match_cannot_withdraw(tmp_path):
+    manager = tournament(tmp_path, 4, input="manual")
+    match = ready(manager)[0]
+    manager.local.start(manager.match_options(match["id"]), tournament_id=manager.saved.id,
+                        tournament_match_id=match["id"])
+    with pytest.raises(ConnectionProblem):
+        manager.withdraw(match["players"][0])

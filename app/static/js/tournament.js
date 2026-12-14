@@ -2,7 +2,7 @@ import { $, api, poll } from "./client.mjs";
 import { tr } from "./i18n.mjs";
 
 const formatLabels = { single: "Single elimination", double: "Double elimination", swiss: "Swiss rounds", swiss_elimination: "Swiss + elimination" };
-const stageLabels = { swiss: "Swiss rounds", upper: "Upper bracket", lower: "Lower bracket", final: "Grand final", reset: "Grand final reset" };
+const stageLabels = { swiss: "Swiss rounds", upper: "Upper bracket", lower: "Lower bracket", final: "Grand final", reset: "Grand final reset", third: "Third place" };
 let saved = null, busy = false, signature = "", generation = 0;
 // An organiser's phone has its own Play and tournament addresses.
 const { play: PLAY, tournaments: TOURNAMENTS } = $("tournament-page").dataset;
@@ -65,6 +65,8 @@ function updateFormat() {
   $("tournament-rounds-field").hidden = !swiss;
   $("tournament-rounds").disabled = !swiss;
   $("tournament-finalists-field").hidden = format() !== "swiss_elimination";
+  // Only single elimination and the knockout after Swiss rounds have semi-finals of their own.
+  $("tournament-third-field").hidden = ["double", "swiss"].includes(format());
   $("tournament-finalists").disabled = format() !== "swiss_elimination";
   $("tournament-format-detail").textContent = format() === "double"
     ? tr("The lower-bracket winner must beat the unbeaten finalist twice. A grand final reset is added if needed.")
@@ -116,10 +118,17 @@ $("tournament-setup").addEventListener("submit", event => {
       legs: Math.min(11, Math.max(1, Math.round(Number($("tournament-legs").value)) || 1)),
       sets: Math.min(7, Math.max(0, Math.round(Number($("tournament-sets").value)) || 0)),
       bull_off: $("tournament-bulloff").value,
+      third_place: $("tournament-third").value === "yes",
       input: $("tournament-input").value,
     });
     window.ocheNavigate(`${TOURNAMENTS}?id=${encodeURIComponent(result.tournament.id)}`);
   });
+});
+$("tournament-withdraw").addEventListener("click", () => $("tournament-withdraw-dialog").showModal());
+$("tournament-withdraw-dialog").addEventListener("close", () => {
+  const player = $("tournament-withdraw-player").value;
+  if ($("tournament-withdraw-dialog").returnValue !== "withdraw" || !player) return;
+  action(async () => { render({ tournament: (await api(`/api/tournament/players/${encodeURIComponent(player)}/withdraw`, "POST")).tournament }); });
 });
 $("tournament-end").addEventListener("click", () => {
   if (confirm(tr("End this tournament? Played results will be kept, but remaining matches will not be played."))) {
@@ -154,16 +163,21 @@ function render(result) {
   $("tournament-list").hidden = true;
   $("tournament-dashboard").hidden = !saved;
   $("tournament-list-link").hidden = false;
-  $("tournament-end").hidden = !saved || saved.state !== "active";
+  $("tournament-end").hidden = $("tournament-withdraw").hidden = !saved || saved.state !== "active";
   if (!saved) { fail(new Error(tr("Tournament not found."))); return; }
   const nextSignature = JSON.stringify(saved);
   if (nextSignature === signature) return;
   signature = nextSignature;
   $("tournament-title").textContent = saved.options.name;
-  $("tournament-summary").textContent = [tr(formatLabels[saved.options.format]),
-    tr("{0} players", { 0: saved.players.length }), String(saved.options.starting_score),
-    tr(saved.options.double_out ? "Double out" : "Straight out"),
-    tr(saved.options.input === "manual" ? "Manual" : "Selected vision engine")].join(" · ");
+  const rules = saved.options;
+  $("tournament-summary").textContent = [tr(formatLabels[rules.format]),
+    tr("{0} players", { 0: saved.players.length }), String(rules.starting_score),
+    rules.double_in ? tr("Double in") : "", tr(rules.double_out ? "Double out" : "Straight out"),
+    rules.legs > 1 ? tr("First to {0} legs", { 0: rules.legs }) : "",
+    rules.sets ? tr("First to {0} sets", { 0: rules.sets }) : "",
+    tr(saved.options.input === "manual" ? "Manual" : "Selected vision engine")].filter(Boolean).join(" · ");
+  $("tournament-withdraw-player").replaceChildren(...saved.players.filter(player => !player.withdrawn)
+    .map(player => new Option(player.name, player.id)));
   const played = saved.matches.filter(match => match.completed && match.players.every(Boolean)).length;
   $("tournament-progress").textContent = tr("{0} matches played", { 0: played });
   const playerNames = new Map(saved.players.map(player => [player.id, player.name]));
@@ -186,7 +200,8 @@ function render(result) {
   $("tournament-qualification").textContent = tr("The top {0} players qualify for the final bracket.", { 0: saved.options.finalists });
   $("tournament-standings").replaceChildren(...saved.standings.map((player, index) => {
     const row = element("tr"); row.dataset.qualified = String(qualifying && index < saved.options.finalists);
-    for (const value of [index + 1, player.name, player.points, player.played, player.buchholz, player.byes]) row.append(element("td", String(value)));
+    const name = player.withdrawn ? tr("{0} (withdrawn)", { 0: player.name }) : player.name;
+    for (const value of [index + 1, name, player.points, player.played, player.buchholz, player.byes]) row.append(element("td", String(value)));
     return row;
   }));
   const matches = new Map(saved.matches.map((match, index) => [match.id, { ...match, number: index + 1 }]));
@@ -199,7 +214,7 @@ function render(result) {
   }
   const sections = [];
   const stageOrder = saved.options.format === "swiss_elimination" && saved.matches.some(match => match.stage === "upper")
-    ? ["upper", "swiss"] : Object.keys(stageLabels);
+    ? ["upper", "third", "swiss"] : Object.keys(stageLabels);
   for (const stage of stageOrder) {
     const items = [...matches.values()].filter(match => match.stage === stage);
     if (!items.length) continue;
