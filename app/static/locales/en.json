@@ -1623,5 +1623,22 @@
   "Someone is already organising. Ask them to invite you from their phone.": "Someone is already organising. Ask them to invite you from their phone.",
   "This code is not valid. Check the code on the TV.": "This code is not valid. Check the code on the TV.",
   "This session has ended. Scan the code on the TV to play again.": "This session has ended. Scan the code on the TV to play again.",
-  "Organisers can run games and tournaments only.": "Organisers can run games and tournaments only."
+  "Organisers can run games and tournaments only.": "Organisers can run games and tournaments only.",
+  "Access PIN": "Access PIN",
+  "Enter the access PIN": "Enter the access PIN",
+  "New PIN (4 to 12 digits)": "New PIN (4 to 12 digits)",
+  "Oche - Access PIN": "Oche - Access PIN",
+  "PIN": "PIN",
+  "Remove PIN": "Remove PIN",
+  "Save PIN": "Save PIN",
+  "Unlock": "Unlock",
+  "Remove the PIN? Every device on your network can open Oche's settings again.": "Remove the PIN? Every device on your network can open Oche's settings again.",
+  "This device needs the PIN once to open Oche's settings and pages. Guests can still play from the TV's code.": "This device needs the PIN once to open Oche's settings and pages. Guests can still play from the TV's code.",
+  "With a PIN, other devices on your network see only the TV screens, the kiosk and the pages of a phone that organises, until they enter the PIN once. Use it with a guest network. Autodarts and OcheCore keep their own ports, so limit a guest network to Oche's port.": "With a PIN, other devices on your network see only the TV screens, the kiosk and the pages of a phone that organises, until they enter the PIN once. Use it with a guest network. Autodarts and OcheCore keep their own ports, so limit a guest network to Oche's port.",
+  "PIN saved. Other devices need it once; this one stays signed in.": "PIN saved. Other devices need it once; this one stays signed in.",
+  "PIN removed.": "PIN removed.",
+  "Use a PIN of 4 to 12 digits.": "Use a PIN of 4 to 12 digits.",
+  "Too many attempts. Wait 30 seconds and try again.": "Too many attempts. Wait 30 seconds and try again.",
+  "Wrong PIN. Try again.": "Wrong PIN. Try again.",
+  "Enter the access PIN on this device first.": "Enter the access PIN on this device first."
 }

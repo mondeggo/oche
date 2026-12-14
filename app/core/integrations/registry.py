@@ -128,6 +128,8 @@ class Integration:
     shutdown: tuple[Callable, ...] = field(default_factory=tuple)  # Async callables run at stop.
     # (request) -> Response | None, checked before every request; a response refuses it.
     guards: tuple[Callable, ...] = ()
+    # (connection, method) -> bool: what a device may reach without the access PIN.
+    admits: tuple[Callable, ...] = ()
 
     @property
     def enabled(self) -> bool:

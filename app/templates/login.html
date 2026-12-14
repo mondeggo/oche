@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{#- Devices without the access PIN land here; the TV screens and the kiosk stay open to them. #}
+{% block title %}{{ _("Oche - Access PIN") }}{% endblock %}
+{% block content %}
+<section class="card access-login" aria-labelledby="access-login-title">
+  <p class="eyebrow">Oche</p>
+  <h1 id="access-login-title">{{ _("Enter the access PIN") }}</h1>
+  <p class="subtitle">{{ _("This device needs the PIN once to open Oche's settings and pages. Guests can still play from the TV's code.") }}</p>
+  {%- if error %}<p class="error" role="alert">{{ _(error) }}</p>{% endif %}
+  <form method="post" action="/login">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="access-pin">{{ _("PIN") }}</label>
+    <input id="access-pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]{4,12}" maxlength="12" required autofocus>
+    <button type="submit">{{ _("Unlock") }}</button>
+  </form>
+</section>
+{% endblock %}

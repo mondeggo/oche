@@ -10,6 +10,8 @@ import time
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
+from app.services import access
+
 COOKIE = "oche_guest"
 IDLE_SECONDS = 20 * 60
 # Organisers run games and tournaments; everything else stays with the owner.
@@ -85,10 +87,27 @@ def public_base(request: Request) -> str:
     return str(request.base_url).rstrip("/")
 
 
+# Without the access PIN, a device reaches the TV screens, joining and the organiser's pages.
+PAGES = ("/tv", "/tv/kiosk", "/j", "/tv/guest", "/tv/guest/tournament")
+READS = ("/api/local", "/api/local/live", "/api/engines", "/api/tv/session", "/api/tournament", "/api/ui")
+
+
+def admit(connection, method: str) -> bool:
+    path = connection.url.path
+    if method in {"GET", "HEAD"}:
+        return path in PAGES or path in READS or path.startswith(("/j/", "/api/tournament/history"))
+    if method == "POST" and path == "/j":
+        return True
+    return path.startswith(GUEST_WRITES) and sessions.organiser(connection.cookies.get(COOKIE))
+
+
 def guard(request: Request):
-    """An organiser's phone changes games and tournaments only, never Oche's own settings."""
+    """An organiser's phone changes games and tournaments only, never Oche's own settings,
+    until it signs in with the access PIN."""
     if request.method in {"GET", "HEAD", "OPTIONS"} or not sessions.organiser(request.cookies.get(COOKIE)):
         return None
-    if request.url.path.startswith(GUEST_WRITES):
+    if request.url.path.startswith(GUEST_WRITES) or request.url.path in {"/j", "/login"}:
+        return None
+    if access.enabled() and access.owner(request):
         return None
     return JSONResponse({"detail": "Organisers can run games and tournaments only."}, status_code=403)

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from app.core.integrations.registry import Integration, Page, register
 
-from .guests import guard
+from .guests import admit, guard
 from .routes import api, pages
 
 HERE = Path(__file__).parent
@@ -19,6 +19,7 @@ integration = register(Integration(
     pages=(Page("tv", "TV view", "/integrations/tv", "tv"),),
     routers=(pages, api),
     guards=(guard,),
+    admits=(admit,),
     templates=HERE / "templates",
     static=HERE / "static",
 ))

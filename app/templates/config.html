@@ -34,7 +34,7 @@
     </div>
   </header>
   <nav class="section-nav" aria-label="{{ _('Settings sections') }}">
-    <a href="#sidebar">{{ _("Sidebar") }}</a><a href="#engine">{{ _("Vision engine") }}</a><a href="#local-https">HTTPS</a><a href="#panels">{{ _("Panels") }}</a><a href="#application">{{ _("Application") }}</a>
+    <a href="#sidebar">{{ _("Sidebar") }}</a><a href="#engine">{{ _("Vision engine") }}</a><a href="#local-https">HTTPS</a><a href="#access">{{ _("Access PIN") }}</a><a href="#panels">{{ _("Panels") }}</a><a href="#application">{{ _("Application") }}</a>
   </nav>
   <section class="card" id="sidebar">
     <h2>{{ _("Sidebar") }}</h2>
@@ -67,6 +67,16 @@
     <p class="hint">{{ _("Autodarts Play needs Oche to use HTTPS on your local network. Use your local IP address and accept a browser warning, or use your domain for a trusted certificate.") }}</p>
     <div class="btn-row"><a class="btn-link" href="/config/https">{{ _("Configure HTTPS") }}</a></div>
   </section>
+  <section class="card" id="access">
+    <div class="card-head"><h2>{{ _("Access PIN") }}</h2><span id="access-state" class="badge"></span></div>
+    <p class="hint">{{ _("With a PIN, other devices on your network see only the TV screens, the kiosk and the pages of a phone that organises, until they enter the PIN once. Use it with a guest network. Autodarts and OcheCore keep their own ports, so limit a guest network to Oche's port.") }}</p>
+    <form id="access-form" class="access-form">
+      <label for="access-new-pin">{{ _("New PIN (4 to 12 digits)") }}</label>
+      <input id="access-new-pin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{4,12}" maxlength="12" required>
+      <div class="btn-row"><button type="submit">{{ _("Save PIN") }}</button><button id="access-remove" type="button" class="btn-neutral" hidden>{{ _("Remove PIN") }}</button></div>
+      <p id="access-status" class="hint" role="status" aria-live="polite"></p>
+    </form>
+  </section>
   <section class="card" id="panels">
     <h2>{{ _("Panels") }}</h2>
     <p class="hint">{{ _("Your tools, one click away. Add a website to open it inside Oche; pinned panels are listed first in the sidebar.") }}</p>
@@ -83,4 +93,4 @@
 <template id="panel-row-template"><div class="panel-row"><label>{{ _("Name") }}<input class="panel-name" type="text" required maxlength="60" placeholder="{{ _('My dashboard') }}"></label><label>{{ _("Website URL") }}<input class="panel-url" type="url" required placeholder="http://wled.local" pattern="https?://.+"></label><button type="button" class="remove-panel" aria-label="{{ _('Remove panel') }}" title="{{ _('Remove panel') }}"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6M14 11v6"/></svg></button><div class="panel-options"><div class="panel-option-toggle"><span>{{ _("Open in a new tab") }}</span><label class="toggle"><input class="panel-new-tab" type="checkbox"><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div><div class="panel-option-toggle"><span>{{ _("Pin to top") }}</span><label class="toggle"><input class="panel-pin" type="checkbox"><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div></div></div></template>
 <script id="initial-panels" type="application/json">{{ config.panels | tojson }}</script>
 {% endblock %}
-{% block scripts %}<script src="/static/js/panels.js" defer></script><script src="/static/js/settings.js" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/js/panels.js" defer></script><script src="/static/js/settings.js" defer></script><script type="module" src="/static/js/access.js"></script>{% endblock %}

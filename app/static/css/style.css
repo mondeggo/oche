@@ -50,7 +50,8 @@ code { font-family: var(--font-mono); font-size: .9em; }
 #oche-page[hidden] { display: none; }
 /* A bare page, such as a TV view or a remote, has no sidebar: the page is the whole screen. */
 .app-shell.app-bare, .app-shell.app-bare.sidebar-collapsed { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-.app-bare > main { grid-column: 1; }
+/* It has no mobile bar either, so it keeps the first row on phones. */
+.app-shell.app-bare > main { grid-column: 1; grid-row: 1; }
 
 .mobile-bar { display: none; }
 .sidebar-backdrop { display: none; }
@@ -685,3 +686,12 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 /* Integration play buttons draw a single-colour SVG in the button's icon colour. */
 span.nav-icon { display: inline-grid; place-items: center; width: 20px; height: 20px; }
 .nav-icon-mask { width: 100%; height: 100%; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+
+/* Access PIN: the sign-in page and its setting. */
+.access-login { width: min(100%, 440px); margin: 8vh auto 0; }
+.access-login h1 { margin: 0 0 8px; }
+:is(.access-login, .access-form) form, .access-form { display: grid; gap: 12px; }
+.access-form { max-width: 360px; margin-top: 14px; }
+:is(.access-login, .access-form) label { font-weight: 700; }
+:is(.access-login, .access-form) input { width: 100%; min-height: 48px; padding: 10px 14px; border: var(--line-width) solid var(--input-border); border-radius: var(--radius-sm); background: var(--bg-inset); color: var(--fg); font: inherit; font-family: var(--font-mono); font-size: 1.4rem; letter-spacing: .3em; }
+.access-login button { min-height: 52px; }

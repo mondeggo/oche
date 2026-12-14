@@ -30,7 +30,12 @@ phone organises, an invite code for co-organisers, and an HttpOnly cookie per
 organiser. Joining is a POST from `/j`, so link previews of the scanned URL cannot
 take the session. Integrations can add request `guards`; the TV's guard lets an
 organiser's cookie change only `/api/local/`, `/api/tournament` and the session.
-It limits guests but does not authenticate anyone else on the network. QR codes are
+It limits guests but does not authenticate anyone else on the network; the
+optional access PIN does that (`app/services/access.py`). Its ASGI middleware
+checks HTTP requests and WebSockets: without the owner's signed cookie, a device
+reaches only `/login`, static files and what enabled integrations `admits`. The
+PIN's PBKDF2 hash and the cookie key live in `data/access.json`, apart from
+settings, and a new PIN signs every other device out. QR codes are
 drawn in the browser by the bundled `app/static/vendor/qrcode/` generator.
 
 Integrations that install and run a program live in their own package under

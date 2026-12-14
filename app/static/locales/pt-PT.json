@@ -1623,5 +1623,22 @@
   "Someone is already organising. Ask them to invite you from their phone.": "Já há alguém a organizar. Peça que o convide a partir do telemóvel dessa pessoa.",
   "This code is not valid. Check the code on the TV.": "Este código não é válido. Confirme o código na TV.",
   "This session has ended. Scan the code on the TV to play again.": "Esta sessão terminou. Leia o código na TV para voltar a jogar.",
-  "Organisers can run games and tournaments only.": "Os organizadores só podem gerir jogos e torneios."
+  "Organisers can run games and tournaments only.": "Os organizadores só podem gerir jogos e torneios.",
+  "Access PIN": "PIN de acesso",
+  "Enter the access PIN": "Introduza o PIN de acesso",
+  "New PIN (4 to 12 digits)": "Novo PIN (4 a 12 dígitos)",
+  "Oche - Access PIN": "Oche - PIN de acesso",
+  "PIN": "PIN",
+  "Remove PIN": "Remover PIN",
+  "Save PIN": "Guardar PIN",
+  "Unlock": "Desbloquear",
+  "Remove the PIN? Every device on your network can open Oche's settings again.": "Remover o PIN? Todos os dispositivos da sua rede voltam a poder abrir as definições do Oche.",
+  "This device needs the PIN once to open Oche's settings and pages. Guests can still play from the TV's code.": "Este dispositivo precisa do PIN uma vez para abrir as definições e páginas do Oche. Os convidados podem continuar a jogar com o código da TV.",
+  "With a PIN, other devices on your network see only the TV screens, the kiosk and the pages of a phone that organises, until they enter the PIN once. Use it with a guest network. Autodarts and OcheCore keep their own ports, so limit a guest network to Oche's port.": "Com um PIN, os outros dispositivos da sua rede só veem os ecrãs da TV, o quiosque e as páginas de um telemóvel que organiza, até introduzirem o PIN uma vez. Use-o com uma rede de convidados. O Autodarts e o OcheCore têm portas próprias, por isso limite a rede de convidados à porta do Oche.",
+  "PIN saved. Other devices need it once; this one stays signed in.": "PIN guardado. Os outros dispositivos precisam dele uma vez; este continua com sessão iniciada.",
+  "PIN removed.": "PIN removido.",
+  "Use a PIN of 4 to 12 digits.": "Use um PIN de 4 a 12 dígitos.",
+  "Too many attempts. Wait 30 seconds and try again.": "Demasiadas tentativas. Aguarde 30 segundos e tente novamente.",
+  "Wrong PIN. Try again.": "PIN incorreto. Tente novamente.",
+  "Enter the access PIN on this device first.": "Introduza primeiro o PIN de acesso neste dispositivo."
 }

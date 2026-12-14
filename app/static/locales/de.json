@@ -1623,5 +1623,22 @@
   "Someone is already organising. Ask them to invite you from their phone.": "Jemand organisiert bereits. Lass dich von seinem Handy aus einladen.",
   "This code is not valid. Check the code on the TV.": "Dieser Code ist ungültig. Prüfe den Code am Fernseher.",
   "This session has ended. Scan the code on the TV to play again.": "Diese Sitzung ist beendet. Scanne den Code am Fernseher, um wieder zu spielen.",
-  "Organisers can run games and tournaments only.": "Organisatoren können nur Spiele und Turniere verwalten."
+  "Organisers can run games and tournaments only.": "Organisatoren können nur Spiele und Turniere verwalten.",
+  "Access PIN": "Zugangs-PIN",
+  "Enter the access PIN": "Zugangs-PIN eingeben",
+  "New PIN (4 to 12 digits)": "Neue PIN (4 bis 12 Ziffern)",
+  "Oche - Access PIN": "Oche - Zugangs-PIN",
+  "PIN": "PIN",
+  "Remove PIN": "PIN entfernen",
+  "Save PIN": "PIN speichern",
+  "Unlock": "Entsperren",
+  "Remove the PIN? Every device on your network can open Oche's settings again.": "PIN entfernen? Jedes Gerät in deinem Netzwerk kann die Einstellungen von Oche wieder öffnen.",
+  "This device needs the PIN once to open Oche's settings and pages. Guests can still play from the TV's code.": "Dieses Gerät braucht die PIN einmal, um die Einstellungen und Seiten von Oche zu öffnen. Gäste können weiterhin mit dem Code am Fernseher spielen.",
+  "With a PIN, other devices on your network see only the TV screens, the kiosk and the pages of a phone that organises, until they enter the PIN once. Use it with a guest network. Autodarts and OcheCore keep their own ports, so limit a guest network to Oche's port.": "Mit einer PIN sehen andere Geräte in deinem Netzwerk nur die Fernsehansichten, den Kiosk und die Seiten eines organisierenden Handys, bis sie die PIN einmal eingeben. Nutze sie mit einem Gastnetz. Autodarts und OcheCore haben eigene Ports, beschränke ein Gastnetz also auf den Port von Oche.",
+  "PIN saved. Other devices need it once; this one stays signed in.": "PIN gespeichert. Andere Geräte brauchen sie einmal; dieses bleibt angemeldet.",
+  "PIN removed.": "PIN entfernt.",
+  "Use a PIN of 4 to 12 digits.": "Verwende eine PIN mit 4 bis 12 Ziffern.",
+  "Too many attempts. Wait 30 seconds and try again.": "Zu viele Versuche. Warte 30 Sekunden und versuche es erneut.",
+  "Wrong PIN. Try again.": "Falsche PIN. Versuche es erneut.",
+  "Enter the access PIN on this device first.": "Gib zuerst auf diesem Gerät die Zugangs-PIN ein."
 }

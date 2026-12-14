@@ -37,6 +37,11 @@ can drive lighting and a caller.
   games and tournaments, invites co-organisers with its own QR code, and cannot
   change Oche's settings. The session ends from the phone, from the TV view page,
   or after 20 minutes without activity, and the TV then shows a new code.
+- **Access PIN** (Settings): optional. With a PIN, other devices on the network reach
+  only the TV screens, the kiosk and an organising phone's pages until they enter
+  the PIN once at `/login` (a 30-day cookie). Five wrong PINs lock a device out for
+  30 seconds. Autodarts and OcheCore keep their own ports, so limit a guest network
+  to Oche's port. Forgot it? Delete `data/access.json` and restart Oche.
 - **Profiles**: save integration settings, theme and language as profiles and
   switch between them from the sidebar.
 - **Languages**: English, French, German and European Portuguese, selected beside
@@ -130,6 +135,7 @@ data/
 ├── logs/
 ├── modules/       # installed releases of Oche and Autodarts
 ├── state/         # launcher requests
+├── access.json    # access PIN hash, if one is set
 └── settings.json
 ```
 

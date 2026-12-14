@@ -1623,5 +1623,22 @@
   "Someone is already organising. Ask them to invite you from their phone.": "Quelqu'un organise déjà. Demandez-lui de vous inviter depuis son téléphone.",
   "This code is not valid. Check the code on the TV.": "Ce code n'est pas valide. Vérifiez le code sur la TV.",
   "This session has ended. Scan the code on the TV to play again.": "Cette session est terminée. Scannez le code sur la TV pour rejouer.",
-  "Organisers can run games and tournaments only.": "Les organisateurs peuvent seulement gérer les parties et les tournois."
+  "Organisers can run games and tournaments only.": "Les organisateurs peuvent seulement gérer les parties et les tournois.",
+  "Access PIN": "Code PIN d'accès",
+  "Enter the access PIN": "Saisissez le code PIN d'accès",
+  "New PIN (4 to 12 digits)": "Nouveau code PIN (4 à 12 chiffres)",
+  "Oche - Access PIN": "Oche - Code PIN d'accès",
+  "PIN": "Code PIN",
+  "Remove PIN": "Supprimer le code PIN",
+  "Save PIN": "Enregistrer le code PIN",
+  "Unlock": "Déverrouiller",
+  "Remove the PIN? Every device on your network can open Oche's settings again.": "Supprimer le code PIN ? Tous les appareils de votre réseau pourront de nouveau ouvrir les réglages d'Oche.",
+  "This device needs the PIN once to open Oche's settings and pages. Guests can still play from the TV's code.": "Cet appareil a besoin du code PIN une seule fois pour ouvrir les réglages et les pages d'Oche. Les invités peuvent toujours jouer avec le code de la TV.",
+  "With a PIN, other devices on your network see only the TV screens, the kiosk and the pages of a phone that organises, until they enter the PIN once. Use it with a guest network. Autodarts and OcheCore keep their own ports, so limit a guest network to Oche's port.": "Avec un code PIN, les autres appareils de votre réseau ne voient que les écrans TV, la borne et les pages d'un téléphone qui organise, jusqu'à ce qu'ils saisissent le code une fois. À utiliser avec un réseau invité. Autodarts et OcheCore gardent leurs propres ports : limitez le réseau invité au port d'Oche.",
+  "PIN saved. Other devices need it once; this one stays signed in.": "Code PIN enregistré. Les autres appareils devront le saisir une fois ; celui-ci reste connecté.",
+  "PIN removed.": "Code PIN supprimé.",
+  "Use a PIN of 4 to 12 digits.": "Utilisez un code PIN de 4 à 12 chiffres.",
+  "Too many attempts. Wait 30 seconds and try again.": "Trop d'essais. Attendez 30 secondes et réessayez.",
+  "Wrong PIN. Try again.": "Code PIN incorrect. Réessayez.",
+  "Enter the access PIN on this device first.": "Saisissez d'abord le code PIN d'accès sur cet appareil."
 }

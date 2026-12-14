@@ -27,10 +27,11 @@ from app.core.integrations.wled.simulator import DEMO_URL
 from app.core.integrations.wled.simulator import create_app as create_demo_app
 from app.core.runtime import Runtime
 from app.navigation import home_routes
-from app.routers import config, engines, panels, system, updates
+from app.routers import access, config, engines, panels, system, updates
 from app.security import same_origin
 from app.services import engines as detection_engines
 from app.services import system_metrics
+from app.services.access import AccessMiddleware
 from app.services.local_https import LocalHTTPS
 from app.services.metrics_history import HistoryConfig, MetricsHistory
 from app.services.updates import manager as update_manager
@@ -131,6 +132,9 @@ def create_app(
             response.headers["Cache-Control"] = "no-cache"
         return response
 
+    # The access PIN wraps everything, WebSockets included; without a PIN it lets all through.
+    application.add_middleware(AccessMiddleware)
+
     # Integration files first: the general /static mount would otherwise answer them.
     for integration in registry.integrations():
         if integration.static:
@@ -150,6 +154,7 @@ def create_app(
         lighting_router,
         ui_router,
         engines.router,
+        access.router,
         config.router,
         panels.router,
         system.router,
