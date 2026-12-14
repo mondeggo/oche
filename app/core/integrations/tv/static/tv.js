@@ -42,4 +42,22 @@ document.addEventListener("oche:local-view", event => {
   idle = now;
 });
 $("local-practice-svg").innerHTML = boardMarkup(WDF_RINGS);
+// Play's page tells when Oche has news; the interval keeps the board's feed open.
+document.addEventListener("oche:local-change", refresh);
 setInterval(refresh, 1000);
+
+// A TV stays open for days: once Oche is updated or restarted, load the new page.
+let running = null;
+async function checkVersion() {
+  try {
+    const health = await (await fetch("/healthz", { cache: "no-store" })).json();
+    if (!health.ok) return;
+    const now = `${health.version} ${health.boot_id || ""}`;
+    if (running && now !== running) location.reload();
+    running = now;
+  } catch {
+    // Oche is restarting; check again later.
+  }
+}
+checkVersion();
+setInterval(checkVersion, 30000);

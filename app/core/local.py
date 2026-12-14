@@ -298,6 +298,10 @@ class LocalGames:
         self.monitor_until = 0.0
         # The darts on the board outside a game, for a practice board.
         self.live: dict | None = None
+        # Counts changes that screens show, so a page waiting in wait_change() updates at once.
+        self.revision = 0
+        self._changed = asyncio.Event()
+        self._last_board: object | None = None
         self.feed_error: str | None = None
         self.normalizer = EventNormalizer(BOARD_ID, bus, play_source="local")
         self.saved: SavedLocalGame | None = None
@@ -415,10 +419,26 @@ class LocalGames:
             self.normalizer.select(self.saved.frame.id)
             self._event("match.state", self.saved.frame.model_dump(by_alias=True), snapshot=snapshot)
 
+    def touch(self) -> None:
+        """Something a screen shows has changed: wake the pages waiting for it."""
+        self.revision += 1
+        self._changed.set()
+        self._changed = asyncio.Event()
+
+    async def wait_change(self, since: int, seconds: float) -> int:
+        """The revision once it differs from `since`, or after `seconds`."""
+        if self.revision == since:
+            try:
+                await asyncio.wait_for(self._changed.wait(), seconds)
+            except TimeoutError:
+                pass
+        return self.revision
+
     def _save(self, saved: SavedLocalGame) -> None:
         # Commit to disk before publishing a change to integrations.
         write_private_json(self.path, saved.model_dump(mode="json", by_alias=True))
         self.saved, self.error = saved, None
+        self.touch()
         if saved.active and self._over(saved) and saved.frame.id not in self.players.counted:
             # The deciding visit never reaches Next turn, so it is counted with the game.
             self._count_visit(saved, saved.frame.turns[0], saved.frame.player)
@@ -1155,6 +1175,10 @@ class LocalGames:
                                     self.consume_board(data)
                                 elif not self.active:
                                     self.read_live(data)
+                                # A new board state (a dart, a takeout, readiness) shows at once.
+                                if data != self._last_board:
+                                    self._last_board = data
+                                    self.touch()
                 except (httpx.HTTPError, OSError, ValueError, ConnectionClosed, ConnectionProblem) as exc:
                     self.live = None
                     self.feed_error = (

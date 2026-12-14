@@ -17,6 +17,14 @@ async def status(request: Request):
         return {**runtime.local_status(), "readiness": runtime.detection.status()}
 
 
+@router.get("/changes")
+async def changes(request: Request, since: int = -1):
+    """Answers as soon as the game or the board changes, or after 25 s: pages wait here
+    instead of polling, so a dart shows the moment Oche has it."""
+    revision = await request.app.state.runtime.local.wait_change(since, 25)
+    return {"revision": revision}
+
+
 @router.get("/live")
 async def live(request: Request):
     """The board's darts outside a game; polling keeps the read-only feed open for a practice board."""

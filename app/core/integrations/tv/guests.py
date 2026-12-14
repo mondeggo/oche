@@ -110,7 +110,7 @@ def public_base(request: Request) -> str:
 
 # Without the access PIN, a device reaches the TV screens, joining and the organiser's pages.
 PAGES = ("/tv", "/tv/kiosk", "/j", "/tv/guest", "/tv/guest/tournament", "/tv/guest/players")
-READS = ("/api/local", "/api/local/live", "/api/engines", "/api/tv/session", "/api/tv/look", "/api/tournament", "/api/ui")
+READS = ("/api/local", "/api/local/changes", "/api/local/live", "/api/engines", "/api/tv/session", "/api/tv/look", "/api/tournament", "/api/ui")
 
 
 def admit(connection, method: str) -> bool:

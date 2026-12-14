@@ -152,3 +152,30 @@ async def test_local_games_read_the_engine_play_uses(settings, monkeypatch, engi
             await anext(states)
     assert requests == [f"{expected}/api/state"] * 2
     assert runtime.local.connection.events_url == f"ws{expected[4:]}/api/events?type=state"
+
+
+def test_pages_wait_for_the_next_change_instead_of_polling(settings, monkeypatch):
+    monkeypatch.setattr(autodarts, "get_status", lambda: {"status": "stopped", "pid": None})
+    app = create_app(settings, transport=httpx.MockTransport(lambda request: httpx.Response(503)))
+    with TestClient(app) as client:
+        # A page that has seen nothing gets the current revision at once.
+        first = client.get("/api/local/changes?since=-1").json()["revision"]
+        assert client.post("/api/local/start", json={"input": "manual"}).status_code == 200
+        started = client.get(f"/api/local/changes?since={first}").json()["revision"]
+        assert started > first
+        assert client.post("/api/local/throw", json={"number": 20, "multiplier": 3}).status_code == 200
+        assert client.get(f"/api/local/changes?since={started}").json()["revision"] > started
+
+
+async def test_waiting_ends_on_a_change_or_after_the_timeout(tmp_path):
+    import asyncio
+
+    from app.core.events import EventBus
+    from app.core.local import LocalGames
+
+    games = LocalGames(tmp_path, httpx.AsyncClient(), EventBus())
+    assert await games.wait_change(games.revision, 0.05) == games.revision
+    waiting = asyncio.create_task(games.wait_change(games.revision, 5))
+    await asyncio.sleep(0.01)
+    games.touch()
+    assert await asyncio.wait_for(waiting, 1) == 1

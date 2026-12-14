@@ -806,7 +806,7 @@ $("local-engine-start").addEventListener("click", async () => {
     renderEngineStart(await api(`/api/engines/${engineChoice()}/use`, "POST"));
     window.ocheSidebar?.refresh();
   } catch (cause) { error.textContent = cause.message; error.hidden = false; }
-  finally { startingEngine = false; $("local-engine-start").disabled = false; await refresh(); }
+  finally { startingEngine = false; $("local-engine-start").disabled = false; await refresh({ engines: true }); }
 });
 let engineSaved = engineChoice();
 document.querySelectorAll('input[name="engine"]').forEach(input => input.addEventListener("change", async () => {
@@ -818,7 +818,7 @@ document.querySelectorAll('input[name="engine"]').forEach(input => input.addEven
     await api(`/api/engines/${engineChoice()}/use`, "POST");
     engineSaved = engineChoice();
     window.ocheSidebar?.refresh();
-    await refresh();
+    await refresh({ engines: true });
   } catch (cause) {
     setRadio("engine", engineSaved);
     renderInput();
@@ -907,25 +907,50 @@ $("local-rematch").addEventListener("click", () => action(async () => {
   return post("start", options);
 }));
 
-async function refresh() {
-  if (working || document.hidden) return;
+async function refresh({ engines = false } = {}) {
+  if (working || document.hidden) return false;
   const currentGeneration = generation;
   try {
-    const [value, engines] = await Promise.all([api("/api/local"), api("/api/engines")]);
-    renderEngineStart(engines);
-    if (!working && currentGeneration === generation) render(value);
+    const [value, list] = await Promise.all([api("/api/local"), engines ? api("/api/engines") : null]);
+    if (list) renderEngineStart(list);
+    if (working || currentGeneration !== generation) return false;
+    render(value);
+    document.dispatchEvent(new CustomEvent("oche:local-change"));
+    return true;
   } catch (cause) {
     fail(cause);
+    return false;
+  }
+}
+
+// Oche answers /api/local/changes the moment a dart arrives or the game changes, so the page
+// waits there and updates at once; the slower refresh catches anything else, such as the engines.
+let seenChange = -1;
+async function followChanges() {
+  for (;;) {
+    if (document.hidden) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      continue;
+    }
+    try {
+      const next = (await api(`/api/local/changes?since=${seenChange}`, "GET", undefined, { timeout: 35000 })).revision;
+      // While an action of this page runs, its own answer renders; look again shortly.
+      if (next !== seenChange && await refresh()) seenChange = next;
+      else if (next !== seenChange) await new Promise(resolve => setTimeout(resolve, 250));
+    } catch {
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    }
   }
 }
 $("local-board-svg").innerHTML = boardMarkup();
 loadProfiles();
-setInterval(refresh, 1000);
-document.addEventListener("visibilitychange", refresh);
+setInterval(() => refresh({ engines: true }), 5000);
+followChanges();
+document.addEventListener("visibilitychange", () => refresh({ engines: true }));
 addEventListener("resize", () => fitBoard(true));
 // Also refit when the content width changes, such as when the sidebar collapses.
 new ResizeObserver(() => fitBoard()).observe($("main"));
-refresh();
+refresh({ engines: true });
 
 function footballSettings() {
   const football = selectedMode === "football", rounds = radio("football-format") === "rounds";
