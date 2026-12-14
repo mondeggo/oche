@@ -328,7 +328,10 @@ If one is running, its card appears above the history instead. Enter a tournamen
 2–32 distinct player names using the numbered player rows (or **Paste player names**), then choose the format and X01 rules. Every match is
 301, 501 or 701, straight or double in and out, first to 1–11 legs and optionally
 first to 1–7 sets, with an optional bull-off, and manual scoring or the vision engine
-selected in Play. Only one match runs at a time on this board.
+selected in Play. Only one match runs at a time on this board. A tournament can also
+play Cricket, Around the Clock, Count Up, Bob's 27, Shanghai or Football with their
+own settings; each match is one game, and a game that ends level plays again
+(football tournaments settle a draw on penalties or golden goal).
 
 - **League:** up to 16 players, everyone plays everyone, once or twice with a
   return round. A win earns 2 points; two players level on points are split by the

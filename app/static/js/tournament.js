@@ -5,6 +5,7 @@ import { attachPicker, loadProfiles } from "./player-picker.mjs";
 const formatLabels = { single: "Single elimination", double: "Double elimination", swiss: "Swiss rounds", swiss_elimination: "Swiss + elimination", league: "League", groups: "Groups + elimination" };
 const stageLabels = { swiss: "Swiss rounds", upper: "Upper bracket", lower: "Lower bracket", final: "Grand final", reset: "Grand final reset", third: "Third place", league: "League matches" };
 const GROUPS = "ABCDEFGH";
+const GAME_NAMES = { x01: "X01", cricket: "Cricket", atc: "Around the Clock", countup: "Count Up", bobs27: "Bob's 27", shanghai: "Shanghai", football: "Football" };
 let saved = null, busy = false, signature = "", generation = 0;
 // An organiser's phone has its own Play and tournament addresses.
 const { play: PLAY, tournaments: TOURNAMENTS } = $("tournament-page").dataset;
@@ -127,6 +128,10 @@ $("tournament-setup").addEventListener("submit", event => {
       legs: Math.min(11, Math.max(1, Math.round(Number($("tournament-legs").value)) || 1)),
       sets: Math.min(7, Math.max(0, Math.round(Number($("tournament-sets").value)) || 0)),
       bull_off: $("tournament-bulloff").value,
+      mode: $("tournament-mode").value,
+      // The chosen game's own settings, read from the fields shown for it.
+      game_options: Object.fromEntries([...document.querySelectorAll(`[data-game="${$("tournament-mode").value}"] [data-option]`)]
+        .map(input => [input.dataset.option, "boolean" in input.dataset ? input.value === "true" : "number" in input.dataset ? Number(input.value) : input.value])),
       third_place: $("tournament-third").value === "yes",
       return_round: $("tournament-return").value === "yes",
       group_size: Math.min(8, Math.max(3, Math.round(Number($("tournament-group-size").value)) || 4)),
@@ -136,6 +141,16 @@ $("tournament-setup").addEventListener("submit", event => {
     window.ocheNavigate(`${TOURNAMENTS}?id=${encodeURIComponent(result.tournament.id)}`);
   });
 });
+/* The game's settings: X01's legs, sets and finish, or the other games' own. */
+function updateGame() {
+  const mode = $("tournament-mode").value;
+  for (const field of document.querySelectorAll("[data-game]")) field.hidden = field.dataset.game !== mode;
+  $("tournament-game-hint").textContent = mode === "x01"
+    ? tr("Every match is X01 to the legs and sets you choose. Progress is saved automatically; only one match runs at a time.")
+    : tr("Every match is one game. A draw plays again. Progress is saved automatically; only one match runs at a time.");
+}
+$("tournament-mode").addEventListener("change", updateGame);
+updateGame();
 $("tournament-withdraw").addEventListener("click", () => $("tournament-withdraw-dialog").showModal());
 $("tournament-withdraw-dialog").addEventListener("close", () => {
   const player = $("tournament-withdraw-player").value;
@@ -148,6 +163,11 @@ $("tournament-end").addEventListener("click", () => {
   }
 });
 function playButton(match, running) {
+  if (match.drawn) {
+    const button = element("button", tr("Draw · Play again"));
+    button.type = "button"; button.dataset.match = match.id;
+    return button;
+  }
   if (match.running) {
     const link = element("a", tr("Resume match"), "tournament-action"); link.href = PLAY; return link;
   }
@@ -182,11 +202,12 @@ function render(result) {
   signature = nextSignature;
   $("tournament-title").textContent = saved.options.name;
   const rules = saved.options;
+  const x01 = (rules.mode || "x01") === "x01";
   $("tournament-summary").textContent = [tr(formatLabels[rules.format]),
-    tr("{0} players", { 0: saved.players.length }), String(rules.starting_score),
-    rules.double_in ? tr("Double in") : "", tr(rules.double_out ? "Double out" : "Straight out"),
-    rules.legs > 1 ? tr("First to {0} legs", { 0: rules.legs }) : "",
-    rules.sets ? tr("First to {0} sets", { 0: rules.sets }) : "",
+    tr("{0} players", { 0: saved.players.length }), x01 ? String(rules.starting_score) : tr(GAME_NAMES[rules.mode]),
+    x01 && rules.double_in ? tr("Double in") : "", x01 ? tr(rules.double_out ? "Double out" : "Straight out") : "",
+    x01 && rules.legs > 1 ? tr("First to {0} legs", { 0: rules.legs }) : "",
+    x01 && rules.sets ? tr("First to {0} sets", { 0: rules.sets }) : "",
     tr(saved.options.input === "manual" ? "Manual" : "Selected vision engine")].filter(Boolean).join(" · ");
   $("tournament-withdraw-player").replaceChildren(...saved.players.filter(player => !player.withdrawn)
     .map(player => new Option(player.name, player.id)));

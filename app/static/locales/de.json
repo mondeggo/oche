@@ -1771,5 +1771,10 @@
   "How to play": "So wird gespielt",
   "How to play {name}": "So spielt man {name}",
   "Legs and sets · Saved on this device": "Legs und Sätze · Auf diesem Gerät gespeichert",
-  "Play this game": "Dieses Spiel spielen"
+  "Play this game": "Dieses Spiel spielen",
+  "Draw · Play again": "Unentschieden · Neu spielen",
+  "Every match is one game. A draw plays again. Progress is saved automatically; only one match runs at a time.": "Jedes Match ist ein Spiel. Bei Unentschieden wird neu gespielt. Der Fortschritt wird automatisch gespeichert; es läuft immer nur ein Match.",
+  "Format": "Format",
+  "Penalties": "Elfmeterschießen",
+  "Targets": "Ziele"
 }

@@ -461,3 +461,38 @@ def test_group_settings_are_checked(tmp_path):
         TournamentOptions(players=[f"P{i}" for i in range(5)], format="groups", group_size=4)
     with pytest.raises(ValidationError):
         TournamentOptions(players=[f"P{i}" for i in range(8)], format="groups", group_size=4, group_qualifiers=4)
+
+
+@pytest.mark.parametrize(("mode", "game_options"), [
+    ("cricket", {"cricket_scoring": "cutthroat"}), ("atc", {"atc_ring": "double", "atc_bull": True}),
+    ("countup", {}), ("bobs27", {}), ("shanghai", {}), ("football", {"football_tiebreak": "golden"}),
+])
+def test_tournaments_play_every_game(tmp_path, mode, game_options):
+    manager = tournament(tmp_path, 4, mode=mode, game_options=game_options, input="manual")
+    options = manager.match_options(ready(manager)[0]["id"])
+    assert options.mode == mode and options.model_dump(include=set(game_options)) == game_options
+
+
+def test_tournament_game_settings_are_checked():
+    with pytest.raises(ValidationError):
+        TournamentOptions(players=["A", "B"], mode="cricket", game_options={"starting_score": 301})
+    with pytest.raises(ValidationError):
+        TournamentOptions(players=["A", "B"], mode="football", game_options={"football_tiebreak": "draw"})
+
+
+def test_a_drawn_match_plays_again(settings):
+    app = create_app(settings, transport=httpx.MockTransport(lambda request: httpx.Response(503)))
+    with TestClient(app) as client:
+        body = {"players": ["A", "B"], "mode": "countup", "guests": [True, True]}
+        data = client.post("/api/tournament", json=body).json()["tournament"]
+        match_id = data["matches"][0]["id"]
+        first = client.post(f"/api/tournament/matches/{match_id}/start", json={}).json()
+        # Eight rounds without a point for either player: a draw.
+        for _ in range(16):
+            client.post("/api/local/throw", json={"number": 0, "multiplier": 1})
+            client.post("/api/local/next", json={})
+        assert client.get("/api/local").json()["finished"]
+        match = client.get("/api/tournament").json()["tournament"]["matches"][0]
+        assert match["drawn"] and not match["completed"]
+        again = client.post(f"/api/tournament/matches/{match_id}/start", json={}).json()
+        assert again["frame"]["id"] != first["frame"]["id"] and not again["finished"]

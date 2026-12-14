@@ -1771,5 +1771,10 @@
   "How to play": "Comment jouer",
   "How to play {name}": "Comment jouer à {name}",
   "Legs and sets · Saved on this device": "Manches et sets · Enregistré sur cet appareil",
-  "Play this game": "Jouer à ce jeu"
+  "Play this game": "Jouer à ce jeu",
+  "Draw · Play again": "Égalité · Rejouer",
+  "Every match is one game. A draw plays again. Progress is saved automatically; only one match runs at a time.": "Chaque match est une partie. En cas d'égalité, on rejoue. La progression est enregistrée automatiquement ; un seul match à la fois.",
+  "Format": "Format",
+  "Penalties": "Tirs au but",
+  "Targets": "Cibles"
 }

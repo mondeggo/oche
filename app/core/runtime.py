@@ -191,9 +191,11 @@ class Runtime:
             tournament = self.tournaments.saved
             game = self.local.saved
             if self.local.active:
-                if game.tournament_id == tournament.id and game.tournament_match_id == match_id:
+                over = self.local.status()["finished"]
+                if game.tournament_id == tournament.id and game.tournament_match_id == match_id and not over:
                     return self.local_status()
-                if game.tournament_id == tournament.id and game.frame.winner >= 0:
+                # A finished match, or a drawn one that plays again.
+                if game.tournament_id == tournament.id and (game.frame.winner >= 0 or over):
                     self.local.stop()
                 else:
                     raise ConnectionProblem("End the current local game before starting another.")

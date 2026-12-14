@@ -48,21 +48,33 @@
         </fieldset>
         <p id="tournament-format-detail" class="hint"></p>
         <div class="tournament-fields">
+          <label>{{ _("Game") }}<select id="tournament-mode">
+            {%- for value, label in [("x01", "X01"), ("cricket", "Cricket"), ("atc", _("Around the Clock")), ("countup", _("Count Up")), ("bobs27", "Bob's 27"), ("shanghai", "Shanghai"), ("football", _("Football"))] %}
+            <option value="{{ value }}">{{ label }}</option>
+            {%- endfor %}
+          </select></label>
           <label id="tournament-rounds-field" hidden>{{ _("Swiss rounds") }}<input id="tournament-rounds" type="number" min="1" max="10" value="3" required></label>
           <label id="tournament-group-size-field" hidden>{{ _("Players per group") }}<input id="tournament-group-size" type="number" min="3" max="8" value="4"></label>
           <label id="tournament-qualifiers-field" hidden>{{ _("Through from each group") }}<input id="tournament-qualifiers" type="number" min="1" max="4" value="2"></label>
           <label id="tournament-return-field" hidden>{{ _("Matches per pairing") }}<select id="tournament-return"><option value="no">{{ _("Once") }}</option><option value="yes">{{ _("Twice (return round)") }}</option></select></label>
           <label id="tournament-finalists-field" hidden>{{ _("Players in the final bracket") }}<select id="tournament-finalists"></select></label>
           <label id="tournament-third-field">{{ _("Third place") }}<select id="tournament-third"><option value="no">{{ _("No match") }}</option><option value="yes">{{ _("Semi-final losers play") }}</option></select></label>
-          <label>{{ _("Starting score") }}<select id="tournament-score"><option value="501">501</option><option value="301">301</option><option value="701">701</option></select></label>
-          <label>{{ _("Start") }}<select id="tournament-in"><option value="straight">{{ _("Straight in") }}</option><option value="double">{{ _("Double in") }}</option></select></label>
-          <label>{{ _("Finish") }}<select id="tournament-out"><option value="double">{{ _("Double out") }}</option><option value="straight">{{ _("Straight out") }}</option></select></label>
+          <label data-game="x01">{{ _("Starting score") }}<select id="tournament-score"><option value="501">501</option><option value="301">301</option><option value="701">701</option></select></label>
+          <label data-game="x01">{{ _("Start") }}<select id="tournament-in"><option value="straight">{{ _("Straight in") }}</option><option value="double">{{ _("Double in") }}</option></select></label>
+          <label data-game="x01">{{ _("Finish") }}<select id="tournament-out"><option value="double">{{ _("Double out") }}</option><option value="straight">{{ _("Straight out") }}</option></select></label>
           <label>{{ _("Scoring") }}<select id="tournament-input"><option value="manual">{{ _("Manual") }}</option><option id="tournament-automatic" value="autodarts" disabled>{{ _("Selected vision engine") }}</option></select></label>
-          <label>{{ _("First to legs") }}<input id="tournament-legs" type="number" min="1" max="11" value="1" inputmode="numeric"></label>
-          <label>{{ _("Sets") }}<input id="tournament-sets" type="number" min="0" max="7" value="0" inputmode="numeric"></label>
-          <label>{{ _("Bull-off") }}<select id="tournament-bulloff"><option value="off">{{ _("Off") }}</option><option value="normal">{{ _("Closest") }}</option><option value="pdc">{{ _("Bull beats 25") }}</option></select></label>
+          <label data-game="x01">{{ _("First to legs") }}<input id="tournament-legs" type="number" min="1" max="11" value="1" inputmode="numeric"></label>
+          <label data-game="x01">{{ _("Sets") }}<input id="tournament-sets" type="number" min="0" max="7" value="0" inputmode="numeric"></label>
+          <label data-game="x01">{{ _("Bull-off") }}<select id="tournament-bulloff"><option value="off">{{ _("Off") }}</option><option value="normal">{{ _("Closest") }}</option><option value="pdc">{{ _("Bull beats 25") }}</option></select></label>
+          <label data-game="cricket" hidden>{{ _("Scoring") }}<select data-option="cricket_scoring"><option value="standard">{{ _("Standard") }}</option><option value="cutthroat">{{ _("Cut-throat") }}</option></select></label>
+          <label data-game="atc" hidden>{{ _("Targets") }}<select data-option="atc_ring"><option value="any">{{ _("Any") }}</option><option value="double">{{ _("Doubles") }}</option><option value="triple">{{ _("Trebles") }}</option></select></label>
+          <label data-game="atc" hidden>{{ _("Bull finish") }}<select data-option="atc_bull" data-boolean><option value="false">{{ _("Off") }}</option><option value="true">{{ _("On") }}</option></select></label>
+          <label data-game="football" hidden>{{ _("Format") }}<select data-option="football_format"><option value="rounds">{{ _("Rounds") }}</option><option value="goals">{{ _("Goals") }}</option></select></label>
+          <label data-game="football" hidden>{{ _("Rounds") }}<select data-option="football_rounds" data-number><option value="10">10</option><option value="16">16</option></select></label>
+          <label data-game="football" hidden>{{ _("Goals to win") }}<select data-option="goals_to_win" data-number><option value="5">5</option><option value="3">3</option></select></label>
+          <label data-game="football" hidden>{{ _("Tiebreaker") }}<select data-option="football_tiebreak"><option value="penalties">{{ _("Penalties") }}</option><option value="golden">{{ _("Golden goal") }}</option></select></label>
         </div>
-        <p class="hint">{{ _("Every match is X01 to the legs and sets you choose. Progress is saved automatically; only one match runs at a time.") }}</p>
+        <p id="tournament-game-hint" class="hint">{{ _("Every match is X01 to the legs and sets you choose. Progress is saved automatically; only one match runs at a time.") }}</p>
         <p class="hint">{{ _("Choose and start your vision engine in Play before using automatic scoring.") }} <a href="{{ play_href }}">{{ _("Play") }} →</a></p>
       </div>
       <div class="btn-row"><button id="tournament-edit-players" type="button" class="btn-neutral">← {{ _("Players") }}</button><button id="tournament-create" type="submit">{{ _("Create tournament") }}</button></div>

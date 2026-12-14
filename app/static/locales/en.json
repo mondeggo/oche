@@ -1771,5 +1771,10 @@
   "How to play": "How to play",
   "How to play {name}": "How to play {name}",
   "Legs and sets · Saved on this device": "Legs and sets · Saved on this device",
-  "Play this game": "Play this game"
+  "Play this game": "Play this game",
+  "Draw · Play again": "Draw · Play again",
+  "Every match is one game. A draw plays again. Progress is saved automatically; only one match runs at a time.": "Every match is one game. A draw plays again. Progress is saved automatically; only one match runs at a time.",
+  "Format": "Format",
+  "Penalties": "Penalties",
+  "Targets": "Targets"
 }

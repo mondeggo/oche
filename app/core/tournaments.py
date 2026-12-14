@@ -17,6 +17,13 @@ GROUP_NAMES = "ABCDEFGH"
 LEAGUE_PLAYERS = 16
 
 
+# Settings of the other games a tournament can play, as Play names them.
+GAME_OPTIONS = {
+    "goals_to_win", "football_format", "football_rounds", "football_tiebreak", "football_stoppage",
+    "football_beginner", "football_kickoff", "football_own_goals", "cricket_scoring", "atc_ring", "atc_bull",
+}
+
+
 class TournamentOptions(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     name: str = Field(default="Local tournament", min_length=1, max_length=80)
@@ -26,6 +33,9 @@ class TournamentOptions(BaseModel):
     # Generated names, such as Player 3, play as guests without statistics.
     guests: list[bool] = Field(default_factory=list, max_length=32)
     format: Format = "single"
+    # Every game in Play can be a tournament; X01's settings are the fields below.
+    mode: Literal["x01", "cricket", "atc", "countup", "bobs27", "shanghai", "football"] = "x01"
+    game_options: dict = Field(default_factory=dict)
     swiss_rounds: int = Field(default=3, ge=1, le=10, strict=True)
     finalists: int = Field(default=2, ge=2, le=32, strict=True)
     starting_score: Literal[301, 501, 701] = 501
@@ -61,6 +71,12 @@ class TournamentOptions(BaseModel):
             self.finalists > len(self.players) or self.finalists & (self.finalists - 1)
         ):
             raise ValueError("The final bracket needs 2, 4, 8, 16 or 32 qualifying players.")
+        if set(self.game_options) - GAME_OPTIONS:
+            raise ValueError("Unknown game settings.")
+        # A match needs a winner: football tournaments settle a draw on penalties.
+        if self.mode == "football" and self.game_options.get("football_tiebreak") == "draw":
+            raise ValueError("Tournament football matches need a winner; choose penalties or golden goal.")
+        LocalOptions(players=["A", "B"], mode=self.mode, **self.game_options)
         if self.format == "league" and len(self.players) > LEAGUE_PLAYERS:
             raise ValueError("A league has at most 16 players; use groups for more.")
         if self.format == "groups":
@@ -507,6 +523,8 @@ class Tournaments:
         entrants = {player.id: player for player in self.saved.players}
         options = self.saved.options
         return LocalOptions(
+            mode=options.mode,
+            **options.game_options,
             players=[
                 LocalPlayer(name=entrants[player].name, profile=entrants[player].profile,
                             guest=entrants[player].profile is None)
@@ -597,4 +615,6 @@ class Tournaments:
                 and game.tournament_match_id == match.id
                 and not match.completed
             )
+            # A game that ended level gives no winner: the match plays again.
+            item["drawn"] = item["running"] and self.local.status()["finished"]
         return {"tournament": result, "error": self.error}

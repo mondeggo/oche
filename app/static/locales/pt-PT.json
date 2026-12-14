@@ -1771,5 +1771,10 @@
   "How to play": "Como jogar",
   "How to play {name}": "Como jogar {name}",
   "Legs and sets · Saved on this device": "Partidas e sets · Guardado neste dispositivo",
-  "Play this game": "Jogar este jogo"
+  "Play this game": "Jogar este jogo",
+  "Draw · Play again": "Empate · Jogar de novo",
+  "Every match is one game. A draw plays again. Progress is saved automatically; only one match runs at a time.": "Cada jogo é uma partida. Em caso de empate, joga-se de novo. O progresso é guardado automaticamente; só decorre um jogo de cada vez.",
+  "Format": "Formato",
+  "Penalties": "Penáltis",
+  "Targets": "Alvos"
 }
