@@ -560,7 +560,7 @@ test("checkout hints remain unthrown slots and preserve manual entry", () => {
   const tr = (text, values = {}) => text.replace(/\{(\d+)\}/g, (_, key) => values[key]);
   const context = vm.createContext({ document: { createElement: node }, tr });
   const source = readFileSync(new URL("board-view.mjs", scripts), "utf8");
-  vm.runInContext(source.slice(source.indexOf("/* A plain monochrome dart"), source.indexOf("/* Marks the visit's darts")).replace(/^export /gm, ""), context);
+  vm.runInContext(source.slice(source.indexOf("function dartSlot("), source.indexOf("/* Marks the visit's darts")), context);
   const next = context.dartSlot(null, 1, false, true, "T20");
   assert.equal(next.dataset.empty, "true");
   assert.equal(next.dataset.next, "true");
@@ -578,11 +578,10 @@ test("checkout hints remain unthrown slots and preserve manual entry", () => {
   assert.equal(actual.firstElementChild.textContent, "S20");
   const cleared = context.dartSlot(null, 1, false, true);
   assert.equal(cleared.dataset.hint, undefined);
-  // An empty slot shows a plain dart icon, with no number or "Enter" caption.
-  assert.equal(cleared.firstElementChild.children[0].className, "game-dart-icon");
+  // Like OcheCore, an empty slot reads "–", with no number or "Enter" caption.
+  assert.equal(cleared.firstElementChild.children[0].textContent, "–");
   assert.equal(cleared.firstElementChild.children.length, 1);
-  assert.equal(cleared.firstElementChild.children.length, 1);
-  assert.equal(context.dartSlot(null, 2, false, false).children[0].className, "game-dart-icon");
+  assert.equal(context.dartSlot(null, 2, false, false).textContent, "–");
   // In a manual game the last dart is a button that takes it back.
   const last = context.dartSlot({ segment: { name: "T20", number: 20, multiplier: 3 } }, 1, true, false, null, false, false, true);
   assert.equal(last.firstElementChild.tag, "button");
