@@ -137,16 +137,16 @@
 .game-page[data-display="guest"] .game-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .game-page[data-display="guest"] .game-mode-wrap:has(> [aria-disabled="true"]) { display: none; }
 .game-page[data-display="guest"] .game-mode-wrap { aspect-ratio: 1; }
-.game-page[data-display="guest"] .game-mode-wrap > .game-mode { justify-content: center; align-items: center; gap: 6px; height: 100%; padding: 10px 6px; border-top: 6px solid var(--lime); border-radius: var(--radius-sm); text-align: center; }
+.game-page[data-display="guest"] .game-mode-wrap > .game-mode { justify-content: flex-start; align-items: stretch; gap: 6px; height: 100%; padding: 12px 10px; border-top: 6px solid var(--lime); border-radius: var(--radius-sm); text-align: left; }
 .game-page[data-display="guest"] .game-mode-wrap[data-category="practice"] > .game-mode { border-top-color: var(--cyan); }
 .game-page[data-display="guest"] .game-mode-wrap[data-category="party"] > .game-mode { border-top-color: var(--yellow); }
 .game-page[data-display="guest"] .game-mode-wrap[data-category="arcade"] > .game-mode { border-top-color: var(--coral); }
-.game-page[data-display="guest"] .game-mode-head { justify-content: center; }
-.game-page[data-display="guest"] .game-mode-name { font-size: clamp(.95rem, 4.4vw, 1.25rem); line-height: 1.15; }
+.game-page[data-display="guest"] .game-mode-head { justify-content: flex-start; min-width: 0; padding-right: 30px; }
+.game-page[data-display="guest"] .game-mode-name { min-width: 0; font-size: clamp(.88rem, 3.7vw, 1.08rem); line-height: 1.15; overflow-wrap: anywhere; }
 .game-page[data-display="guest"] .game-mode-short { display: block; color: var(--fg-dim); font-size: clamp(.68rem, 2.9vw, .8rem); line-height: 1.25; }
 .game-page[data-display="guest"] :is(.game-mode-text, .game-mode .game-tag) { display: none; }
-.game-page[data-display="guest"] .game-mode-wrap > .game-mode { padding-bottom: 30px; }
-.game-page[data-display="guest"] .game-mode-info { right: 8px; bottom: 8px; width: 24px; height: 24px; font-size: .8rem; }
+/* Name top left, the i top right, clear of the coloured edge. */
+.game-page[data-display="guest"] .game-mode-info { top: 14px; right: 8px; bottom: auto; width: 24px; height: 24px; font-size: .8rem; }
 
 /* Its setup: no rules paragraph (the i has them), and the rest folded under More options. */
 .game-page[data-display="guest"] :is(#local-rules, #local-setup-description) { display: none; }
