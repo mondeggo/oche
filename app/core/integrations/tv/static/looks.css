@@ -37,7 +37,7 @@
   --radius: 0px; --radius-sm: 0px;
   --font-display: "Helvetica Neue", "Segoe UI Light", "Roboto", Arial, sans-serif;
   --board-surround: #000000; --board-number: #FFFFFF; --board-dark: #111111; --board-light: #D8D8D8;
-  --board-red: #6E6E6E; --board-green: #3C3C3C; --board-wire: #FFFFFF; --board-hit: #FFFFFF;
+  --board-red: #6E6E6E; --board-green: #3C3C3C; --board-wire: #FFFFFF; --board-hit: #00B3FF;
   background: #000000;
 }
 :root[data-tv-look="mono"] :is(.game-player-score, .tv-kiosk-code) { font-weight: 200; font-variant-numeric: tabular-nums; }
@@ -56,10 +56,10 @@
   --font-display: "Georgia", "Times New Roman", "DejaVu Serif", serif;
   --font-body: "Georgia", "Times New Roman", "DejaVu Serif", serif;
   --board-surround: #1B1A17; --board-number: #EFE8D8; --board-dark: #1B1A17; --board-light: #EFE8D8;
-  --board-red: #B3261E; --board-green: #4A4A40; --board-wire: #8C8473; --board-hit: #B3261E;
+  --board-red: #B3261E; --board-green: #4A4A40; --board-wire: #8C8473; --board-hit: #8EC9EE;
   background: #EFE8D8;
 }
-:root[data-tv-look="gazette"] :is(.card, .game-player, .game-visit, .tv-kiosk) { border: 3px double var(--fg); }
+:root[data-tv-look="gazette"] :is(.card, .game-player, .tv-kiosk) { border: 3px double var(--fg); }
 :root[data-tv-look="gazette"] :is(h1, h2) { font-style: italic; }
 
 /* Blueprint: drafting blue with a grid, white line work and pencil-yellow notes. */
@@ -73,12 +73,12 @@
   --radius: 2px; --radius-sm: 2px;
   --font-display: "Cascadia Mono", "Consolas", "DejaVu Sans Mono", monospace;
   --board-surround: #0C3260; --board-number: #F4F8FF; --board-dark: #0F3B6E; --board-light: #134581;
-  --board-red: #FFD84A; --board-green: #F4F8FF; --board-wire: #F4F8FF; --board-hit: #FFD84A;
+  --board-red: #FFD84A; --board-green: #F4F8FF; --board-wire: #F4F8FF; --board-hit: #7FDBFF;
   background:
     linear-gradient(#F4F8FF14 1px, transparent 1px) 0 0 / 24px 24px,
     linear-gradient(90deg, #F4F8FF14 1px, transparent 1px) 0 0 / 24px 24px, #0F3B6E;
 }
-:root[data-tv-look="blueprint"] :is(.card, .game-player, .game-visit, .tv-kiosk) { border-style: dashed; background: transparent; }
+:root[data-tv-look="blueprint"] :is(.card, .game-player, .tv-kiosk) { border-style: dashed; background: transparent; }
 :root[data-tv-look="blueprint"] .game-player[data-active="true"] { border-style: solid; background: var(--lime); }
 
 /* Pop: a screen-printed poster. Thick black outlines, hard offset shadows, yellow and pink. */
@@ -108,13 +108,14 @@
   --radius: 999px; --radius-sm: 24px;
   --font-display: "Trebuchet MS", "Segoe UI", sans-serif;
   --board-surround: #1F0838; --board-number: #F5C342; --board-dark: #2A0B4A; --board-light: #F3E6FF;
-  --board-red: #FF3D7F; --board-green: #F5C342; --board-wire: #9A55DB; --board-hit: #FFFFFF;
+  --board-red: #FF3D7F; --board-green: #F5C342; --board-wire: #9A55DB; --board-hit: #3DDC97;
   background: linear-gradient(160deg, #2A0B4A, #5A0F5E 60%, #7A1050);
 }
 :root[data-tv-look="worldcup"] body { border-top: 8px solid; border-image: linear-gradient(90deg, #009C3B, #FFDF00, #002776, #E30613, #FFFFFF, #000000) 1; }
 :root[data-tv-look="worldcup"] .game-player { border-radius: var(--radius-sm); }
 
-/* Dartboard styles. "look" keeps the theme's board; the others replace it on any theme. */
+/* Dartboard styles. "look" keeps the theme's board; the others replace it on any theme.
+   The hit colour must stand out from the rings and both singles of its board. */
 :root[data-tv-board="classic"] {
   --board-surround: #131A17; --board-number: #FBF4E4; --board-dark: #07090B; --board-light: #ECD5C4;
   --board-red: #E3263F; --board-green: #00975A; --board-wire: #A7B8BF; --board-hit: #FFD463;
@@ -127,16 +128,16 @@
 :root[data-tv-board="neon"] .game-board svg .board-green { filter: drop-shadow(0 0 1.5px var(--board-green)); }
 :root[data-tv-board="mono"] {
   --board-surround: #000000; --board-number: #FFFFFF; --board-dark: #111111; --board-light: #E6E6E6;
-  --board-red: #7A7A7A; --board-green: #3D3D3D; --board-wire: #FFFFFF; --board-hit: #FFFFFF;
+  --board-red: #7A7A7A; --board-green: #3D3D3D; --board-wire: #FFFFFF; --board-hit: #00B3FF;
 }
 :root[data-tv-board="blueprint"] {
   --board-surround: #0C3260; --board-number: #F4F8FF; --board-dark: #0F3B6E; --board-light: #134581;
-  --board-red: #FFD84A; --board-green: #F4F8FF; --board-wire: #F4F8FF; --board-hit: #FFD84A;
+  --board-red: #FFD84A; --board-green: #F4F8FF; --board-wire: #F4F8FF; --board-hit: #7FDBFF;
 }
 :root[data-tv-board="blueprint"] .game-board svg .board-wires { stroke-width: 1.2; }
 :root[data-tv-board="gold"] {
   --board-surround: #3B2412; --board-number: #E9B872; --board-dark: #0B0806; --board-light: #F1DFC2;
-  --board-red: #C4161C; --board-green: #0B7A3E; --board-wire: #C98A4B; --board-hit: #FFD27A;
+  --board-red: #C4161C; --board-green: #0B7A3E; --board-wire: #C98A4B; --board-hit: #4FC3F7;
 }
 
 /* The heatmap: earlier darts of the throwing player, faint under the visit's darts. */
