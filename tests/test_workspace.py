@@ -305,7 +305,9 @@ def test_tv_look_is_shared_by_the_owner_and_an_organising_phone(application, tmp
         assert client.put("/api/tv/kiosk", json={"name": "x" * 41}).status_code == 422
         assert phone.put("/api/tv/kiosk", json={"name": "Hacked"}).status_code == 403
         assert phone.get("/api/tv/session").json()["name"] == "The Dart Room"
-        assert 'id="tv-kiosk-name"' in client.get("/tv/kiosk").text
+        # The kiosk shows the name as soon as it loads, before its script runs.
+        kiosk = client.get("/tv/kiosk").text
+        assert 'id="tv-kiosk-name" class="tv-kiosk-name">The Dart Room</p>' in kiosk
 
 
 def test_players_page_for_the_owner_and_an_organising_phone(application, tmp_path):

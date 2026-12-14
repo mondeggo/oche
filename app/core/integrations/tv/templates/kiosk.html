@@ -2,7 +2,7 @@
     the code gives way to who is organising, so nobody else takes over the TV. #}
 <script src="/static/vendor/qrcode/qrcode.js"></script>
 <aside id="tv-kiosk" class="card tv-kiosk" aria-labelledby="tv-kiosk-title" hidden>
-  <p id="tv-kiosk-name" class="tv-kiosk-name" hidden></p>
+  <p id="tv-kiosk-name" class="tv-kiosk-name"{{ ' hidden' if not kiosk_name }}>{{ kiosk_name }}</p>
   <div id="tv-kiosk-open">
     <h2 id="tv-kiosk-title">{{ _("Want to play?") }}</h2>
     <p class="subtitle">{{ _("Scan this code with your phone to choose a game and add the players.") }}</p>

@@ -73,7 +73,7 @@ async def kiosk(request: Request):
     """The TV for guests: between games it shows a code to scan, beside the practice board."""
     return play(request, "tv", ["tv/kiosk.html", "tv/practice.html", "tv/tournament.html", "tv/scene.html"],
                 [*SCREEN_SCRIPTS, "kiosk.js"],
-                extra_styles=SCREEN_STYLES)
+                extra_styles=SCREEN_STYLES, kiosk_name=look.kiosk_name())
 
 
 @pages.get("/j")

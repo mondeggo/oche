@@ -21,15 +21,23 @@ $("tv-session-end").addEventListener("click", async () => {
   await api("/api/tv/session/end", "POST", {});
   refresh();
 });
-$("tv-kiosk-name-form").addEventListener("change", async () => {
+// The name saves while typing, so leaving the page right after typing keeps it.
+let nameTimer;
+async function saveName() {
+  clearTimeout(nameTimer);
   try {
     const saved = await api("/api/tv/kiosk", "PUT", { name: $("tv-kiosk-name-input").value });
-    $("tv-kiosk-name-input").value = saved.name;
+    if (document.activeElement !== $("tv-kiosk-name-input")) $("tv-kiosk-name-input").value = saved.name;
     $("tv-kiosk-name-status").textContent = tr("Saved. The TV changes in a few seconds.");
   } catch (cause) {
     $("tv-kiosk-name-status").textContent = cause.message;
   }
+}
+$("tv-kiosk-name-input").addEventListener("input", () => {
+  clearTimeout(nameTimer);
+  nameTimer = setTimeout(saveName, 600);
 });
+$("tv-kiosk-name-form").addEventListener("change", saveName);
 $("tv-kiosk-name-form").addEventListener("submit", event => event.preventDefault());
 api("/api/tv/session").then(session => { $("tv-kiosk-name-input").value = session.name; }).catch(() => {});
 poll(refresh);
