@@ -195,27 +195,46 @@ export function callerTestState(
 const simulationDigits = {"DIGITS": {"0": [7, 5, 5, 5, 7], "1": [2, 6, 2, 2, 7], "2": [7, 1, 7, 4, 7], "3": [7, 1, 7, 1, 7], "4": [5, 5, 7, 1, 1], "5": [7, 4, 7, 1, 7], "6": [7, 4, 7, 5, 7], "7": [7, 1, 1, 1, 1], "8": [7, 5, 7, 5, 7], "9": [7, 5, 7, 1, 7], "-": [0, 0, 7, 0, 0]}, "LARGE_DIGITS": {"0": [6, 9, 9, 9, 9, 9, 9, 6], "1": [2, 6, 2, 2, 2, 2, 2, 7], "2": [6, 9, 1, 2, 4, 8, 8, 15], "3": [14, 1, 1, 6, 1, 1, 1, 14], "4": [9, 9, 9, 15, 1, 1, 1, 1], "5": [15, 8, 8, 14, 1, 1, 9, 6], "6": [6, 8, 8, 14, 9, 9, 9, 6], "7": [15, 1, 1, 2, 2, 4, 4, 4], "8": [6, 9, 9, 6, 9, 9, 9, 6], "9": [6, 9, 9, 7, 1, 1, 1, 6], "-": [0, 0, 0, 15, 0, 0, 0, 0]}};
 
 // Return logical panel pixels, matching the service's score font and digit rotation.
-export function simulationFace(matrix, value) {
+// The service's 5x7 word font (wled/font.py); a test keeps the two copies equal.
+export const simulationFont = {" ": [0, 0, 0, 0, 0, 0, 0], "A": [14, 17, 17, 31, 17, 17, 17], "B": [30, 17, 17, 30, 17, 17, 30], "C": [14, 17, 16, 16, 16, 17, 14], "D": [28, 18, 17, 17, 17, 18, 28], "E": [31, 16, 16, 30, 16, 16, 31], "F": [31, 16, 16, 30, 16, 16, 16], "G": [14, 17, 16, 23, 17, 17, 15], "H": [17, 17, 17, 31, 17, 17, 17], "I": [14, 4, 4, 4, 4, 4, 14], "J": [7, 2, 2, 2, 2, 18, 12], "K": [17, 18, 20, 24, 20, 18, 17], "L": [16, 16, 16, 16, 16, 16, 31], "M": [17, 27, 21, 21, 17, 17, 17], "N": [17, 17, 25, 21, 19, 17, 17], "O": [14, 17, 17, 17, 17, 17, 14], "P": [30, 17, 17, 30, 16, 16, 16], "Q": [14, 17, 17, 17, 21, 18, 13], "R": [30, 17, 17, 30, 20, 18, 17], "S": [15, 16, 16, 14, 1, 1, 30], "T": [31, 4, 4, 4, 4, 4, 4], "U": [17, 17, 17, 17, 17, 17, 14], "V": [17, 17, 17, 17, 17, 10, 4], "W": [17, 17, 17, 21, 21, 21, 10], "X": [17, 17, 10, 4, 10, 17, 17], "Y": [17, 17, 10, 4, 4, 4, 4], "Z": [31, 1, 2, 4, 8, 16, 31], "0": [14, 17, 19, 21, 25, 17, 14], "1": [4, 12, 4, 4, 4, 4, 14], "2": [14, 17, 1, 2, 4, 8, 31], "3": [31, 2, 4, 2, 1, 17, 14], "4": [2, 6, 10, 18, 31, 2, 2], "5": [31, 16, 30, 1, 1, 17, 14], "6": [6, 8, 16, 30, 17, 17, 14], "7": [31, 1, 2, 4, 8, 8, 8], "8": [14, 17, 17, 14, 17, 17, 14], "9": [14, 17, 17, 15, 1, 2, 12], "!": [4, 4, 4, 4, 4, 0, 4], "?": [14, 17, 1, 2, 4, 0, 4], "-": [0, 0, 0, 31, 0, 0, 0], ".": [0, 0, 0, 0, 0, 12, 12], ":": [0, 12, 12, 0, 12, 12, 0], "'": [4, 4, 8, 0, 0, 0, 0]};
+// Words a panel shows during an effect, as the service's WORDS.
+export const simulationWords = { bust: "BUST", score_180: "180", bull: "BULL", leg_win: "GAME SHOT", match_win: "MATCH!" };
+
+/* A panel's face like the service draws it (matrix_pixels / matrix_text_pixels): digits, or a
+   word that fills the height and scrolls left after `elapsed` seconds when wider than the panel. */
+export function simulationFace(matrix, value, text = null, elapsed = 0) {
   const { width, height, rotation } = matrix;
   const [w, h] = [90, 270].includes(rotation) ? [height, width] : [width, height];
-  let text = String(value);
-  if (text.length * 4 - 1 > w) text = "---";
-  const large = h >= 8 && w >= Math.max(3, text.length) * 5 - 1;
-  const font = simulationDigits[large ? "LARGE_DIGITS" : "DIGITS"];
-  const gw = large ? 4 : 3, gh = large ? 8 : 5;
+  const fill = matrix.fill_height !== false;
   const face = Array.from({ length: height }, () => Array(width).fill("."));
-  const ox = Math.floor((w - (text.length * (gw + 1) - 1)) / 2);
-  const oy = Math.floor((h - gh) / 2);
-  [...text].forEach((digit, i) => font[digit].forEach((bits, row) => {
+  const light = (x, y) => {
+    if (x < 0 || x >= w) return;
+    if (rotation === 90) [x, y] = [width - 1 - y, x];
+    else if (rotation === 180) [x, y] = [width - 1 - x, height - 1 - y];
+    else if (rotation === 270) [x, y] = [y, height - 1 - x];
+    if (face[y]?.[x] !== undefined) face[y][x] = "1";
+  };
+  const draw = (rows, gw, left, top, scale) => rows.forEach((bits, row) => {
     for (let col = 0; col < gw; col++) {
-      if (!(bits & (1 << (gw - 1 - col)))) continue;
-      let x = ox + i * (gw + 1) + col, y = oy + row;
-      if (rotation === 90) [x, y] = [width - 1 - y, x];
-      else if (rotation === 180) [x, y] = [width - 1 - x, height - 1 - y];
-      else if (rotation === 270) [x, y] = [y, height - 1 - x];
-      if (face[y]?.[x] !== undefined) face[y][x] = "1";
+      if (bits & (1 << (gw - 1 - col))) for (let step = 0; step < scale; step++) light(left + col, top + row * scale + step);
     }
-  }));
+  });
+  if (text !== null && !(/^\d{1,4}$/.test(text))) {
+    const scale = fill ? Math.max(1, Math.floor(h / 7)) : 1, total = Math.max(0, text.length * 6 - 1);
+    const top = Math.floor((h - 7 * scale) / 2);
+    const left = total <= w ? Math.floor((w - total) / 2) : w - Math.floor(elapsed * 12) % (total + w);
+    const plain = text.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    [...plain].forEach((character, index) => draw(simulationFont[character] || simulationFont[" "], 5, left + index * 6, top, scale));
+    return face.map(row => row.join(""));
+  }
+  if (text !== null) value = Number(text);
+  let digits = Number.isInteger(value) && value >= 0 && value <= 9999 ? String(value) : "---";
+  if (digits.length * 4 - 1 > w) digits = "---";
+  const large = h >= 8 && w >= Math.max(3, digits.length) * 5 - 1;
+  const font = simulationDigits[large ? "LARGE_DIGITS" : "DIGITS"];
+  const gw = large ? 4 : 3, gh = large ? 8 : 5, scale = fill ? Math.max(1, Math.floor(h / gh)) : 1;
+  const ox = Math.floor((w - (digits.length * (gw + 1) - 1)) / 2), oy = Math.floor((h - gh * scale) / 2);
+  [...digits].forEach((digit, i) => draw(font[digit], gw, ox + i * (gw + 1), oy, scale));
   return face.map(row => row.join(""));
 }
 

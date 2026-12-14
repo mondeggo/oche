@@ -2115,3 +2115,33 @@ def test_tons_light_up_as_well_as_the_maximum(score, busted, name):
     event = Event(sequence=1, source="local", kind="normalized", event="turn_end", data={"score": score, "busted": busted,
                                                               "player": {"is_local": True}})
     assert effect_name(event) == name
+
+
+def test_editor_simulation_draws_panels_like_the_service():
+    import json
+    import subprocess
+    from pathlib import Path
+
+    cases = [
+        ({"width": 16, "height": 16, "rotation": 0}, 501, None, 0),
+        ({"width": 16, "height": 16, "rotation": 90}, 81, None, 0),
+        ({"width": 16, "height": 8, "rotation": 0, "fill_height": False}, 321, None, 0),
+        ({"width": 16, "height": 16, "rotation": 0}, 501, "180", 0),
+        ({"width": 16, "height": 16, "rotation": 0}, 501, "BUST", 1.3),
+        ({"width": 32, "height": 16, "rotation": 180}, 501, "Scan to play", 2.0),
+        ({"width": 16, "height": 8, "rotation": 0}, 501, "Élan", 0.5),
+    ]
+    script = (
+        "import('./app/static/js/client.mjs').then(({simulationFace}) => console.log(JSON.stringify("
+        + json.dumps(cases) + ".map(([m, v, t, e]) => simulationFace(m, v, t, e)))))"
+    )
+    root = Path(__file__).resolve().parents[2]
+    faces = json.loads(subprocess.run(["node", "-e", script], cwd=root, capture_output=True, text=True,
+                                      check=True).stdout)
+    for (fields, value, text, elapsed), face in zip(cases, faces, strict=True):
+        matrix = Matrix(serpentine=False, **fields)
+        pixels = (matrix_text_pixels(matrix, text, Appearance(), elapsed=elapsed) if text
+                  else matrix_pixels(matrix, value, Appearance()))
+        expected = ["".join("1" if pixel != "000000" else "." for pixel in pixels[row * matrix.width:(row + 1) * matrix.width])
+                    for row in range(matrix.height)]
+        assert face == expected, (fields, value, text)

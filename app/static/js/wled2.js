@@ -1,7 +1,7 @@
 import { chooseLightShape, lightShapeNames, registerLightingEditor } from "./lighting-view.mjs";
 import { tr } from "./i18n.mjs";
 import { notice, page, registerProfileEditor, profileChanging } from "./home.js";
-import { $, api, fitPanel, poll, simulationFace, simulationGame, simulationPixel } from "./client.mjs";
+import { $, api, fitPanel, poll, simulationFace, simulationGame, simulationPixel, simulationWords } from "./client.mjs";
 import { sourceControls } from "./sources.mjs";
 
 // The scene is a draft. Device traffic and game decisions stay in the service.
@@ -660,10 +660,14 @@ const corners = ["#00ff00", "#ff0000", "#0000ff", "#ffffff"];
 
 // Palette codes the service sends per panel pixel: 1 is the panel's own colour, 2-5 are the
 // corner markers, "." is dark. An unsaved panel has no frame yet, so it stays dark.
+// During a simulation a panel shows its effect's word or the idle text, as the service does.
 const faceFor = (light) => simulation
   ? simulationFace(light.matrix, light.matrix.source === "player_remaining"
     ? (light.matrix.player_slot === 1 ? simulation.local_remaining : simulation.opponent_remaining)
-    : simulation[light.matrix.source] ?? simulation.remaining)
+    : simulation[light.matrix.source] ?? simulation.remaining,
+    light.matrix.words !== false && simulationWords[simulation.event] ? simulationWords[simulation.event]
+      : simulation.phase === "idle" && light.matrix.idle_text ? light.matrix.idle_text : null,
+    performance.now() / 1000)
   : controllerStatus(controllerFor(light))?.faces?.[light.id];
 
 // A schematic of the panel: the four corner markers show which pixel is which, so the
