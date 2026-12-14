@@ -3,10 +3,14 @@
 {% block content %}
 <link rel="stylesheet" href="/static/css/local.css">
 <link rel="stylesheet" href="/static/css/tournament.css">
-<div id="tournament-page">
+{%- for href in page_styles | default([]) %}<link rel="stylesheet" href="{{ href }}">{% endfor %}
+{%- set play_href = play_href | default("/local") %}
+{%- set tournament_href = tournament_href | default("/local/tournament") %}
+{#- An organiser's phone uses its own Play and tournament addresses. #}
+<div id="tournament-page" data-play="{{ play_href }}" data-tournaments="{{ tournament_href }}" data-display="{{ display | default('') }}">
   <header class="page-head">
-    <div><a href="/local" class="game-back">← {{ _("Play") }}</a><p class="eyebrow">{{ _("Local play") }}</p><h1 id="tournament-title">{{ _("Tournaments") }}</h1><p class="subtitle">{{ _("Your players. Your bracket. All on this device.") }}</p></div>
-    <div class="btn-row"><a id="tournament-list-link" href="/local/tournament" class="game-back" hidden>← {{ _("Tournaments") }}</a><button id="tournament-end" class="btn-neutral" hidden>{{ _("End tournament") }}</button></div>
+    <div><a href="{{ play_href }}" class="game-back">← {{ _("Play") }}</a><p class="eyebrow">{{ _("Local play") }}</p><h1 id="tournament-title">{{ _("Tournaments") }}</h1><p class="subtitle">{{ _("Your players. Your bracket. All on this device.") }}</p></div>
+    <div class="btn-row"><a id="tournament-list-link" href="{{ tournament_href }}" class="game-back" hidden>← {{ _("Tournaments") }}</a><button id="tournament-end" class="btn-neutral" hidden>{{ _("End tournament") }}</button></div>
   </header>
   <p id="tournament-error" class="card game-error" role="alert" hidden></p>
   <p id="tournament-loading" role="status">{{ _("Loading tournament…") }}</p>
@@ -49,7 +53,7 @@
           <label>{{ _("Scoring") }}<select id="tournament-input"><option value="manual">{{ _("Manual") }}</option><option id="tournament-automatic" value="autodarts" disabled>{{ _("Selected vision engine") }}</option></select></label>
         </div>
         <p class="hint">{{ _("Each match is one X01 leg. Progress is saved automatically; only one match runs at a time.") }}</p>
-        <p class="hint">{{ _("Choose and start your vision engine in Play before using automatic scoring.") }} <a href="/local">{{ _("Play") }} →</a></p>
+        <p class="hint">{{ _("Choose and start your vision engine in Play before using automatic scoring.") }} <a href="{{ play_href }}">{{ _("Play") }} →</a></p>
       </div>
       <div class="btn-row"><button id="tournament-edit-players" type="button" class="btn-neutral">← {{ _("Players") }}</button><button id="tournament-create" type="submit">{{ _("Create tournament") }}</button></div>
     </section>

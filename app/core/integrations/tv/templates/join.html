@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{#- A phone lands here from the kiosk's QR code, or opens /j and types the code on the TV.
+    An invite link carries a longer code, so the field is hidden. #}
+{% block title %}{{ _("Oche - Join the game") }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="/static/integrations/tv/tv.css">
+{%- set invited = code and code | length > 5 %}
+<section class="card tv-join" aria-labelledby="tv-join-title">
+  <p class="eyebrow">Oche</p>
+  <h1 id="tv-join-title">{{ _("Join the game") }}</h1>
+  <p class="subtitle">{{ _("You are invited to organise the games with the person who started.") if invited else _("Organise the games from this phone: choose a game, add the players or run a tournament. The TV shows the score.") }}</p>
+  {%- if error %}<p class="error" role="alert">{{ _(error) }}</p>{% endif %}
+  <form method="post" action="/j">
+    {%- if invited %}
+    <input type="hidden" name="code" value="{{ code }}">
+    {%- else %}
+    <label for="tv-join-code">{{ _("Code on the TV") }}</label>
+    <input id="tv-join-code" name="code" value="{{ code }}" inputmode="numeric" autocomplete="off" pattern="[0-9 ]{4,5}" maxlength="5" required{{ ' autofocus' if not code }}>
+    {%- endif %}
+    <button type="submit">{{ _("Join as organiser") if invited else _("Organise the games") }}</button>
+  </form>
+</section>
+{% endblock %}

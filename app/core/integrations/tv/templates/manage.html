@@ -22,6 +22,16 @@
       <p><code>{{ request.base_url }}tv/remote</code></p>
       <a class="integration-card-link" href="/tv/remote" target="_blank" rel="noopener">{{ _("Open remote ↗") }}</a>
     </article>
+    <article class="panel integration-card">
+      <div class="integration-card-head"><h3>{{ _("Self-service kiosk") }}</h3><span id="tv-session-state" class="badge"></span></div>
+      <p class="muted">{{ _("For guests: between games the TV shows a QR code. The first phone to scan it organises the games and can invite others. The session ends after 20 minutes without activity.") }}</p>
+      <p><code>{{ request.base_url }}tv/kiosk</code></p>
+      <div class="btn-row">
+        <a class="integration-card-link" href="/tv/kiosk" target="_blank" rel="noopener">{{ _("Open kiosk ↗") }}</a>
+        <button id="tv-session-end" type="button" class="btn-neutral" hidden>{{ _("End session") }}</button>
+      </div>
+    </article>
   </div>
 </section>
 {% endblock %}
+{% block scripts %}<script type="module" src="/static/integrations/tv/manage.js"></script>{% endblock %}

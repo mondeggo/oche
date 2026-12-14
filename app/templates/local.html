@@ -16,7 +16,10 @@
 <link rel="stylesheet" href="/static/css/football.css">
 {%- for href in page_styles | default([]) %}<link rel="stylesheet" href="{{ href }}">{% endfor %}
 {#- Integrations can show Play as a read-only TV view or as a remote for a phone or tablet. #}
-<div id="game-page" class="game-page" data-view="modes" data-display="{{ display | default('') }}">
+{%- set tournament_href = tournament_href | default("/local/tournament") %}
+<div id="game-page" class="game-page" data-view="modes" data-display="{{ display | default('') }}" data-tournaments="{{ tournament_href }}">
+{#- Display integrations add their own parts, such as the TV's practice board between games. #}
+{%- for name in page_sections | default([]) %}{% include name %}{% endfor %}
 <p id="local-error" class="card game-error" role="alert" hidden></p>
 
 <section id="game-modes" class="game-view" aria-labelledby="game-modes-title">
@@ -55,7 +58,7 @@
     </div>
   </section>
     </details>
-    <a href="/local/tournament" class="game-back game-tournament-link">{{ _("Tournament") }} <span aria-hidden="true">↗</span></a>
+    <a href="{{ tournament_href }}" class="game-back game-tournament-link">{{ _("Tournament") }} <span aria-hidden="true">↗</span></a>
     </div>
   </header>
   {#- One grid; each card's tag names its category in that category's colour. A category pill, in
@@ -78,8 +81,6 @@
   </div>
 </section>
 
-{#- A display integration fills the time between games, such as the TV view's practice board. #}
-{%- for name in page_sections | default([]) %}{% include name %}{% endfor %}
 
 <form id="local-setup" class="game-view game-setup" aria-labelledby="local-setup-title" hidden>
   <header class="page-head">
@@ -174,7 +175,7 @@
   <header class="game-bar">
     <div class="game-bar-actions">
       <button id="local-stop" type="button" class="game-back game-exit"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"/></svg>{{ _("End game") }}</button>
-      <a id="local-tournament-return" class="game-back" href="/local/tournament" hidden>{{ _("Tournament") }}</a>
+      <a id="local-tournament-return" class="game-back" href="{{ tournament_href }}" hidden>{{ _("Tournament") }}</a>
     </div>
     <div id="local-bar-visit" class="game-bar-visit"></div>
     <div class="game-bar-end">
@@ -197,7 +198,7 @@
     <p class="eyebrow">{{ _("Game over") }}</p>
     <p id="local-winner-name" class="game-winner-name"></p>
     <div class="btn-row"><button id="local-rematch" type="button">{{ _("Rematch") }}</button><button id="local-new" type="button" class="btn-neutral">{{ _("New game") }}</button></div>
-    <a id="local-tournament-continue" class="game-back" href="/local/tournament" hidden>{{ _("Tournaments") }}</a>
+    <a id="local-tournament-continue" class="game-back" href="{{ tournament_href }}" hidden>{{ _("Tournaments") }}</a>
   </div>
   <div class="local-arena">
   {% include "football.html" %}

@@ -24,6 +24,15 @@ each view with an `oche:local-view` event; the TV view uses it to show its pract
 board (`tv/practice.html`, `tv.js`). The board and dart slots come from
 `app/static/js/board-view.mjs`.
 
+The kiosk (`/tv/kiosk`) keeps one guest session in memory
+(`app/core/integrations/tv/guests.py`): a 4-digit join code that works until a
+phone organises, an invite code for co-organisers, and an HttpOnly cookie per
+organiser. Joining is a POST from `/j`, so link previews of the scanned URL cannot
+take the session. Integrations can add request `guards`; the TV's guard lets an
+organiser's cookie change only `/api/local/`, `/api/tournament` and the session.
+It limits guests but does not authenticate anyone else on the network. QR codes are
+drawn in the browser by the bundled `app/static/vendor/qrcode/` generator.
+
 Integrations that install and run a program live in their own package under
 `app/core/integrations/<id>/`, with their routes, templates (`<id>/<name>.html`)
 and static files (`/static/integrations/<id>/`). Each one registers an

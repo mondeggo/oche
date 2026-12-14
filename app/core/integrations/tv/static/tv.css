@@ -20,25 +20,58 @@
 }
 
 /* Remote: Play for a phone or tablet; the TV shows the board. */
-#main:has(.game-page[data-display="remote"]) { max-width: none; padding: 16px 16px 24px; --setup-gutter: 16px; }
-.game-page[data-display="remote"] { width: 100%; max-width: 760px; margin-inline: auto; }
-.game-page[data-display="remote"] .game-modes { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-.game-page[data-display="remote"] .game-mode { padding: 16px; }
-.game-page[data-display="remote"] :is(.game-bar, .game-foot) { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
-.game-page[data-display="remote"] .game-bar-visit { width: auto; }
-.game-page[data-display="remote"] .game-foot { padding-right: 64px; }
-.game-page[data-display="remote"] .game-screen:not([hidden]) { min-height: calc(100dvh - 40px); }
+#main:has(.game-page:is([data-display="remote"], [data-display="guest"])) { max-width: none; padding: 16px 16px 24px; --setup-gutter: 16px; }
+.game-page:is([data-display="remote"], [data-display="guest"]) { width: 100%; max-width: 760px; margin-inline: auto; }
+.game-page:is([data-display="remote"], [data-display="guest"]) .game-modes { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.game-page:is([data-display="remote"], [data-display="guest"]) .game-mode { padding: 16px; }
+.game-page:is([data-display="remote"], [data-display="guest"]) :is(.game-bar, .game-foot) { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+.game-page:is([data-display="remote"], [data-display="guest"]) .game-bar-visit { width: auto; }
+.game-page:is([data-display="remote"], [data-display="guest"]) .game-foot { padding-right: 64px; }
+.game-page:is([data-display="remote"], [data-display="guest"]) .game-screen:not([hidden]) { min-height: calc(100dvh - 40px); }
 /* Start game floats over a fade into the page instead of Play's full-width footer band. */
-.game-page[data-display="remote"] .game-start { margin-inline: 0; padding-inline: 0; border-top: 0; background: linear-gradient(transparent, var(--bg) 45%); box-shadow: none; }
+.game-page:is([data-display="remote"], [data-display="guest"]) .game-start { margin-inline: 0; padding-inline: 0; border-top: 0; background: linear-gradient(transparent, var(--bg) 45%); box-shadow: none; }
 /* Dart entry stays open below the visit, with large keys for a thumb. */
-.game-page[data-display="remote"] #local-manual[open]:not(:modal) { position: static; inset: auto; display: grid; width: 100%; max-width: none; max-height: none; margin: 16px 0 0; box-shadow: var(--pop); }
-.game-page[data-display="remote"] #local-manual:not(:modal) .card-head .icon-button { display: none; }
-.game-page[data-display="remote"] .game-keys { gap: 8px; }
-.game-page[data-display="remote"] .game-keys button { min-height: 56px; font-size: 1.35rem; }
-.game-page[data-display="remote"] .game-rings .game-choice span { min-height: 48px; }
+.game-page:is([data-display="remote"], [data-display="guest"]) #local-manual[open]:not(:modal) { position: static; inset: auto; display: grid; width: 100%; max-width: none; max-height: none; margin: 16px 0 0; box-shadow: var(--pop); }
+.game-page:is([data-display="remote"], [data-display="guest"]) #local-manual:not(:modal) .card-head .icon-button { display: none; }
+.game-page:is([data-display="remote"], [data-display="guest"]) .game-keys { gap: 8px; }
+.game-page:is([data-display="remote"], [data-display="guest"]) .game-keys button { min-height: 56px; font-size: 1.35rem; }
+.game-page:is([data-display="remote"], [data-display="guest"]) .game-rings .game-choice span { min-height: 48px; }
 /* On the remote the keypad comes right after the visit, then compact player cards, then the details. */
-.game-page[data-display="remote"] .game-screen > #local-manual { order: 1; }
-.game-page[data-display="remote"] .game-screen > .local-arena { order: 2; margin-top: 16px; }
-.game-page[data-display="remote"] .game-screen > .game-foot { order: 3; }
-.game-page[data-display="remote"] .game-stage .game-player { flex: 1 1 140px; padding: 12px 14px; }
-.game-page[data-display="remote"] .game-player-score { margin: 2px 0; font-size: clamp(2.2rem, 24cqw, 3.6rem); }
+.game-page:is([data-display="remote"], [data-display="guest"]) .game-screen > #local-manual { order: 1; }
+.game-page:is([data-display="remote"], [data-display="guest"]) .game-screen > .local-arena { order: 2; margin-top: 16px; }
+.game-page:is([data-display="remote"], [data-display="guest"]) .game-screen > .game-foot { order: 3; }
+.game-page:is([data-display="remote"], [data-display="guest"]) .game-stage .game-player { flex: 1 1 140px; padding: 12px 14px; }
+.game-page:is([data-display="remote"], [data-display="guest"]) .game-player-score { margin: 2px 0; font-size: clamp(2.2rem, 24cqw, 3.6rem); }
+
+/* Kiosk: between games the join code sits beside the practice board. */
+.game-page[data-view="idle"]:has(#tv-kiosk:not([hidden])) { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); align-items: center; gap: 32px; }
+.tv-kiosk { text-align: center; }
+.tv-kiosk h2 { margin: 0 0 8px; font-size: clamp(1.8rem, 3vw, 2.6rem); }
+.tv-kiosk .subtitle { margin-bottom: 16px; }
+/* The code stays black on white in both themes so every phone reads it. */
+.tv-qr { width: min(100%, 300px); margin-inline: auto; border-radius: var(--radius-sm); overflow: hidden; background: #fff; line-height: 0; }
+.tv-qr svg { width: 100%; height: auto; }
+.tv-kiosk-type { margin: 16px 0 4px; color: var(--fg-dim); }
+.tv-kiosk-type strong { color: var(--fg); }
+.tv-kiosk-code { margin: 0; font-family: var(--font-mono); font-size: clamp(2.4rem, 5vw, 3.6rem); font-weight: 800; letter-spacing: .3em; }
+@media (max-width: 900px) {
+  .game-page[data-view="idle"]:has(#tv-kiosk:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Joining from a phone. */
+.tv-join { width: min(100%, 440px); margin: 8vh auto 0; }
+.tv-join h1 { margin: 0 0 8px; }
+.tv-join form { display: grid; gap: 12px; }
+.tv-join label { font-weight: 700; }
+.tv-join input { width: 100%; min-height: 56px; padding: 10px 14px; border: var(--line-width) solid var(--input-border); border-radius: var(--radius-sm); background: var(--bg-inset); color: var(--fg); font: inherit; font-family: var(--font-mono); font-size: 1.8rem; letter-spacing: .3em; text-align: center; }
+.tv-join button { min-height: 52px; font-size: 1.05rem; }
+
+/* The organiser's phone: who organises, invite and end, and a screen once the session ends.
+   Guests use the engine Oche has chosen. */
+.game-page[data-display="guest"] #game-engine { display: none; }
+.tv-guest-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.tv-guest-bar .btn-row { display: flex; gap: 8px; }
+.tv-invite .tv-qr { margin-top: 12px; }
+.tv-guest-ended { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: var(--bg); }
+.tv-guest-ended[hidden] { display: none; }
+.tv-guest-ended .card { max-width: 440px; text-align: center; }

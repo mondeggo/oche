@@ -126,6 +126,8 @@ class Integration:
     # pause(), game_state(), status(), ready, normalizer and close().
     source: Callable | None = None
     shutdown: tuple[Callable, ...] = field(default_factory=tuple)  # Async callables run at stop.
+    # (request) -> Response | None, checked before every request; a response refuses it.
+    guards: tuple[Callable, ...] = ()
 
     @property
     def enabled(self) -> bool:

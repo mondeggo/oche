@@ -95,9 +95,13 @@ def create_app(
     # Home serves its own pages and the views integrations register.
     routes = home_routes()
     application.state.ui = UISettings(settings)
+    guards = [guard for integration in registry.integrations() for guard in integration.guards]
 
     @application.middleware("http")
     async def browser_guard(request: Request, call_next):
+        for guard in guards:
+            if (refused := guard(request)) is not None:
+                return refused
         if request.method not in {"GET", "HEAD", "OPTIONS"}:
             origin = request.headers.get("origin")
             if (

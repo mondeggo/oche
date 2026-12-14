@@ -521,7 +521,7 @@ test("tournament polling preserves setup and a completed active detail returns t
     element: (tag, text) => ({ tag, text, children: [], append(...children) { this.children.push(...children); } }),
     window: { ocheNavigate: url => redirects.push(url) } });
   const source = readFileSync(new URL("tournament.js", scripts), "utf8");
-  vm.runInContext('let saved = null, signature = "";\n' +
+  vm.runInContext('let saved = null, signature = "";\nconst PLAY = "/local", TOURNAMENTS = "/local/tournament";\n' +
     source.slice(source.indexOf("function render(result)"), source.indexOf("async function refresh()")), context);
   context.renderList({ tournaments: [] });
   assert.equal($('tournament-setup').hidden, false, "setup opens immediately without an active tournament");

@@ -214,6 +214,83 @@ def test_tv_integration_shows_play_without_the_sidebar(application, tmp_path):
         assert client.get("/tv/remote").status_code == 404
 
 
+def test_kiosk_lets_one_phone_organise_and_invite_others(application, tmp_path):
+    from app.core.integrations.tv.guests import COOKIE, sessions
+
+    sessions.reset()
+    with (
+        TestClient(application) as client,
+        patch("app.config.CONFIG_FILE", tmp_path / "settings.json"),
+    ):
+        kiosk = client.get("/tv/kiosk")
+        assert kiosk.status_code == 200
+        assert 'id="tv-kiosk"' in kiosk.text and 'id="local-practice"' in kiosk.text
+        document = Document()
+        document.feed(kiosk.text)
+        assert len(document.ids) == len(set(document.ids))
+        for asset in document.assets:
+            assert client.get(asset).status_code == 200, asset
+        owner = client.get("/api/tv/session").json()
+        code = owner["code"]
+        assert owner["role"] == "owner" and owner["join_url"].endswith(f"/j/{code}")
+        assert "invite_url" not in owner
+
+        # Opening the scanned link only asks; joining takes the button.
+        phone = TestClient(application)
+        assert phone.get(f"/j/{code}").status_code == 200
+        assert client.get("/api/tv/session").json()["code"] == code
+        assert phone.post("/j", data={"code": "0000" if code != "0000" else "0001"}).status_code == 404
+        joined = phone.post("/j", data={"code": code}, follow_redirects=False)
+        assert joined.status_code == 303 and joined.headers["location"] == "/tv/guest"
+        assert COOKIE in phone.cookies
+        page = phone.get("/tv/guest").text
+        assert 'data-display="guest"' in page and 'id="tv-guest-bar"' in page
+        assert 'href="/tv/guest/tournament"' in page
+        assert 'data-tournaments="/tv/guest/tournament"' in phone.get("/tv/guest/tournament").text
+
+        # The code is taken: the kiosk hides it and a second phone cannot use it.
+        status = client.get("/api/tv/session").json()
+        assert status["code"] is None and status["organisers"] == 1
+        other = TestClient(application)
+        assert other.post("/j", data={"code": code}).status_code == 404
+        assert other.get("/tv/guest").text.count('id="tv-join-title"') == 1
+
+        # The organiser invites a co-organiser with a longer code.
+        invite = phone.get("/api/tv/session").json()["invite_url"]
+        invite_code = invite.rsplit("/", 1)[1]
+        assert 'type="hidden" name="code"' in other.get(f"/j/{invite_code}").text
+        assert other.post("/j", data={"code": invite_code}, follow_redirects=False).status_code == 303
+        assert client.get("/api/tv/session").json()["organisers"] == 2
+
+        # Organisers run games but not Oche's settings.
+        assert phone.post("/api/local/stop", json={}).status_code != 403
+        refused = phone.put("/api/integrations/tv", json={"enabled": False})
+        assert refused.status_code == 403
+        assert client.get("/tv/kiosk").status_code == 200
+
+        # Ending the session forgets every phone and shows a new code.
+        assert phone.post("/api/tv/session/end", json={}).json() == {"ended": True}
+        assert other.get("/api/tv/session").json()["role"] == "ended"
+        assert client.get("/api/tv/session").json()["code"]
+        assert client.put("/api/integrations/tv", json={"enabled": False}).status_code == 200
+        assert client.get("/tv/kiosk").status_code == 404
+        assert client.get("/j").status_code == 404
+
+
+def test_guest_session_ends_after_a_quiet_spell():
+    from app.core.integrations.tv.guests import IDLE_SECONDS, GuestSessions
+
+    now = [0.0]
+    sessions = GuestSessions(clock=lambda: now[0])
+    token = sessions.claim(sessions.join)
+    assert token and sessions.claim(sessions.join) is None
+    now[0] += IDLE_SECONDS - 1
+    assert sessions.organiser(token)
+    now[0] += IDLE_SECONDS + 1
+    assert not sessions.organiser(token)
+    assert sessions.status()["code"] == sessions.join
+
+
 def test_camera_card_and_sidebar_share_persisted_visibility(application, tmp_path):
     with (
         TestClient(application) as client,

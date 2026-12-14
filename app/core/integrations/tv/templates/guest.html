@@ -1,0 +1,22 @@
+{#- The organiser's bar on their phone: invite a co-organiser or end the session. #}
+<script src="/static/vendor/qrcode/qrcode.js"></script>
+<div id="tv-guest-bar" class="tv-guest-bar">
+  <span class="badge badge-green">{{ _("You are organising") }}</span>
+  <div class="btn-row">
+    <button id="tv-guest-invite" type="button" class="btn-neutral" aria-haspopup="dialog">{{ _("Invite") }}</button>
+    <button id="tv-guest-end" type="button" class="btn-neutral">{{ _("End session") }}</button>
+  </div>
+</div>
+<dialog id="tv-guest-dialog" class="game-dialog tv-invite" aria-labelledby="tv-guest-dialog-title">
+  <form method="dialog">
+    <div class="card-head"><h2 id="tv-guest-dialog-title">{{ _("Invite a co-organiser") }}</h2><button type="submit" class="icon-button" aria-label="{{ _('Close') }}">✕</button></div>
+    <p class="hint">{{ _("They scan this code to organise the games with you.") }}</p>
+    <div id="tv-guest-qr" class="tv-qr" role="img" aria-label="{{ _('QR code to invite a co-organiser') }}"></div>
+  </form>
+</dialog>
+<div id="tv-guest-ended" class="tv-guest-ended" hidden>
+  <section class="card">
+    <h1>{{ _("Session ended") }}</h1>
+    <p class="subtitle">{{ _("Thanks for playing! Scan the code on the TV to organise again.") }}</p>
+  </section>
+</div>

@@ -1,0 +1,16 @@
+{#- The kiosk between games: a code to scan beside the practice board. Once a phone organises,
+    the code gives way to who is organising, so nobody else takes over the TV. #}
+<script src="/static/vendor/qrcode/qrcode.js"></script>
+<aside id="tv-kiosk" class="card tv-kiosk" aria-labelledby="tv-kiosk-title" hidden>
+  <div id="tv-kiosk-open">
+    <h2 id="tv-kiosk-title">{{ _("Want to play?") }}</h2>
+    <p class="subtitle">{{ _("Scan this code with your phone to choose a game and add the players.") }}</p>
+    <div id="tv-kiosk-qr" class="tv-qr" role="img" aria-label="{{ _('QR code to join the game') }}"></div>
+    <p class="tv-kiosk-type">{{ _("Or open {address} and type", address='<strong id="tv-kiosk-address"></strong>') | safe }}</p>
+    <p id="tv-kiosk-code" class="tv-kiosk-code" aria-live="polite"></p>
+  </div>
+  <div id="tv-kiosk-busy" hidden>
+    <h2>{{ _("A game is being set up") }}</h2>
+    <p class="subtitle">{{ _("A phone is organising. To help, ask them to invite you from their phone.") }}</p>
+  </div>
+</aside>

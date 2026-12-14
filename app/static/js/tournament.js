@@ -4,6 +4,8 @@ import { tr } from "./i18n.mjs";
 const formatLabels = { single: "Single elimination", double: "Double elimination", swiss: "Swiss rounds", swiss_elimination: "Swiss + elimination" };
 const stageLabels = { swiss: "Swiss rounds", upper: "Upper bracket", lower: "Lower bracket", final: "Grand final", reset: "Grand final reset" };
 let saved = null, busy = false, signature = "", generation = 0;
+// An organiser's phone has its own Play and tournament addresses.
+const { play: PLAY, tournaments: TOURNAMENTS } = $("tournament-page").dataset;
 const format = () => document.querySelector('input[name="tournament-format"]:checked').value;
 const selectedId = new URLSearchParams(window.location.search).get("id");
 const names = () => [...$("tournament-players").querySelectorAll("input")].map(input => input.value.trim());
@@ -112,17 +114,17 @@ $("tournament-setup").addEventListener("submit", event => {
       starting_score: Number($("tournament-score").value), double_out: $("tournament-out").value === "double",
       input: $("tournament-input").value,
     });
-    window.ocheNavigate(`/local/tournament?id=${encodeURIComponent(result.tournament.id)}`);
+    window.ocheNavigate(`${TOURNAMENTS}?id=${encodeURIComponent(result.tournament.id)}`);
   });
 });
 $("tournament-end").addEventListener("click", () => {
   if (confirm(tr("End this tournament? Played results will be kept, but remaining matches will not be played."))) {
-    action(async () => { await api("/api/tournament/cancel", "POST"); window.ocheNavigate("/local/tournament"); });
+    action(async () => { await api("/api/tournament/cancel", "POST"); window.ocheNavigate(TOURNAMENTS); });
   }
 });
 function playButton(match, running) {
   if (match.running) {
-    const link = element("a", tr("Resume match"), "tournament-action"); link.href = "/local"; return link;
+    const link = element("a", tr("Resume match"), "tournament-action"); link.href = PLAY; return link;
   }
   const button = element("button", tr("Play match"));
   button.type = "button"; button.dataset.match = match.id; button.disabled = running;
@@ -133,7 +135,7 @@ $("tournament-dashboard").addEventListener("click", event => {
   if (!button || button.disabled) return;
   action(async () => {
     await api(`/api/tournament/matches/${button.dataset.match}/start`, "POST");
-    window.ocheNavigate("/local");
+    window.ocheNavigate(PLAY);
   });
 });
 function render(result) {
@@ -141,7 +143,7 @@ function render(result) {
   $("tournament-loading").hidden = true;
   // A live detail returns to the list on completion; explicit history links stay reviewable.
   if (saved?.state === "active" && result.tournament?.state === "completed") {
-    window.ocheNavigate("/local/tournament"); return;
+    window.ocheNavigate(TOURNAMENTS); return;
   }
   saved = result.tournament;
   $("tournament-setup").hidden = true;
@@ -240,7 +242,7 @@ function renderList(result) {
   signature = nextSignature;
   const card = item => {
     const link = element("a", undefined, "card tournament-history-item");
-    link.href = `/local/tournament?id=${encodeURIComponent(item.id)}`;
+    link.href = `${TOURNAMENTS}?id=${encodeURIComponent(item.id)}`;
     const text = element("div");
     text.append(element("h2", item.name), element("p", [tr(formatLabels[item.format]), tr("{0} players", { 0: item.players })].join(" · "), "hint"));
     if (item.champion) text.append(element("p", tr("Winner: {0}", { 0: item.champion }), "tournament-history-winner"));

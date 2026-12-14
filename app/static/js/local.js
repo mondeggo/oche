@@ -46,7 +46,8 @@ const HALO = { connected: "green", waiting: "yellow", waiting_for_clear: "yellow
 // An integration can show Play as a TV view (read-only; the integration fills the time between games)
 // or as a remote for a phone or tablet, both without the sidebar.
 const DISPLAY = $("game-page").dataset.display || "";
-const TV = DISPLAY === "tv", REMOTE = DISPLAY === "remote";
+// An organiser's phone (guest) is a remote too.
+const TV = DISPLAY === "tv", REMOTE = DISPLAY === "remote" || DISPLAY === "guest";
 let state = null;
 let working = false;
 let revision = "";
@@ -489,7 +490,7 @@ function renderMatch(value) {
   const turn = frame.turns[0];
   const manual = value.options.input === "manual";
   const won = value.finished;
-  if (value.tournament) $("local-tournament-return").href = `/local/tournament?id=${encodeURIComponent(value.tournament.id)}`;
+  if (value.tournament) $("local-tournament-return").href = `${$("game-page").dataset.tournaments}?id=${encodeURIComponent(value.tournament.id)}`;
   $("local-tournament-return").hidden = $("local-tournament-continue").hidden = !value.tournament;
   $("local-rematch").hidden = $("local-new").hidden = Boolean(value.tournament);
   const player = frame.players[frame.player];

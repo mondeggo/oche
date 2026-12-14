@@ -1,35 +1,58 @@
-"""The TV and remote pages reuse Play's page and scripts in a display without the sidebar."""
+"""The TV, remote and kiosk pages reuse Play's page and scripts in a display without the sidebar.
+An organiser's phone gets its own Play and tournament pages after joining with the kiosk's code."""
 
-from fastapi import APIRouter, HTTPException, Request
+import re
+
+from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi.responses import JSONResponse, RedirectResponse
 
 from app.core.integrations import registry
 from app.services import engines
 from app.templating import templates
 
+from .guests import COOKIE, public_base, sessions
+
 pages = APIRouter(include_in_schema=False)
+api = APIRouter(prefix="/api/tv")
 STATIC = "/static/integrations/tv"
+GUEST_PLAY, GUEST_TOURNAMENT = "/tv/guest", "/tv/guest/tournament"
 
 
-def play(request: Request, display: str):
+def require_enabled() -> None:
     # Switched off, the integration adds no pages.
     if not registry.enabled("tv"):
         raise HTTPException(404)
+
+
+def play(request: Request, display: str, sections=(), scripts=(), **context):
+    require_enabled()
     return templates.TemplateResponse(request=request, name="local.html", context={
         "active_nav": "local",
         "vision_engines": engines.status(),
         "display": display,
         "bare": True,
         "page_styles": [f"{STATIC}/tv.css"],
-        # The TV view fills the time between games with a practice board.
-        "page_sections": ["tv/practice.html"] if display == "tv" else [],
-        "page_scripts": [f"{STATIC}/tv.js"] if display == "tv" else [],
+        # Sections fill the time between games, such as the TV's practice board.
+        "page_sections": list(sections),
+        "page_scripts": [f"{STATIC}/{name}" for name in scripts],
+        **context,
     })
+
+
+def organiser(request: Request) -> bool:
+    return sessions.organiser(request.cookies.get(COOKIE))
+
+
+def join_page(request: Request, error: str = "", status_code: int = 200, code: str = ""):
+    require_enabled()
+    return templates.TemplateResponse(request=request, name="tv/join.html", status_code=status_code,
+                                      context={"bare": True, "error": error, "code": code})
 
 
 @pages.get("/tv")
 async def tv(request: Request):
     """Read-only: whatever game is on, or a practice board between games."""
-    return play(request, "tv")
+    return play(request, "tv", ["tv/practice.html"], ["tv.js"])
 
 
 @pages.get("/tv/remote")
@@ -38,6 +61,96 @@ async def remote(request: Request):
     return play(request, "remote")
 
 
+@pages.get("/tv/kiosk")
+async def kiosk(request: Request):
+    """The TV for guests: between games it shows a code to scan, beside the practice board."""
+    return play(request, "tv", ["tv/kiosk.html", "tv/practice.html"], ["tv.js", "kiosk.js"])
+
+
+@pages.get("/j")
+async def join(request: Request, code: str = ""):
+    """Typing the TV's code works as well as scanning it."""
+    if organiser(request):
+        return RedirectResponse(GUEST_PLAY, status_code=303)
+    code = re.sub(r"\s", "", code)
+    return join_page(request, code=code)
+
+
+@pages.get("/j/{code}")
+async def join_link(code: str, request: Request):
+    """The scanned link asks before joining: link previews must not take the session."""
+    if organiser(request):
+        return RedirectResponse(GUEST_PLAY, status_code=303)
+    return join_page(request, code=code)
+
+
+@pages.post("/j")
+async def join_code(request: Request, code: str = Form("")):
+    """The join page's button: the first phone organises, invited phones join it."""
+    require_enabled()
+    code = re.sub(r"\s", "", code)
+    if organiser(request):
+        return RedirectResponse(GUEST_PLAY, status_code=303)
+    token = sessions.claim(code)
+    if token is None:
+        message = ("Someone is already organising. Ask them to invite you from their phone."
+                   if sessions.status()["organisers"] else "This code is not valid. Check the code on the TV.")
+        return join_page(request, message, 404, code)
+    response = RedirectResponse(GUEST_PLAY, status_code=303)
+    response.set_cookie(COOKIE, token, max_age=24 * 3600, httponly=True, samesite="lax")
+    return response
+
+
+@pages.get(GUEST_PLAY)
+async def guest_play(request: Request):
+    """The organiser's Play: games, players and options, with invite and end buttons."""
+    if not organiser(request):
+        return join_page(request, "This session has ended. Scan the code on the TV to play again.")
+    return play(request, "guest", ["tv/guest.html"], ["guest.js"], tournament_href=GUEST_TOURNAMENT)
+
+
+@pages.get(GUEST_TOURNAMENT)
+async def guest_tournament(request: Request):
+    require_enabled()
+    if not organiser(request):
+        return RedirectResponse("/j", status_code=303)
+    return templates.TemplateResponse(request=request, name="tournament.html", context={
+        "active_nav": "local", "bare": True, "display": "guest",
+        "play_href": GUEST_PLAY, "tournament_href": GUEST_TOURNAMENT,
+        "page_styles": [f"{STATIC}/tv.css"],
+    })
+
+
 @pages.get("/integrations/tv")
 async def manage(request: Request):
     return templates.TemplateResponse(request=request, name="tv/manage.html", context={"active_nav": "tv"})
+
+
+@api.get("/session")
+async def session(request: Request):
+    """The kiosk's join code, and for an organiser the link that invites a co-organiser."""
+    require_enabled()
+    base = public_base(request)
+    status = sessions.status()
+    role = "organiser" if organiser(request) else "ended" if request.cookies.get(COOKIE) else "owner"
+    result = {
+        **status,
+        "role": role,
+        "join_page": f"{base}/j",
+        "join_url": f"{base}/j/{status['code']}" if status["code"] else None,
+    }
+    if role == "organiser":
+        result["invite_url"] = f"{base}/j/{sessions.invite}"
+    return result
+
+
+@api.post("/session/end")
+async def end(request: Request):
+    """An organiser or the owner ends the session; the kiosk then shows a new code."""
+    require_enabled()
+    # A phone whose session already ended only forgets it.
+    if organiser(request) or not request.cookies.get(COOKIE):
+        sessions.reset()
+    response = JSONResponse({"ended": True})
+    response.delete_cookie(COOKIE)
+    return response

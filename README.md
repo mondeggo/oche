@@ -30,6 +30,13 @@ can drive lighting and a caller.
   choices when adding a light. Both views share effects and app profiles. Each integration
   can follow Autodarts Play, local play, or both. Camera Enhancer provides optional previews, focus and exposure controls.
   The Camera Enhancer switch controls sidebar visibility independently of detection.
+- **TV view** (Integrations): `/tv` shows the game on a TV, with a practice board
+  between games, and `/tv/remote` runs games from a phone or tablet. The
+  self-service kiosk, `/tv/kiosk`, is for guests: between games the TV shows a QR
+  code and a 4-digit code (also typed at `/j`). The first phone to join organises
+  games and tournaments, invites co-organisers with its own QR code, and cannot
+  change Oche's settings. The session ends from the phone, from the TV view page,
+  or after 20 minutes without activity, and the TV then shows a new code.
 - **Profiles**: save integration settings, theme and language as profiles and
   switch between them from the sidebar.
 - **Languages**: English, French, German and European Portuguese, selected beside
