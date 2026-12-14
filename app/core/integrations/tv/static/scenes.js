@@ -13,6 +13,7 @@ const MOMENTS = {
   ton: { emoji: "💯", title: points => String(points), lines: () => [tr("Ton-plus!"), tr("Nice visit!")] },
   bust: { emoji: "💥", title: () => tr("BUST"), lines: () => [tr("Too much!"), tr("So close…"), tr("Back to where you were.")] },
   zero: { emoji: "😬", title: () => "0", lines: () => [tr("Oops!"), tr("Wrong board?"), tr("The wall says thanks.")] },
+  bull: { emoji: "🤯", title: () => tr("BULL"), lines: () => [tr("Right in the middle!"), tr("Bullseye!")] },
 };
 let momentName = "";
 let seen = null;
@@ -27,6 +28,7 @@ function moment(state, turn) {
   if (turn.points >= 140) return "ton40";
   if (turn.points >= 100) return "ton";
   if (turn.throws.length === 3 && turn.points === 0) return "zero";
+  if (turn.throws.some(dart => dart.segment.number === 25 && dart.segment.multiplier === 2)) return "bull";
   return null;
 }
 
@@ -35,6 +37,12 @@ function play(name, turn, frame) {
   const player = frame.players.find(item => item.id === turn.playerId);
   momentName = player?.name || "";
   const lines = scene.lines();
+  // Animated Noto emoji (CC BY 4.0, see moments/README.md); the plain emoji if it cannot load.
+  const image = $("tv-scene-image");
+  image.hidden = false;
+  $("tv-scene-emoji").hidden = true;
+  image.onerror = () => { image.hidden = true; $("tv-scene-emoji").hidden = false; };
+  image.src = `/static/integrations/tv/moments/${name}.webp`;
   $("tv-scene-emoji").textContent = scene.emoji;
   $("tv-scene-title").textContent = scene.title(turn.points);
   $("tv-scene-caption").textContent = name === "leg" ? lines[0] : `${momentName} · ${lines[Math.floor(Math.random() * lines.length)]}`;
