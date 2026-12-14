@@ -27,6 +27,10 @@ def test_the_power_button_url_shows_the_notice_until_cancelled(client):
     assert client.get(f"/api/shutdown?token={token}").json()["shutdown"] is True
     assert client.get("/api/notice").json()["shutdown"] is True
     assert client.get(f"/api/shutdown?token={token}&cancel=1").json()["shutdown"] is False
+    # The button's own path does the same; the old one stays for buttons set up with 0.5.0.
+    assert url.split("?")[0].endswith("/api/button/shutdown")
+    assert client.get(f"/api/button/shutdown?token={token}").json()["shutdown"] is True
+    assert client.get(f"/api/button/shutdown?token={token}&cancel=1").json()["shutdown"] is False
     # A new address retires the old one.
     renewed = client.post("/api/shutdown-button", json={}).json()["url"]
     assert renewed != url and client.get(f"/api/shutdown?token={token}").status_code == 403
@@ -50,8 +54,8 @@ def test_the_notice_clears_itself(client, monkeypatch):
 def test_the_game_button_restarts_asks_and_ends(client):
     url = client.get("/api/shutdown-button").json()["game_url"]
     token = url.split("token=")[1].split("&")[0]
-    press = lambda kind: client.get(f"/api/button?token={token}&press={kind}")  # noqa: E731
-    assert client.get("/api/button?token=wrong&press=short").status_code == 403
+    press = lambda kind: client.get(f"/api/button/reset?token={token}&press={kind}")  # noqa: E731
+    assert client.get("/api/button/reset?token=wrong&press=short").status_code == 403
     assert press("short").status_code == 409  # Nothing to restart yet.
     players = [{"name": "A", "guest": True}, {"name": "B", "guest": True}]
     first = client.post("/api/local/start", json={"input": "manual", "players": players}).json()
@@ -76,7 +80,7 @@ def test_the_game_button_works_without_the_access_pin(client):
     token = client.get("/api/shutdown-button").json()["url"].split("token=")[1]
     assert client.put("/api/access", json={"pin": "2468"}).status_code == 200
     device = TestClient(client.app)
-    assert device.get(f"/api/button?token={token}&press=very_long").json()["action"] == "ended"
+    assert device.get(f"/api/button/reset?token={token}&press=very_long").json()["action"] == "ended"
 
 
 def test_the_game_button_replays_a_tournament_match(client):
@@ -86,6 +90,6 @@ def test_the_game_button_replays_a_tournament_match(client):
     match_id = data["matches"][0]["id"]
     client.post(f"/api/tournament/matches/{match_id}/start", json={})
     client.post("/api/local/throw", json={"number": 20, "multiplier": 3})
-    assert client.get(f"/api/button?token={token}&press=long").json()["action"] == "restarted"
+    assert client.get(f"/api/button/reset?token={token}&press=long").json()["action"] == "restarted"
     game = client.get("/api/local").json()
     assert game["tournament"]["match_id"] == match_id and game["frame"]["gameScores"] == [501, 501]

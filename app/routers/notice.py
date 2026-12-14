@@ -9,7 +9,8 @@ from app.services import notice
 router = APIRouter(include_in_schema=False)
 
 
-@router.get("/api/shutdown")
+@router.get("/api/button/shutdown")
+@router.get("/api/shutdown")  # The address 0.5.0 gave; kept so configured buttons keep working.
 async def shutdown(token: str = "", cancel: bool = False):
     """Called by the power button before the board computer turns off: a plain GET with the
     token, so a microcontroller needs nothing more than one HTTP request. cancel=1 clears it."""
@@ -19,8 +20,8 @@ async def shutdown(token: str = "", cancel: bool = False):
     return notice.status()
 
 
-@router.get("/api/button")
-async def game_button(request: Request, token: str = "", press: Literal["short", "long", "very_long"] = "short"):
+@router.get("/api/button/reset")
+async def reset_button(request: Request, token: str = "", press: Literal["short", "long", "very_long"] = "short"):
     """The game button: a short press restarts a game that has not started yet, or asks to hold
     the button to confirm; a long press restarts; a very long press ends the game."""
     if not notice.valid(token):
@@ -47,7 +48,8 @@ async def status():
 async def button(request: Request):
     base = str(request.base_url).rstrip("/")
     token = notice.token()
-    return {"url": f"{base}/api/shutdown?token={token}", "game_url": f"{base}/api/button?token={token}&press="}
+    # Each button has its own path under /api/button/, so more buttons can join later.
+    return {"url": f"{base}/api/button/shutdown?token={token}", "game_url": f"{base}/api/button/reset?token={token}&press="}
 
 
 @router.post("/api/shutdown-button")

@@ -1817,5 +1817,7 @@
   "Physical buttons, such as ones on an ESP32, call these addresses with a plain GET request. Both share one secret token.": "Physische Knöpfe, etwa an einem ESP32, rufen diese Adressen mit einer einfachen GET-Anfrage auf. Beide teilen sich ein geheimes Token.",
   "Restart the game?": "Spiel neu starten?",
   "Same players, same settings. Good darts!": "Gleiche Spieler, gleiche Einstellungen. Good Darts!",
-  "There is no game to restart.": "Es gibt kein Spiel zum Neustarten."
+  "There is no game to restart.": "Es gibt kein Spiel zum Neustarten.",
+  "Reset button": "Reset-Knopf",
+  "Shutdown button": "Ausschalt-Knopf"
 }
