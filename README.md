@@ -39,6 +39,10 @@ can drive lighting and a caller.
   games and tournaments, invites co-organisers with its own QR code, and cannot
   change Oche's settings. The session ends from the phone, from the TV view page,
   or after 20 minutes without activity, and the TV then shows a new code.
+  The TV screens have seven themes (Oche, Arena, Mono, Newspaper, Blueprint, Pop
+  art, World Cup), six dartboard styles, a heatmap of the throwing player's darts
+  and big animated moments (180, ton, bust, a visit without a point, a won leg),
+  set on the TV view page or from the organising phone.
 - **Access PIN** (Settings): optional. With a PIN, other devices on the network reach
   only the TV screens, the kiosk and an organising phone's pages until they enter
   the PIN once at `/login` (a 30-day cookie). Five wrong PINs lock a device out for

@@ -277,6 +277,28 @@ def test_kiosk_lets_one_phone_organise_and_invite_others(application, tmp_path):
         assert client.get("/j").status_code == 404
 
 
+def test_tv_look_is_shared_by_the_owner_and_an_organising_phone(application, tmp_path):
+    from app.core.integrations.tv.guests import sessions
+
+    sessions.reset()
+    with (
+        TestClient(application) as client,
+        patch("app.config.CONFIG_FILE", tmp_path / "settings.json"),
+    ):
+        assert client.get("/api/tv/look").json() == {"theme": "oche", "board": "look", "heatmap": True, "scenes": True}
+        tv = client.get("/tv").text
+        assert 'id="tv-scene"' in tv and "/static/integrations/tv/looks.css" in tv and "look.js" in tv
+        assert 'id="tv-look-form"' in client.get("/integrations/tv").text
+        assert client.put("/api/tv/look", json={"theme": "neon"}).status_code == 422
+        phone = TestClient(application)
+        code = phone.get("/api/tv/session").json()["code"]
+        phone.post("/j", data={"code": code})
+        assert 'id="tv-guest-look-dialog"' in phone.get("/tv/guest").text
+        changed = phone.put("/api/tv/look", json={"theme": "pop", "board": "neon", "heatmap": False, "scenes": True})
+        assert changed.status_code == 200
+        assert client.get("/api/tv/look").json()["theme"] == "pop"
+
+
 def test_guest_session_ends_after_a_quiet_spell():
     from app.core.integrations.tv.guests import IDLE_SECONDS, GuestSessions
 

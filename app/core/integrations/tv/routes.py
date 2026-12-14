@@ -10,6 +10,7 @@ from app.core.integrations import registry
 from app.services import engines
 from app.templating import templates
 
+from . import look
 from .guests import COOKIE, public_base, sessions
 
 pages = APIRouter(include_in_schema=False)
@@ -24,14 +25,14 @@ def require_enabled() -> None:
         raise HTTPException(404)
 
 
-def play(request: Request, display: str, sections=(), scripts=(), **context):
+def play(request: Request, display: str, sections=(), scripts=(), extra_styles=(), **context):
     require_enabled()
     return templates.TemplateResponse(request=request, name="local.html", context={
         "active_nav": "local",
         "vision_engines": engines.status(),
         "display": display,
         "bare": True,
-        "page_styles": [f"{STATIC}/tv.css"],
+        "page_styles": [f"{STATIC}/tv.css", *extra_styles],
         # Sections fill the time between games, such as the TV's practice board.
         "page_sections": list(sections),
         "page_scripts": [f"{STATIC}/{name}" for name in scripts],
@@ -49,10 +50,15 @@ def join_page(request: Request, error: str = "", status_code: int = 200, code: s
                                       context={"bare": True, "error": error, "code": code})
 
 
+# The TV screens: the practice board between games, then the look, heatmap and scenes.
+SCREEN_SCRIPTS = ["tv.js", "look.js", "scenes.js"]
+SCREEN_STYLES = [f"{STATIC}/looks.css"]
+
+
 @pages.get("/tv")
 async def tv(request: Request):
     """Read-only: whatever game is on, or a practice board between games."""
-    return play(request, "tv", ["tv/practice.html"], ["tv.js"])
+    return play(request, "tv", ["tv/practice.html", "tv/scene.html"], SCREEN_SCRIPTS, extra_styles=SCREEN_STYLES)
 
 
 @pages.get("/tv/remote")
@@ -64,7 +70,8 @@ async def remote(request: Request):
 @pages.get("/tv/kiosk")
 async def kiosk(request: Request):
     """The TV for guests: between games it shows a code to scan, beside the practice board."""
-    return play(request, "tv", ["tv/kiosk.html", "tv/practice.html"], ["tv.js", "kiosk.js"])
+    return play(request, "tv", ["tv/kiosk.html", "tv/practice.html", "tv/scene.html"], [*SCREEN_SCRIPTS, "kiosk.js"],
+                extra_styles=SCREEN_STYLES)
 
 
 @pages.get("/j")
@@ -154,3 +161,16 @@ async def end(request: Request):
     response = JSONResponse({"ended": True})
     response.delete_cookie(COOKIE)
     return response
+
+
+@api.get("/look")
+async def get_look():
+    require_enabled()
+    return look.load().model_dump()
+
+
+@api.put("/look")
+async def set_look(body: look.TvLook):
+    """The owner on the TV view page, or an organising phone, changes how the TV looks."""
+    require_enabled()
+    return look.save(body).model_dump()

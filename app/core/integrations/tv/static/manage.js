@@ -1,6 +1,7 @@
 /* The kiosk card: whether a phone is organising, and a way for the owner to end its session. */
 import { tr } from "/static/js/i18n.mjs";
 import { $, api, poll } from "/static/js/client.mjs";
+import { bindLookForm } from "./look-form.mjs";
 
 async function refresh() {
   try {
@@ -20,3 +21,4 @@ $("tv-session-end").addEventListener("click", async () => {
   refresh();
 });
 poll(refresh);
+bindLookForm();

@@ -75,3 +75,9 @@
 .tv-guest-ended { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: var(--bg); }
 .tv-guest-ended[hidden] { display: none; }
 .tv-guest-ended .card { max-width: 440px; text-align: center; }
+
+/* The TV look form, on the TV view page and in the organiser's dialog. */
+.tv-look-form { display: grid; gap: 12px; }
+.tv-look-form label { display: grid; gap: 6px; font-weight: 700; }
+.tv-look-form .tv-look-check { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.tv-look-form select { min-height: 40px; padding: 6px 10px; border: var(--line-width) solid var(--input-border); border-radius: var(--radius-sm); background: var(--bg-inset); color: var(--fg); font: inherit; }

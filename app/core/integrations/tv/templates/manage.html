@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Oche - TV view") }}{% endblock %}
 {% block content %}
+<link rel="stylesheet" href="/static/integrations/tv/tv.css">
 <section class="supervisor-page">
   <header class="page-head">
     <div>
@@ -30,6 +31,11 @@
         <a class="integration-card-link" href="/tv/kiosk" target="_blank" rel="noopener">{{ _("Open kiosk ↗") }}</a>
         <button id="tv-session-end" type="button" class="btn-neutral" hidden>{{ _("End session") }}</button>
       </div>
+    </article>
+    <article class="panel integration-card">
+      <div class="integration-card-head"><h3>{{ _("TV look") }}</h3></div>
+      <p class="muted">{{ _("The theme and dartboard of the TV and kiosk screens. An organising phone can change them too.") }}</p>
+      {% include "tv/look-form.html" %}
     </article>
   </div>
 </section>

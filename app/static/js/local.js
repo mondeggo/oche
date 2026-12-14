@@ -650,6 +650,8 @@ function render(value) {
     show(TV ? "idle" : choosing ? "setup" : "modes");
   }
   $("local-start").disabled = working;
+  // Displays such as the TV draw extras over the game, like the heatmap and the scenes.
+  document.dispatchEvent(new CustomEvent("oche:local-render", { detail: value }));
 }
 
 /* Actions */

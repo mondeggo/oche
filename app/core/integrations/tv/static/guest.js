@@ -2,6 +2,7 @@
 import { tr } from "/static/js/i18n.mjs";
 import { $, api } from "/static/js/client.mjs";
 import { drawQr } from "./qr.mjs";
+import { bindLookForm } from "./look-form.mjs";
 
 let ended = false;
 
@@ -40,3 +41,6 @@ $("tv-guest-end").addEventListener("click", async () => {
 });
 setInterval(refresh, 5000);
 document.addEventListener("visibilitychange", refresh);
+$("tv-guest-look").addEventListener("click", () => $("tv-guest-look-dialog").showModal());
+$("tv-guest-look-dialog").querySelector("[data-close]").addEventListener("click", () => $("tv-guest-look-dialog").close());
+bindLookForm();

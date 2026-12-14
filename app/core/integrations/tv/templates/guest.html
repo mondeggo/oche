@@ -3,6 +3,7 @@
 <div id="tv-guest-bar" class="tv-guest-bar">
   <span class="badge badge-green">{{ _("You are organising") }}</span>
   <div class="btn-row">
+    <button id="tv-guest-look" type="button" class="btn-neutral" aria-haspopup="dialog">{{ _("TV look") }}</button>
     <button id="tv-guest-invite" type="button" class="btn-neutral" aria-haspopup="dialog">{{ _("Invite") }}</button>
     <button id="tv-guest-end" type="button" class="btn-neutral">{{ _("End session") }}</button>
   </div>
@@ -13,6 +14,10 @@
     <p class="hint">{{ _("They scan this code to organise the games with you.") }}</p>
     <div id="tv-guest-qr" class="tv-qr" role="img" aria-label="{{ _('QR code to invite a co-organiser') }}"></div>
   </form>
+</dialog>
+<dialog id="tv-guest-look-dialog" class="game-dialog" aria-labelledby="tv-guest-look-title">
+  <div class="card-head"><h2 id="tv-guest-look-title">{{ _("TV look") }}</h2><button type="button" class="icon-button" data-close aria-label="{{ _('Close') }}">✕</button></div>
+  {% include "tv/look-form.html" %}
 </dialog>
 <div id="tv-guest-ended" class="tv-guest-ended" hidden>
   <section class="card">

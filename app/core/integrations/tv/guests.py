@@ -15,7 +15,7 @@ from app.services import access
 COOKIE = "oche_guest"
 IDLE_SECONDS = 20 * 60
 # Organisers run games and tournaments; everything else stays with the owner.
-GUEST_WRITES = ("/api/local/", "/api/tournament", "/api/tv/session/")
+GUEST_WRITES = ("/api/local/", "/api/tournament", "/api/tv/session/", "/api/tv/look")
 
 
 def _join_code() -> str:
@@ -89,7 +89,7 @@ def public_base(request: Request) -> str:
 
 # Without the access PIN, a device reaches the TV screens, joining and the organiser's pages.
 PAGES = ("/tv", "/tv/kiosk", "/j", "/tv/guest", "/tv/guest/tournament")
-READS = ("/api/local", "/api/local/live", "/api/engines", "/api/tv/session", "/api/tournament", "/api/ui")
+READS = ("/api/local", "/api/local/live", "/api/engines", "/api/tv/session", "/api/tv/look", "/api/tournament", "/api/ui")
 
 
 def admit(connection, method: str) -> bool:

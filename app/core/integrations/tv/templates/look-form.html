@@ -1,0 +1,18 @@
+{#- The TV's look, on the TV view page and on an organising phone. look-form.mjs saves each change. #}
+<form id="tv-look-form" class="tv-look-form">
+  <label>{{ _("Theme") }}
+    <select id="tv-look-theme">
+      {%- for value, label in [("oche", "Oche"), ("arena", _("Arena")), ("mono", _("Mono")), ("gazette", _("Newspaper")), ("blueprint", _("Blueprint")), ("pop", _("Pop art")), ("worldcup", _("World Cup"))] %}
+      <option value="{{ value }}">{{ label }}</option>
+      {%- endfor %}
+    </select></label>
+  <label>{{ _("Dartboard") }}
+    <select id="tv-look-board">
+      {%- for value, label in [("look", _("Same as the theme")), ("classic", _("Classic")), ("neon", _("Neon")), ("mono", _("Mono")), ("blueprint", _("Blueprint")), ("gold", _("Gold"))] %}
+      <option value="{{ value }}">{{ label }}</option>
+      {%- endfor %}
+    </select></label>
+  <label class="tv-look-check"><input id="tv-look-heatmap" type="checkbox" checked> {{ _("Heatmap of the player's darts") }}</label>
+  <label class="tv-look-check"><input id="tv-look-scenes" type="checkbox" checked> {{ _("Big moments: 180, bust, a visit without a point") }}</label>
+  <p id="tv-look-status" class="hint" role="status" aria-live="polite"></p>
+</form>
