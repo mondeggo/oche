@@ -1751,5 +1751,16 @@
   "Doubles hit": "Doubles touchés",
   "Trebles hit": "Triples touchés",
   "Misses": "Ratés",
-  "Favourite bed": "Case préférée"
+  "Favourite bed": "Case préférée",
+  "A button that turns the setup off can call this address first: every screen then shows that Oche is shutting down. It is a plain GET request, so a microcontroller such as an ESP32 needs one HTTP call. Add &cancel=1 to clear the message; it also clears itself after 10 minutes.": "Un bouton qui éteint le setup peut d'abord appeler cette adresse : tous les écrans affichent alors qu'Oche s'éteint. C'est une simple requête GET, un microcontrôleur comme un ESP32 n'a besoin que d'un appel HTTP. Ajoutez &cancel=1 pour retirer le message ; il disparaît aussi tout seul après 10 minutes.",
+  "Address copied.": "Adresse copiée.",
+  "Copy address": "Copier l'adresse",
+  "Make a new secret address? The old one stops working, so update the button too.": "Créer une nouvelle adresse secrète ? L'ancienne ne marchera plus, pensez à mettre à jour le bouton.",
+  "New address ready. Update the button's firmware.": "Nouvelle adresse prête. Mettez à jour le programme du bouton.",
+  "New secret address": "Nouvelle adresse secrète",
+  "Power button": "Bouton d'alimentation",
+  "Select and copy the address above.": "Sélectionnez et copiez l'adresse ci-dessus.",
+  "Shutting down…": "Arrêt en cours…",
+  "The darts setup is turning off. Wait until the screens go dark before unplugging anything.": "Le setup de fléchettes s'éteint. Attendez que les écrans soient noirs avant de débrancher quoi que ce soit.",
+  "Wrong token.": "Jeton incorrect."
 }

@@ -20,7 +20,7 @@ SESSION_DAYS = 30
 ITERATIONS = 200_000
 ATTEMPTS, LOCKOUT_SECONDS = 5, 30
 # Pages and files anyone may load: the PIN form itself and what every page needs.
-PUBLIC = ("/static/", "/login", "/healthz", "/favicon.ico")
+PUBLIC = ("/static/", "/login", "/healthz", "/favicon.ico", "/api/notice")
 
 _cache: dict = {}
 _failures: dict[str, tuple[int, float]] = {}
@@ -105,6 +105,9 @@ def owner(connection: HTTPConnection) -> bool:
 def admitted(connection: HTTPConnection, method: str) -> bool:
     path = connection.url.path
     if path.startswith(PUBLIC) or (method == "POST" and path == "/login"):
+        return True
+    # The power button has no PIN; its URL carries its own token, which the route checks.
+    if path == "/api/shutdown" and method == "GET":
         return True
     return any(admit(connection, method) for integration in registry.integrations()
                if integration.admits and integration.enabled for admit in integration.admits)

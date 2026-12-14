@@ -29,3 +29,26 @@ $("access-remove").addEventListener("click", () => {
     run(() => api("/api/access", "DELETE"), "PIN removed.");
 });
 api("/api/access").then(result => render(result.enabled)).catch(() => {});
+
+/* Settings › Power button: the secret shutdown address, to copy into the button's firmware. */
+async function showButton(method = "GET") {
+  try {
+    $("shutdown-url").textContent = (await api("/api/shutdown-button", method, method === "POST" ? {} : undefined)).url;
+  } catch (cause) {
+    $("shutdown-status").textContent = cause.message;
+  }
+}
+$("shutdown-copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("shutdown-url").textContent);
+    $("shutdown-status").textContent = tr("Address copied.");
+  } catch {
+    $("shutdown-status").textContent = tr("Select and copy the address above.");
+  }
+});
+$("shutdown-renew").addEventListener("click", async () => {
+  if (!confirm(tr("Make a new secret address? The old one stops working, so update the button too."))) return;
+  await showButton("POST");
+  $("shutdown-status").textContent = tr("New address ready. Update the button's firmware.");
+});
+showButton();

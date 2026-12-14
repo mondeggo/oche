@@ -695,3 +695,14 @@ span.nav-icon { display: inline-grid; place-items: center; width: 20px; height: 
 :is(.access-login, .access-form) label { font-weight: 700; }
 :is(.access-login, .access-form) input { width: 100%; min-height: 48px; padding: 10px 14px; border: var(--line-width) solid var(--input-border); border-radius: var(--radius-sm); background: var(--bg-inset); color: var(--fg); font: inherit; font-family: var(--font-mono); font-size: 1.4rem; letter-spacing: .3em; }
 .access-login button { min-height: 52px; }
+
+/* The shutdown notice covers every page, the TV included, above dialogs and scenes. */
+.shutdown-notice { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: #000000D9; backdrop-filter: blur(6px); }
+.shutdown-notice[hidden] { display: none; }
+.shutdown-notice-card { display: grid; justify-items: center; gap: 12px; max-width: 560px; padding: 36px 40px; border: var(--line-width) solid var(--outline); border-radius: var(--radius); background: var(--card); box-shadow: var(--pop); text-align: center; }
+.shutdown-notice-card strong { font-family: var(--font-display); font-size: clamp(1.8rem, 5vw, 3rem); }
+.shutdown-notice-card p { margin: 0; color: var(--fg-dim); font-size: 1.1rem; }
+.shutdown-notice-spinner { width: 56px; height: 56px; border: 6px solid var(--border-strong); border-top-color: var(--primary); border-radius: 50%; animation: shutdown-spin 1s linear infinite; }
+@keyframes shutdown-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .shutdown-notice-spinner { animation: none; } }
+.shutdown-url code { display: block; overflow-wrap: anywhere; }

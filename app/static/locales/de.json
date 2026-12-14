@@ -1751,5 +1751,16 @@
   "Doubles hit": "Getroffene Doppel",
   "Trebles hit": "Getroffene Triple",
   "Misses": "Fehlwürfe",
-  "Favourite bed": "Lieblingsfeld"
+  "Favourite bed": "Lieblingsfeld",
+  "A button that turns the setup off can call this address first: every screen then shows that Oche is shutting down. It is a plain GET request, so a microcontroller such as an ESP32 needs one HTTP call. Add &cancel=1 to clear the message; it also clears itself after 10 minutes.": "Ein Knopf, der das Setup ausschaltet, kann zuerst diese Adresse aufrufen: Alle Bildschirme zeigen dann, dass Oche herunterfährt. Es ist eine einfache GET-Anfrage, ein Mikrocontroller wie ein ESP32 braucht nur einen HTTP-Aufruf. Mit &cancel=1 verschwindet die Meldung; nach 10 Minuten verschwindet sie auch von selbst.",
+  "Address copied.": "Adresse kopiert.",
+  "Copy address": "Adresse kopieren",
+  "Make a new secret address? The old one stops working, so update the button too.": "Neue geheime Adresse erstellen? Die alte funktioniert dann nicht mehr, aktualisiere also auch den Knopf.",
+  "New address ready. Update the button's firmware.": "Neue Adresse bereit. Aktualisiere die Firmware des Knopfs.",
+  "New secret address": "Neue geheime Adresse",
+  "Power button": "Ein-/Aus-Knopf",
+  "Select and copy the address above.": "Markiere und kopiere die Adresse oben.",
+  "Shutting down…": "Wird heruntergefahren…",
+  "The darts setup is turning off. Wait until the screens go dark before unplugging anything.": "Das Dart-Setup schaltet sich aus. Warte, bis die Bildschirme dunkel sind, bevor du etwas aussteckst.",
+  "Wrong token.": "Falsches Token."
 }

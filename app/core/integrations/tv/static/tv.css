@@ -81,3 +81,6 @@
 .tv-look-form label { display: grid; gap: 6px; font-weight: 700; }
 .tv-look-form .tv-look-check { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .tv-look-form select { min-height: 40px; padding: 6px 10px; border: var(--line-width) solid var(--input-border); border-radius: var(--radius-sm); background: var(--bg-inset); color: var(--fg); font: inherit; }
+/* On the kiosk the join card says what to do, so the practice board drops its own title. */
+.game-page:has(#tv-kiosk:not([hidden])) .game-practice-head { grid-template-columns: minmax(0, 1fr) auto; }
+.game-page:has(#tv-kiosk:not([hidden])) .game-practice-head > div:first-child { display: none; }

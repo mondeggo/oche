@@ -1751,5 +1751,16 @@
   "Doubles hit": "Doubles hit",
   "Trebles hit": "Trebles hit",
   "Misses": "Misses",
-  "Favourite bed": "Favourite bed"
+  "Favourite bed": "Favourite bed",
+  "A button that turns the setup off can call this address first: every screen then shows that Oche is shutting down. It is a plain GET request, so a microcontroller such as an ESP32 needs one HTTP call. Add &cancel=1 to clear the message; it also clears itself after 10 minutes.": "A button that turns the setup off can call this address first: every screen then shows that Oche is shutting down. It is a plain GET request, so a microcontroller such as an ESP32 needs one HTTP call. Add &cancel=1 to clear the message; it also clears itself after 10 minutes.",
+  "Address copied.": "Address copied.",
+  "Copy address": "Copy address",
+  "Make a new secret address? The old one stops working, so update the button too.": "Make a new secret address? The old one stops working, so update the button too.",
+  "New address ready. Update the button's firmware.": "New address ready. Update the button's firmware.",
+  "New secret address": "New secret address",
+  "Power button": "Power button",
+  "Select and copy the address above.": "Select and copy the address above.",
+  "Shutting down…": "Shutting down…",
+  "The darts setup is turning off. Wait until the screens go dark before unplugging anything.": "The darts setup is turning off. Wait until the screens go dark before unplugging anything.",
+  "Wrong token.": "Wrong token."
 }

@@ -28,7 +28,7 @@ from app.core.integrations.wled.simulator import DEMO_URL
 from app.core.integrations.wled.simulator import create_app as create_demo_app
 from app.core.runtime import Runtime
 from app.navigation import home_routes
-from app.routers import access, config, engines, panels, system, updates
+from app.routers import access, config, engines, notice, panels, system, updates
 from app.security import same_origin
 from app.services import engines as detection_engines
 from app.services import system_metrics
@@ -157,6 +157,7 @@ def create_app(
         ui_router,
         engines.router,
         access.router,
+        notice.router,
         config.router,
         panels.router,
         system.router,
