@@ -367,3 +367,9 @@ a.game-back { border: var(--line-width) solid var(--outline); border-radius: 999
 .game-steppers { display: flex; flex-wrap: wrap; gap: 12px 20px; }
 .game-steppers label { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
 .game-steppers input { width: 4.5em; min-height: 40px; padding: 6px 10px; border: var(--line-width) solid var(--input-border); border-radius: var(--radius-sm); background: var(--bg-inset); color: var(--fg); font: inherit; text-align: center; }
+
+/* The roster's profile button beside a name: linked, or a taken name to claim. */
+.player-claim { min-height: 32px; padding: 4px 10px; font-size: .78rem; white-space: nowrap; }
+.player-claim[data-state="linked"] { background: var(--success-soft); color: var(--success-bright); box-shadow: none; opacity: 1; }
+.player-claim[data-state="taken"] { background: var(--warning-soft); color: var(--warning-fg); }
+input[aria-invalid="true"] { border-color: var(--warning) !important; }

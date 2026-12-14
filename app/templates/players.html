@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{#- Player profiles: pick one or two to see and compare their statistics and heatmaps.
+    An organising phone sees the same page without the button that forgets a player. #}
+{% block title %}{{ _("Oche - Players") }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="/static/css/local.css">
+<link rel="stylesheet" href="/static/css/players.css">
+{%- for href in page_styles | default([]) %}<link rel="stylesheet" href="{{ href }}">{% endfor %}
+{%- set play_href = play_href | default("/local") %}
+<div id="players-page" data-display="{{ display | default('') }}">
+  <header class="page-head">
+    <div><a href="{{ play_href }}" class="game-back">← {{ _("Play") }}</a><p class="eyebrow">{{ _("Local play") }}</p>
+      <h1>{{ _("Players") }}</h1><p class="subtitle">{{ _("Statistics since each player's first game. Choose two players to compare them.") }}</p></div>
+    <form id="players-new" class="players-new">
+      <input id="players-new-name" maxlength="60" required placeholder="{{ _('New player') }}" aria-label="{{ _('New player') }}" autocomplete="off">
+      <button type="submit">{{ _("Add") }}</button>
+    </form>
+  </header>
+  <p id="players-error" class="card game-error" role="alert" hidden></p>
+  <p id="players-empty" class="card hint" hidden>{{ _("No players yet. Type a name when you set up a game and the player is created with it.") }}</p>
+  <ul id="players-list" class="players-list" aria-label="{{ _('Players') }}"></ul>
+  <section id="players-compare" class="players-compare" aria-live="polite" hidden></section>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/players.js"></script>{% endblock %}

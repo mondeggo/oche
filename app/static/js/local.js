@@ -1,6 +1,7 @@
 import { tr } from "./i18n.mjs";
 import { $, api } from "./client.mjs";
 import { READINESS, READY_TONE, dartSlot, renderBoard } from "./board-view.mjs";
+import { attachPicker, loadProfiles } from "./player-picker.mjs";
 import { CRICKET, WDF_RINGS, boardMarkup, checkout, cricketMarks, funnyName, nextStarter, playerStats, seats, targetBeds, targetHints, targetLabel } from "./game.mjs";
 
 import { cellDart } from "./football-pitch.mjs";
@@ -89,6 +90,8 @@ function addPlayer(name = newName(), bot = null, auto = null, difficulty = null)
   row.querySelector(".game-remove").addEventListener("click", () => { row.remove(); renderRoster(); });
   row.querySelector(".game-bot-level").addEventListener("click", () => openBots(row));
   rows.append(row);
+  // A typed name is a player profile; generated names and bots are guests.
+  attachPicker(row, input, () => Boolean(row.dataset.auto) || rowIsBot(row));
   setBot(row, bot, auto, difficulty);
   return input;
 }
@@ -702,7 +705,10 @@ function setupOptions() {
       const difficulty = row.dataset.difficulty || null;
       const name = row.querySelector("input").value.trim()
         || (rowIsBot(row) ? tr("Bot {0}", { 0: index + 1 }) : tr("Player {0}", { 0: index + 1 }));
-      return difficulty ? { name, difficulty } : bot ? { name, bot } : auto ? { name, auto } : { name };
+      if (difficulty) return { name, difficulty };
+      if (bot) return { name, bot };
+      if (auto) return { name, auto };
+      return { name, guest: Boolean(row.dataset.auto), ...(row.dataset.profile ? { profile: row.dataset.profile } : {}) };
     }),
     starting_score: Number(radio("score")),
     double_in: radio("in") === "double",
@@ -798,6 +804,13 @@ $("local-setup").addEventListener("submit", event => {
   }
   action(() => post("start", setupOptions())).then(() => {
     if (state?.active) $("local-match").scrollIntoView({ block: "start" });
+    // New names are players now; link their rows for the rematch and the next game.
+    loadProfiles().then(() => {
+      for (const [index, row] of [...$("local-players").children].entries()) {
+        const profile = state?.options.players[index]?.profile;
+        if (profile && !row.dataset.profile) { row.dataset.profile = profile; row.querySelector("input").dispatchEvent(new Event("input")); }
+      }
+    });
   });
 });
 function openEntry(title, modal = !REMOTE) {
@@ -876,6 +889,7 @@ async function refresh() {
   }
 }
 $("local-board-svg").innerHTML = boardMarkup();
+loadProfiles();
 setInterval(refresh, 1000);
 document.addEventListener("visibilitychange", refresh);
 addEventListener("resize", () => fitBoard(true));

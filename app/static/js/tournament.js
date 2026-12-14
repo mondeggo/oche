@@ -1,5 +1,6 @@
 import { $, api, poll } from "./client.mjs";
 import { tr } from "./i18n.mjs";
+import { attachPicker, loadProfiles } from "./player-picker.mjs";
 
 const formatLabels = { single: "Single elimination", double: "Double elimination", swiss: "Swiss rounds", swiss_elimination: "Swiss + elimination", league: "League", groups: "Groups + elimination" };
 const stageLabels = { swiss: "Swiss rounds", upper: "Upper bracket", lower: "Lower bracket", final: "Grand final", reset: "Grand final reset", third: "Third place", league: "League matches" };
@@ -32,7 +33,9 @@ function addPlayer(name) {
   input.addEventListener("input", () => { input.dataset.auto = "false"; renderRoster(); });
   remove.type = "button";
   remove.addEventListener("click", () => { row.remove(); renderRoster(); });
-  row.append(input, remove); $("tournament-players").append(row); renderRoster();
+  row.append(input, remove); $("tournament-players").append(row);
+  attachPicker(row, input, () => input.dataset.auto === "true");
+  renderRoster();
 }
 $("tournament-add-player").addEventListener("click", () => { addPlayer(); $("tournament-players").lastElementChild.querySelector("input").focus(); });
 $("tournament-import").addEventListener("click", () => {
@@ -115,6 +118,9 @@ $("tournament-setup").addEventListener("submit", event => {
   if (!$("tournament-format-step").hidden) action(async () => {
     const result = await api("/api/tournament", "POST", {
       name: $("tournament-name").value.trim(), players: names(), format: format(),
+      // Picked profiles, and generated names that stay guests.
+      profiles: [...$("tournament-players").children].map(row => row.dataset.profile || null),
+      guests: [...$("tournament-players").querySelectorAll("input")].map(input => input.dataset.auto === "true"),
       swiss_rounds: Number($("tournament-rounds").value), finalists: Number($("tournament-finalists").value),
       starting_score: Number($("tournament-score").value), double_out: $("tournament-out").value === "double",
       double_in: $("tournament-in").value === "double",
@@ -306,6 +312,7 @@ async function refresh() {
     if (!busy && current === generation) (selectedId ? render : renderList)(result);
   } catch (error) { fail(error); $("tournament-loading").hidden = true; }
 }
+loadProfiles();
 api("/api/engines").then(data => {
   const engine = data.engines.find(item => item.active && item.enabled && item.scores && item.installed);
   if (engine) {

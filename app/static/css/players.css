@@ -1,0 +1,20 @@
+/* Player profiles: a list of cards, then one or two players side by side. */
+.players-new { display: flex; gap: 8px; }
+.players-new input { min-height: 40px; padding: 8px 12px; border: var(--line-width) solid var(--input-border); border-radius: var(--radius-sm); background: var(--bg-inset); color: var(--fg); font: inherit; }
+.players-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 0 0 24px; padding: 0; list-style: none; }
+.players-card { display: grid; justify-items: start; gap: 4px; width: 100%; min-height: 72px; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--card); color: var(--fg); text-align: left; }
+.players-card span { color: var(--fg-dim); font-size: .85rem; font-weight: 600; }
+.players-card:hover:not(:disabled) { background: var(--surface-hover); }
+.players-card[aria-pressed="true"], .players-card[aria-pressed="true"]:hover { background: var(--selected-bg); border-color: var(--primary); }
+.players-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.players-column { display: grid; align-content: start; gap: 14px; }
+.players-column h3 { margin: 8px 0 0; }
+.players-heat { width: min(100%, 360px); margin-inline: auto; display: block; }
+.players-heat-dots circle { fill: var(--accent); }
+.players-stats { width: 100%; border-collapse: collapse; }
+.players-stats :is(th, td) { padding: 7px 4px; border-bottom: 1px dashed var(--border-strong); text-align: left; }
+.players-stats th { color: var(--fg-dim); font-weight: 600; }
+.players-stats td { font-variant-numeric: tabular-nums; font-weight: 800; text-align: right; }
+.players-stats td[data-better="true"] { color: var(--success-bright); }
+.players-stats td[data-better="true"]::after { content: " ▲"; font-size: .75em; }
+.players-opponents { margin: 0; padding-left: 18px; color: var(--fg-dim); }

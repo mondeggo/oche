@@ -275,7 +275,10 @@ def test_new_tournament_can_follow_completed_final_without_losing_winner(setting
         completed = client.get("/api/tournament").json()["tournament"]
         assert completed["state"] == "completed"
         assert completed["champion"] == completed["players"][0]["id"]
-        response = client.post("/api/tournament", json=options)
+        # The same names are taken now: the next tournament picks their profiles.
+        assert client.post("/api/tournament", json=options).status_code == 409
+        profiles = [player["profile"] for player in completed["players"]]
+        response = client.post("/api/tournament", json={**options, "profiles": profiles})
         assert response.status_code == 200
         assert response.json()["tournament"]["id"] != data["id"]
         assert not client.get("/api/local").json()["active"]
@@ -291,8 +294,9 @@ def test_history_migrates_old_save_and_retains_results(tmp_path):
     assert manager.listing()["tournaments"][0]["champion"] == "Player 1"
     manager.create(TournamentOptions(name="Next cup", players=["Alice", "Bob"]))
     second_id = manager.saved.id
+    profiles = [player.profile for player in manager.saved.players]
     manager.cancel()
-    manager.create(TournamentOptions(name="Current cup", players=["Alice", "Bob"]))
+    manager.create(TournamentOptions(name="Current cup", players=["Alice", "Bob"], profiles=profiles))
     current_id = manager.saved.id
     reloaded = Tournaments(tmp_path, manager.local)
     listing = reloaded.listing()["tournaments"]
@@ -336,7 +340,8 @@ def test_history_api_syncs_final_and_preserves_detail(settings):
         listing = client.get("/api/tournament/history").json()["tournaments"]
         assert listing[0]["state"] == "completed"
         assert listing[0]["champion"] == "Alice"
-        assert client.post("/api/tournament", json=body).status_code == 200
+        profiles = [player["profile"] for player in first["players"]]
+        assert client.post("/api/tournament", json={**body, "profiles": profiles}).status_code == 200
         assert len(client.get("/api/tournament/history").json()["tournaments"]) == 2
         old = client.get(f"/api/tournament/history/{first['id']}").json()["tournament"]
         assert old["state"] == "completed"

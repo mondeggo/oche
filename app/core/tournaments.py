@@ -9,7 +9,7 @@ from uuid import uuid4
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.core.errors import ConnectionProblem
-from app.core.local import LocalGames, LocalOptions
+from app.core.local import LocalGames, LocalOptions, LocalPlayer
 from app.core.storage import write_private_json
 
 Format = Literal["single", "double", "swiss", "swiss_elimination", "league", "groups"]
@@ -21,6 +21,10 @@ class TournamentOptions(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     name: str = Field(default="Local tournament", min_length=1, max_length=80)
     players: list[str] = Field(min_length=2, max_length=32)
+    # The profile each player picked, in the same order; none for a new name.
+    profiles: list[str | None] = Field(default_factory=list, max_length=32)
+    # Generated names, such as Player 3, play as guests without statistics.
+    guests: list[bool] = Field(default_factory=list, max_length=32)
     format: Format = "single"
     swiss_rounds: int = Field(default=3, ge=1, le=10, strict=True)
     finalists: int = Field(default=2, ge=2, le=32, strict=True)
@@ -72,6 +76,8 @@ class Entrant(BaseModel):
     id: str
     name: str
     seed: int
+    # The player's profile for statistics; tournaments from earlier releases have none.
+    profile: str | None = None
     # A withdrawn player loses their remaining matches by walkover.
     withdrawn: bool = False
 
@@ -439,10 +445,17 @@ class Tournaments:
             raise ConnectionProblem("Finish or end the current tournament before creating another.")
         if self.local.active:
             raise ConnectionProblem("End the current local game before starting another.")
+        count = len(options.players)
+        chosen = (options.profiles + [None] * count)[:count]
+        guests = (options.guests + [False] * count)[:count]
+        profiles = self.local.players.resolve([
+            LocalPlayer(name=name, profile=profile, guest=guest)
+            for name, profile, guest in zip(options.players, chosen, guests, strict=True)
+        ])
         saved = SavedTournament(
             options=options,
             players=[
-                Entrant(id=str(uuid4()), name=name, seed=index + 1)
+                Entrant(id=str(uuid4()), name=name, seed=index + 1, profile=profiles[index])
                 for index, name in enumerate(options.players)
             ],
         )
@@ -491,10 +504,14 @@ class Tournaments:
         ready, pair = participants(match, {match.id: match for match in self.saved.matches})
         if not ready or None in pair:
             raise ConnectionProblem("Finish the preceding matches first.")
-        names = {player.id: player.name for player in self.saved.players}
+        entrants = {player.id: player for player in self.saved.players}
         options = self.saved.options
         return LocalOptions(
-            players=[names[player] for player in pair],
+            players=[
+                LocalPlayer(name=entrants[player].name, profile=entrants[player].profile,
+                            guest=entrants[player].profile is None)
+                for player in pair
+            ],
             starting_score=options.starting_score,
             double_in=options.double_in,
             double_out=options.double_out,

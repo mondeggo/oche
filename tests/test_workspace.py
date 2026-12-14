@@ -299,6 +299,33 @@ def test_tv_look_is_shared_by_the_owner_and_an_organising_phone(application, tmp
         assert client.get("/api/tv/look").json()["theme"] == "pop"
 
 
+def test_players_page_for_the_owner_and_an_organising_phone(application, tmp_path):
+    from app.core.integrations.tv.guests import sessions
+
+    sessions.reset()
+    with (
+        TestClient(application) as client,
+        patch("app.config.CONFIG_FILE", tmp_path / "settings.json"),
+    ):
+        page = client.get("/local/players")
+        assert page.status_code == 200 and 'id="players-list"' in page.text
+        document = Document()
+        document.feed(page.text)
+        for asset in document.assets:
+            assert client.get(asset).status_code == 200, asset
+        assert 'href="/local/players"' in client.get("/local").text
+        ana = client.post("/api/players", json={"name": "Ana"}).json()
+        assert client.post("/api/players", json={"name": "ana"}).status_code == 409
+        phone = TestClient(application)
+        phone.post("/j", data={"code": phone.get("/api/tv/session").json()["code"]})
+        assert 'data-display="guest"' in phone.get("/tv/guest/players").text
+        assert 'href="/tv/guest/players"' in phone.get("/tv/guest").text
+        assert phone.post("/api/players", json={"name": "Bo"}).status_code == 200
+        # Only the owner forgets a player.
+        assert phone.delete(f"/api/players/{ana['id']}").status_code == 403
+        assert client.delete(f"/api/players/{ana['id']}").status_code == 200
+
+
 def test_guest_session_ends_after_a_quiet_spell():
     from app.core.integrations.tv.guests import IDLE_SECONDS, GuestSessions
 

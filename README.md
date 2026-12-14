@@ -12,6 +12,12 @@ can drive lighting and a caller.
   same Autodarts board API, which Play reads on the chosen engine's port (3180 or
   5180). Automatic offline scoring is verified against recorded board states only,
   not live throws; see [local games](docs/LOCAL_GAMES.md).
+- **Players**: every typed name in Play or a tournament is a player profile with
+  running statistics since their first game (games, wins, average, 180s, best
+  checkout, doubles and trebles, results against each opponent) and a heatmap.
+  **Players** beside **Tournament** compares two of them. A taken name must be
+  picked as that player ("it's me") or changed, so statistics never mix; generated
+  names and bots play as guests.
 - **Play on Autodarts**: Autodarts Play inside Oche, over local HTTPS. The Autodarts
   integration adds it below Play while it is switched on.
 - **Vision engines** (Integrations): Autodarts, on by default, and OcheCore, an

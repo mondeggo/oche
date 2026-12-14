@@ -16,7 +16,7 @@ from .guests import COOKIE, public_base, sessions
 pages = APIRouter(include_in_schema=False)
 api = APIRouter(prefix="/api/tv")
 STATIC = "/static/integrations/tv"
-GUEST_PLAY, GUEST_TOURNAMENT = "/tv/guest", "/tv/guest/tournament"
+GUEST_PLAY, GUEST_TOURNAMENT, GUEST_PLAYERS = "/tv/guest", "/tv/guest/tournament", "/tv/guest/players"
 
 
 def require_enabled() -> None:
@@ -113,7 +113,8 @@ async def guest_play(request: Request):
     """The organiser's Play: games, players and options, with invite and end buttons."""
     if not organiser(request):
         return join_page(request, "This session has ended. Scan the code on the TV to play again.")
-    return play(request, "guest", ["tv/guest.html"], ["guest.js"], tournament_href=GUEST_TOURNAMENT)
+    return play(request, "guest", ["tv/guest.html"], ["guest.js"], tournament_href=GUEST_TOURNAMENT,
+                players_href=GUEST_PLAYERS)
 
 
 @pages.get(GUEST_TOURNAMENT)
@@ -124,6 +125,18 @@ async def guest_tournament(request: Request):
     return templates.TemplateResponse(request=request, name="tournament.html", context={
         "active_nav": "local", "bare": True, "display": "guest",
         "play_href": GUEST_PLAY, "tournament_href": GUEST_TOURNAMENT,
+        "page_styles": [f"{STATIC}/tv.css"],
+    })
+
+
+@pages.get(GUEST_PLAYERS)
+async def guest_players(request: Request):
+    """Players and their statistics for the organiser, without forgetting anyone."""
+    require_enabled()
+    if not organiser(request):
+        return RedirectResponse("/j", status_code=303)
+    return templates.TemplateResponse(request=request, name="players.html", context={
+        "active_nav": "local", "bare": True, "display": "guest", "play_href": GUEST_PLAY,
         "page_styles": [f"{STATIC}/tv.css"],
     })
 

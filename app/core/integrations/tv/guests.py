@@ -15,7 +15,7 @@ from app.services import access
 COOKIE = "oche_guest"
 IDLE_SECONDS = 20 * 60
 # Organisers run games and tournaments; everything else stays with the owner.
-GUEST_WRITES = ("/api/local/", "/api/tournament", "/api/tv/session/", "/api/tv/look")
+GUEST_WRITES = ("/api/local/", "/api/tournament", "/api/tv/session/", "/api/tv/look", "/api/players")
 
 
 def _join_code() -> str:
@@ -88,16 +88,19 @@ def public_base(request: Request) -> str:
 
 
 # Without the access PIN, a device reaches the TV screens, joining and the organiser's pages.
-PAGES = ("/tv", "/tv/kiosk", "/j", "/tv/guest", "/tv/guest/tournament")
+PAGES = ("/tv", "/tv/kiosk", "/j", "/tv/guest", "/tv/guest/tournament", "/tv/guest/players")
 READS = ("/api/local", "/api/local/live", "/api/engines", "/api/tv/session", "/api/tv/look", "/api/tournament", "/api/ui")
 
 
 def admit(connection, method: str) -> bool:
     path = connection.url.path
     if method in {"GET", "HEAD"}:
-        return path in PAGES or path in READS or path.startswith(("/j/", "/api/tournament/history"))
+        return path in PAGES or path in READS or path.startswith(("/j/", "/api/tournament/history", "/api/players"))
     if method == "POST" and path == "/j":
         return True
+    # Guests add players but only the owner forgets one.
+    if path.startswith("/api/players") and method != "POST":
+        return False
     return path.startswith(GUEST_WRITES) and sessions.organiser(connection.cookies.get(COOKIE))
 
 
@@ -106,7 +109,8 @@ def guard(request: Request):
     until it signs in with the access PIN."""
     if request.method in {"GET", "HEAD", "OPTIONS"} or not sessions.organiser(request.cookies.get(COOKIE)):
         return None
-    if request.url.path.startswith(GUEST_WRITES) or request.url.path in {"/j", "/login"}:
+    forgetting = request.url.path.startswith("/api/players") and request.method != "POST"
+    if (request.url.path.startswith(GUEST_WRITES) and not forgetting) or request.url.path in {"/j", "/login"}:
         return None
     if access.enabled() and access.owner(request):
         return None

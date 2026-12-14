@@ -22,6 +22,7 @@ from app.core.board.detection import BOARD_URL
 from app.core.board.local import LocalBoardConnection
 from app.core.errors import ConnectionProblem
 from app.core.events import Coords, Dart, EventBus, EventNormalizer, MatchFrame, Player, Segment, Turn
+from app.core.players import Players
 from app.core.storage import write_private_json
 
 BOARD_ID = "oche-local"
@@ -37,6 +38,9 @@ class LocalPlayer(BaseModel):
     auto: Literal["easy", "medium", "hard"] | None = None
     # Games other than X01 have no scoring average, so their bots play at a fixed difficulty.
     difficulty: Literal["easy", "medium", "hard"] | None = None
+    # The player's profile for statistics; a guest, such as a generated name, has none.
+    profile: str | None = Field(default=None, max_length=60)
+    guest: bool = False
 
     @model_validator(mode="after")
     def one_bot_kind(self) -> "LocalPlayer":
@@ -52,7 +56,7 @@ class LocalPlayer(BaseModel):
 class LocalOptions(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     players: list[LocalPlayer] = Field(
-        default_factory=lambda: [LocalPlayer(name="Player 1")], min_length=1, max_length=8
+        default_factory=lambda: [LocalPlayer(name="Player 1", guest=True)], min_length=1, max_length=8
     )
     mode: Literal["x01", "football", "cricket", "atc", "countup", "bobs27", "shanghai"] = "x01"
     goals_to_win: Literal[3, 5] = 5
@@ -284,6 +288,7 @@ class LocalGames:
         gated: Callable[[], bool] = lambda: False,
     ):
         self.path = directory / "local-game.json"
+        self.players = Players(directory)
         self.http, self.bus = http, bus
         self.connection = LocalBoardConnection(http, board_url)
         # Whether the engine tells what to fix before the first dart; see Engine.hold.
@@ -414,6 +419,17 @@ class LocalGames:
         # Commit to disk before publishing a change to integrations.
         write_private_json(self.path, saved.model_dump(mode="json", by_alias=True))
         self.saved, self.error = saved, None
+        if saved.active and self._over(saved) and saved.frame.id not in self.players.counted:
+            # The deciding visit never reaches Next turn, so it is counted with the game.
+            self._count_visit(saved, saved.frame.turns[0], saved.frame.player)
+            self.players.game(saved.frame.id, saved.options.mode, [p.profile for p in saved.options.players],
+                              saved.frame.winner)
+
+    def _count_visit(self, saved: SavedLocalGame, turn, player: int) -> None:
+        if saved.bull_off is not None or not 0 <= player < len(saved.options.players):
+            return
+        self.players.visit(saved.options.players[player].profile, saved.options.mode, turn,
+                           x01_finish=saved.options.mode == "x01" and saved.frame.game_winner == player)
 
     def game_state(self) -> dict:
         available = self.active and (
@@ -508,6 +524,12 @@ class LocalGames:
     ) -> None:
         if self.active:
             raise ConnectionProblem("End the current local game before starting another.")
+        # Every human player gets their profile now, so a taken name stops here.
+        profiles = self.players.resolve(options.players)
+        options = options.model_copy(update={"players": [
+            player.model_copy(update={"profile": profile})
+            for player, profile in zip(options.players, profiles, strict=True)
+        ]})
         players = [Player(id=str(uuid4()), name=player.name, boardId=BOARD_ID) for player in options.players]
         game = games.start(options, len(players)) if options.mode in games.MODES else None
         initial_score = (
@@ -752,6 +774,8 @@ class LocalGames:
         frame, turn = saved.frame, saved.frame.turns[0]
         if self._over(saved):
             raise ConnectionProblem("The game is finished. End it to start a new game.")
+        # Counted once the visit is over, before a won leg or the bull-off resets the frame.
+        thrower, leg_won, bull_off = frame.player, frame.game_winner == frame.player, saved.bull_off is not None
         if not turn.throws:
             raise ConnectionProblem("Throw at least one dart before continuing.")
         turn.finished_at = turn.finished_at or datetime.now(UTC).isoformat()
@@ -789,6 +813,9 @@ class LocalGames:
             frame.player = (frame.player + 1) % len(frame.players)
             if frame.player == saved.leg_starter:
                 frame.round += 1
+        if not bull_off and not self._over(saved) and 0 <= thrower < len(saved.options.players):
+            self.players.visit(saved.options.players[thrower].profile, saved.options.mode, turn,
+                               x01_finish=saved.options.mode == "x01" and leg_won)
         saved.visit_start = frame.game_scores[frame.player]
         frame.turns.insert(
             0,

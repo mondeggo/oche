@@ -15,6 +15,7 @@ from app import __version__
 from app.config import DATA_DIR, load_config
 from app.core.api.http import create_router as create_core_router
 from app.core.api.local import router as local_router
+from app.core.api.players import router as players_router
 from app.core.api.tournaments import router as tournament_router
 from app.core.api.ui import UISettings
 from app.core.api.ui import router as ui_router
@@ -126,7 +127,7 @@ def create_app(
             response.headers["Cache-Control"] = "no-store"
         elif (
             request.url.path in routes
-            or request.url.path in {"/", "/local", "/local/tournament"}
+            or request.url.path in {"/", "/local", "/local/tournament", "/local/players"}
             or request.url.path.startswith("/static/")
         ):
             response.headers["Cache-Control"] = "no-cache"
@@ -149,6 +150,7 @@ def create_app(
     for router in (
         core_router,
         local_router,
+        players_router,
         tournament_router,
         events_router,
         lighting_router,
@@ -200,6 +202,10 @@ def create_app(
             name="local.html",
             context={"active_nav": "local", "vision_engines": detection_engines.status()},
         )
+
+    @application.get("/local/players")
+    async def players(request: Request):
+        return templates.TemplateResponse(request=request, name="players.html", context={"active_nav": "local"})
 
     @application.get("/local/tournament")
     async def tournament(request: Request):
