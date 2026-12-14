@@ -741,6 +741,21 @@ function setupOptions() {
   };
 }
 
+/* The engine menu opens below its button, aligned to the button's right edge. When the
+   buttons wrap under the title, that would push it under the sidebar, so it then aligns to
+   the button's left edge, and it never runs past the content area. */
+function placeEngineMenu() {
+  const menu = document.querySelector("#game-engine > .game-engines");
+  if (!menu || !$("game-engine").open) return;
+  Object.assign(menu.style, { left: "", right: "", width: "" });
+  const area = $("main").getBoundingClientRect();
+  if (menu.getBoundingClientRect().left < area.left + 16) Object.assign(menu.style, { left: "0", right: "auto" });
+  const box = menu.getBoundingClientRect();
+  if (box.right > area.right - 16) menu.style.width = `${Math.max(240, area.right - 16 - box.left)}px`;
+}
+$("game-engine").addEventListener("toggle", placeEngineMenu);
+addEventListener("resize", placeEngineMenu);
+
 // An engine in standby wakes once a game is chosen, so its cameras are ready when it starts.
 async function wakeEngine() {
   try {
