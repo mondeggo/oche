@@ -13,10 +13,9 @@ export const READY_TONE = { detecting: "badge-green", starting: "badge-yellow", 
 
 /* A plain monochrome dart marks a slot still to throw; it takes the text colour. */
 const DART_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-  // Point, barrel and shaft run from the top right; the flights spread at the back, bottom left.
-  + '<path d="M21.5 2.5 17.5 6.5" stroke-width="1.3"/><path d="M17.5 6.5l-5.5 5.5" stroke-width="3.6"/>'
-  + '<path d="M12 12 7.5 16.5" stroke-width="1.3"/>'
-  + '<path d="M8.5 15.5 2 16.8l4.4.8zM8.5 15.5 7.2 22l-.8-4.4z" fill="currentColor" stroke-width="1.2"/></svg>';
+  // Lying flat: the point on the right, then the barrel and shaft, the flights spread on the left.
+  + '<path d="M23 12h-4" stroke-width="1.3"/><path d="M19 12h-7.5" stroke-width="3.6"/><path d="M11.5 12H7" stroke-width="1.3"/>'
+  + '<path d="M8 12 1.5 7.6l2.6 4.4zM8 12l-6.5 4.4 2.6-4.4z" fill="currentColor" stroke-width="1.2"/></svg>';
 
 function dartIcon() {
   const icon = document.createElement("span");

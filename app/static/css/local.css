@@ -388,6 +388,6 @@ input[aria-invalid="true"] { border-color: var(--warning) !important; }
 .game-roster input::-webkit-calendar-picker-indicator { display: none !important; }
 .game-mode-short, .game-mode-players { display: none; }
 /* The dart icon in a slot still to throw: quiet, in the slot's own text colour. */
-.game-dart-icon { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; color: var(--fg-dim); opacity: .55; }
+.game-dart-icon { display: inline-grid; place-items: center; width: 2.3em; height: 2.3em; color: var(--fg-dim); opacity: .55; }
 .game-dart-icon svg { width: 100%; height: 100%; }
 .game-dart[data-next="true"] .game-dart-icon { opacity: .9; }
