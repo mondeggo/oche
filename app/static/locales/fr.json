@@ -1671,5 +1671,7 @@
   "Text between games": "Texte entre les parties",
   "For example: SCAN TO PLAY": "Par exemple : SCANNEZ POUR JOUER",
   "Fill the panel's height": "Remplir la hauteur du panneau",
-  "Text wider than the panel scrolls. Numbers use the score digits so they fit.": "Un texte plus large que le panneau défile. Les nombres utilisent les chiffres du score pour tenir."
+  "Text wider than the panel scrolls. Numbers use the score digits so they fit.": "Un texte plus large que le panneau défile. Les nombres utilisent les chiffres du score pour tenir.",
+  "100+": "100+",
+  "140+": "140+"
 }

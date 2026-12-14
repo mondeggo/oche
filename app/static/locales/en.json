@@ -1671,5 +1671,7 @@
   "Text between games": "Text between games",
   "For example: SCAN TO PLAY": "For example: SCAN TO PLAY",
   "Fill the panel's height": "Fill the panel's height",
-  "Text wider than the panel scrolls. Numbers use the score digits so they fit.": "Text wider than the panel scrolls. Numbers use the score digits so they fit."
+  "Text wider than the panel scrolls. Numbers use the score digits so they fit.": "Text wider than the panel scrolls. Numbers use the score digits so they fit.",
+  "100+": "100+",
+  "140+": "140+"
 }

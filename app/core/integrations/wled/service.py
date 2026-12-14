@@ -31,6 +31,8 @@ EffectName = Literal[
     "bull",
     "miss",
     "throw",
+    "score_100",
+    "score_140",
     "score_180",
     "bust",
     "leg_win",
@@ -48,6 +50,8 @@ Identifier = Annotated[str, Field(pattern=r"^[a-zA-Z0-9_-]{1,40}$")]
 Colour = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
 PRIORITY = {name: 1 for name in EffectName.__args__} | {
     "bull": 2,
+    "score_100": 2,
+    "score_140": 2,
     "score_180": 3,
     "bust": 4,
     "leg_win": 5,
@@ -143,6 +147,8 @@ def default_effects() -> dict[EffectName, Effect]:
         "outer_bull": Effect(color="#00ffaa", effect=6, duration=1),
         "bull": Effect(color="#ff0080", effect=9, duration=1.5),
         "miss": Effect(color="#808080", effect=12, duration=0.5),
+        "score_100": Effect(color="#00ff60", effect=1, duration=1.5),
+        "score_140": Effect(color="#ffe000", effect=1, duration=2),
         "score_180": Effect(color="#ffb000", effect=33),
         "bust": Effect(color="#ff0000"),
         "leg_win": Effect(color="#00aaff"),
@@ -686,12 +692,15 @@ def effect_name(event: Event) -> str | None:
         "takeout_finished",
     }:
         return event.event
-    if (
-        event.event == "turn_end"
-        and event.data.get("score") == 180
-        and not event.data.get("busted")
-    ):
-        return "score_180"
+    if event.event == "turn_end" and not event.data.get("busted"):
+        # A ton (100+) and a ton-forty (140+) light up as well as the maximum.
+        score = event.data.get("score") or 0
+        if score == 180:
+            return "score_180"
+        if score >= 140:
+            return "score_140"
+        if score >= 100:
+            return "score_100"
     if event.event == "throw":
         segment = event.data.get("dart", {}).get("segment", {})
         number, multiplier = segment.get("number"), segment.get("multiplier")

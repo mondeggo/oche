@@ -107,7 +107,7 @@ const canvas = $("w2-canvas");
 const phases = { ready: tr("Ready to throw"), takeout: tr("Remove darts"), waiting: tr("Waiting"), idle: tr("Idle") };
 const events = {
   throw: tr("Any dart"), single: tr("Single"), double: tr("Double"), triple: tr("Triple"),
-  outer_bull: tr("Outer bull"), bull: tr("Bullseye"), miss: tr("Miss"), score_180: "180", bust: tr("Bust"),
+  outer_bull: tr("Outer bull"), bull: tr("Bullseye"), miss: tr("Miss"), score_100: tr("100+"), score_140: tr("140+"), score_180: "180", bust: tr("Bust"),
   leg_win: tr("Leg won"), match_win: tr("Match won"), match_started: tr("Match started"), match_ended: tr("Match ended"),
   turn_started: tr("Turn started"), takeout_started: tr("Takeout started"), takeout_finished: tr("Takeout finished"),
   manual_reset: tr("Manual reset"), calibration_started: tr("Calibration started"), calibration_finished: tr("Calibration finished"),

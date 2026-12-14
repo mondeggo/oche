@@ -2103,3 +2103,15 @@ def test_idle_text_shows_between_games_only():
     assert matrix_text(matrix, {"phase": "ready"}, None) is None
     with pytest.raises(ValidationError):
         Matrix(idle_text="x" * 61)
+
+
+@pytest.mark.parametrize(("score", "busted", "name"), [
+    (180, False, "score_180"), (140, False, "score_140"), (171, False, "score_140"),
+    (100, False, "score_100"), (139, False, "score_100"), (99, False, None), (120, True, None),
+])
+def test_tons_light_up_as_well_as_the_maximum(score, busted, name):
+    from app.core.integrations.wled.service import effect_name
+
+    event = Event(sequence=1, source="local", kind="normalized", event="turn_end", data={"score": score, "busted": busted,
+                                                              "player": {"is_local": True}})
+    assert effect_name(event) == name

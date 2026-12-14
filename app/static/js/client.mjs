@@ -251,6 +251,8 @@ export function simulationGame() {
       emit(event, "ready");
     }
     if (total === 180) emit("score_180", "takeout");
+    else if (total >= 140) emit("score_140", "takeout");
+    else if (total >= 100) emit("score_100", "takeout");
     if (scores[player] === 0) {
       emit("leg_win", "takeout"); emit("match_win", "waiting");
       emit("match_ended", "idle"); break;
