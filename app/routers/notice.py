@@ -10,7 +10,6 @@ router = APIRouter(include_in_schema=False)
 
 
 @router.get("/api/button/shutdown")
-@router.get("/api/shutdown")  # The address 0.5.0 gave; kept so configured buttons keep working.
 async def shutdown(token: str = "", cancel: bool = False):
     """Called by the power button before the board computer turns off: a plain GET with the
     token, so a microcontroller needs nothing more than one HTTP request. cancel=1 clears it."""

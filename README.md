@@ -60,7 +60,7 @@ can drive lighting and a caller.
     restarts a game with no dart yet, or asks every screen to hold the button to
     confirm; a long press (about 4 s) restarts with the same players and settings (a
     tournament match is replayed); a very long press (about 10 s) ends the game.
-  - Shutdown button, `/api/button/shutdown?token=…` (0.5.0's `/api/shutdown` still works): every screen shows that Oche is shutting
+  - Shutdown button, `/api/button/shutdown?token=…`: every screen shows that Oche is shutting
     down; `&cancel=1` clears it, and it clears itself after 10 minutes.
 - **Profiles**: save integration settings, theme and language as profiles and
   switch between them from the sidebar.

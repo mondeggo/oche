@@ -107,7 +107,7 @@ def admitted(connection: HTTPConnection, method: str) -> bool:
     if path.startswith(PUBLIC) or (method == "POST" and path == "/login"):
         return True
     # The power button has no PIN; its URL carries its own token, which the route checks.
-    if (path == "/api/shutdown" or path.startswith("/api/button/")) and method == "GET":
+    if path.startswith("/api/button/") and method == "GET":
         return True
     return any(admit(connection, method) for integration in registry.integrations()
                if integration.admits and integration.enabled for admit in integration.admits)
