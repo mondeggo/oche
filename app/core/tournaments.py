@@ -27,6 +27,7 @@ class TournamentOptions(BaseModel):
     double_out: bool = True
     legs: int = Field(default=1, ge=1, le=11, strict=True)
     sets: int = Field(default=0, ge=0, le=7, strict=True)
+    bull_off: Literal["off", "normal", "pdc"] = "off"
     input: Literal["autodarts", "manual"] = "manual"
 
     @field_validator("players")
@@ -362,6 +363,7 @@ class Tournaments:
             double_out=options.double_out,
             legs=options.legs,
             sets=options.sets,
+            bull_off=options.bull_off,
             input=options.input,
         )
 

@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import math
 import random
 import time
 from collections.abc import Callable
@@ -71,6 +72,9 @@ class LocalOptions(BaseModel):
     # X01 matches: first to this many legs, and with sets, first to this many sets of those legs.
     legs: int = Field(default=1, ge=1, le=11, strict=True)
     sets: int = Field(default=0, ge=0, le=7, strict=True)
+    # Who throws first: everyone throws one dart at the bull. "normal" (WDF) is closest to
+    # the centre; "pdc" ranks the bullseye over the outer bull, and anything else throws again.
+    bull_off: Literal["off", "normal", "pdc"] = "off"
     input: Literal["autodarts", "manual"] = "autodarts"
     bot_speed: Literal["slow", "normal", "fast"] = "normal"
     show_board: bool = True
@@ -129,6 +133,34 @@ class LocalDart(BaseModel):
         )
 
 
+class BullOffDart(BaseModel):
+    """One bull-off dart: millimetres from the centre when known, and its bed's rank."""
+
+    mm: float | None = None
+    rank: int = Field(ge=0, le=2)  # 2 bullseye, 1 outer bull, 0 anything else
+    label: str
+
+
+def bull_off_dart(dart: Dart) -> BullOffDart:
+    segment = dart.segment
+    rank = 2 if segment.number == 25 and segment.multiplier == 2 else 1 if segment.number == 25 else 0
+    mm = math.hypot(dart.coords.x, dart.coords.y) * 170 if dart.coords else None
+    return BullOffDart(mm=mm, rank=rank, label="Bull" if rank == 2 else "25" if rank else segment.name)
+
+
+def bull_off_winner(darts: list[BullOffDart], rule: str) -> int | None:
+    """The player who starts, or None for a tie that throws again."""
+    if rule == "pdc":
+        best = max(dart.rank for dart in darts)
+        leaders = [index for index, dart in enumerate(darts) if dart.rank == best]
+        return leaders[0] if best and len(leaders) == 1 else None
+    # Without a position, a bed stands for its middle: 3 mm in the bullseye, 11 mm in the outer bull.
+    distances = [dart.mm if dart.mm is not None else {2: 3.2, 1: 11.0}.get(dart.rank, 999.0) for dart in darts]
+    best = min(distances)
+    leaders = [index for index, distance in enumerate(distances) if math.isclose(distance, best, abs_tol=0.01)]
+    return leaders[0] if len(leaders) == 1 else None
+
+
 class SavedLocalGame(BaseModel):
     model_config = ConfigDict(extra="forbid")
     options: LocalOptions
@@ -148,6 +180,9 @@ class SavedLocalGame(BaseModel):
     legs_won: list[int] = Field(default_factory=list)
     sets_won: list[int] = Field(default_factory=list)
     leg_starter: int = 0
+    # An X01 bull-off before the first leg: each player's dart, then None once decided.
+    bull_off: list[BullOffDart | None] | None = None
+    bull_off_tie: bool = False
 
     @model_validator(mode="after")
     def valid_frame(self):
@@ -217,6 +252,26 @@ def next_leg(saved: "SavedLocalGame") -> None:
     frame.game_winner = frame.winner = -1
     frame.game_scores = [options.starting_score] * len(frame.players)
     frame.state = x01_state(options, saved.legs_won, saved.sets_won, -1)
+
+
+def next_bull_off(saved: "SavedLocalGame") -> None:
+    """The next player throws at the bull; once all have, the winner starts the first leg."""
+    frame, darts = saved.frame, saved.bull_off
+    waiting = [index for index, dart in enumerate(darts) if dart is None]
+    if waiting:
+        frame.player = waiting[0]
+        return
+    winner = bull_off_winner(darts, saved.options.bull_off)
+    saved.bull_off_tie = winner is None
+    if winner is None:
+        saved.bull_off = [None] * len(frame.players)
+        frame.player = 0
+        return
+    # The bull-off darts are not part of the leg, so averages and history start clean.
+    saved.bull_off = None
+    saved.leg_starter = frame.player = winner
+    frame.round = 0
+    frame.turns = []
 
 
 class LocalGames:
@@ -375,6 +430,22 @@ class LocalGames:
             )
         return {**state, "source": "local"}
 
+    def bullup(self) -> dict | None:
+        """Football's bull-up and X01's bull-off, alike for the game screen."""
+        saved = self.saved
+        if saved and saved.football and saved.football.phase == "bullup":
+            distances = saved.football.bullup
+            return {"rule": "normal", "values": distances, "labels": [None] * 2,
+                    "tie": saved.football.event == "bullup_tie"}
+        if saved and saved.bull_off is not None:
+            return {
+                "rule": saved.options.bull_off,
+                "values": [dart and dart.mm for dart in saved.bull_off],
+                "labels": [dart and dart.label for dart in saved.bull_off],
+                "tie": saved.bull_off_tie,
+            }
+        return None
+
     def status(self) -> dict:
         return {
             "active": self.active,
@@ -395,6 +466,7 @@ class LocalGames:
                 if self.saved and self.saved.game
                 else None
             ),
+            "bullup": self.bullup(),
             "tournament": (
                 {"id": self.saved.tournament_id, "match_id": self.saved.tournament_match_id}
                 if self.saved and self.saved.tournament_id
@@ -493,6 +565,9 @@ class LocalGames:
                 tournament_match_id=tournament_match_id,
                 legs_won=[0] * len(players),
                 sets_won=[0] * len(players),
+                bull_off=[None] * len(players)
+                if options.mode == "x01" and options.bull_off != "off" and len(players) > 1
+                else None,
             )
         )
         self.bot_due = None
@@ -545,6 +620,13 @@ class LocalGames:
         turn = frame.turns[0]
         turn.busted, turn.finished_at = False, None
         frame.winner = frame.game_winner = -1
+        if saved.bull_off is not None:
+            # One dart each at the bull; it decides who starts and scores nothing.
+            saved.bull_off[frame.player] = bull_off_dart(turn.throws[0]) if turn.throws else None
+            turn.points, turn.score = 0, saved.visit_start
+            if turn.throws:
+                turn.finished_at = datetime.now(UTC).isoformat()
+            return
         # With double in, darts score once a double opens the leg; an opened leg is below the start.
         opened = not options.double_in or saved.visit_start < options.starting_score
         for dart in turn.throws:
@@ -699,6 +781,8 @@ class LocalGames:
             saved.football_visit = saved.football.model_copy(deep=True)
             frame.state = saved.football.model_dump()
             saved.football_confirmed = {}
+        elif saved.bull_off is not None:
+            next_bull_off(saved)
         elif frame.game_winner >= 0:
             next_leg(saved)
         else:
@@ -999,7 +1083,11 @@ class LocalGames:
             options = self.saved.options
             # Before a double opens the leg, a double-in bot aims at double 20.
             closed = options.double_in and turn.score == options.starting_score
-            aim = "D20" if closed else bots.target(turn.score, 3 - len(turn.throws), options.double_out)
+            aim = (
+                "Bull" if self.saved.bull_off is not None
+                else "D20" if closed
+                else bots.target(turn.score, 3 - len(turn.throws), options.double_out)
+            )
             segment, coords = bots.throw(aim, level, self.random)
         self.throw(segment, bot=True, coords=coords)
 

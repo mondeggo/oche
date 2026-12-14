@@ -141,6 +141,9 @@
             <label>{{ _("Sets") }} <input id="local-sets" type="number" min="0" max="7" value="0" inputmode="numeric"></label>
           </div>
           <p class="hint">{{ _("With sets, a set goes to the first to that many legs and the match to the first to that many sets. 0 sets plays legs only.") }}</p></fieldset>
+        <fieldset id="local-bulloff-option" class="game-option"><legend>{{ _("Bull-off") }}</legend>
+          <div class="game-choices">{{ choice("bulloff", "off", _("Off"), True) }}{{ choice("bulloff", "normal", _("Closest")) }}{{ choice("bulloff", "pdc", _("Bull beats 25")) }}</div>
+          <p class="hint">{{ _("Each player throws one dart at the bull to decide who starts. Closest (WDF) wins by distance; Bull beats 25 (PDC) counts only the bull, and anything else throws again.") }}</p></fieldset>
         <fieldset class="game-option"><legend>{{ _("Player names") }}</legend>
           <div class="game-choices">{{ choice("names", "numbered", _("Numbered"), True) }}{{ choice("names", "random", _("Random")) }}</div>
           <p class="hint">{{ _("Numbered names follow the list: Player 1, Player 2 and so on. Names you type are kept.") }}</p></fieldset>

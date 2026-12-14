@@ -115,6 +115,7 @@ $("tournament-setup").addEventListener("submit", event => {
       double_in: $("tournament-in").value === "double",
       legs: Math.min(11, Math.max(1, Math.round(Number($("tournament-legs").value)) || 1)),
       sets: Math.min(7, Math.max(0, Math.round(Number($("tournament-sets").value)) || 0)),
+      bull_off: $("tournament-bulloff").value,
       input: $("tournament-input").value,
     });
     window.ocheNavigate(`${TOURNAMENTS}?id=${encodeURIComponent(result.tournament.id)}`);

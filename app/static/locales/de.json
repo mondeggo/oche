@@ -1651,5 +1651,11 @@
   "Sets": "Sätze",
   "Sets {0}": "Sätze {0}",
   "Straight in": "Straight In",
-  "With sets, a set goes to the first to that many legs and the match to the first to that many sets. 0 sets plays legs only.": "Mit Sätzen gewinnt einen Satz, wer zuerst so viele Legs holt, und das Match, wer zuerst so viele Sätze holt. 0 Sätze spielt nur Legs."
+  "With sets, a set goes to the first to that many legs and the match to the first to that many sets. 0 sets plays legs only.": "Mit Sätzen gewinnt einen Satz, wer zuerst so viele Legs holt, und das Match, wer zuerst so viele Sätze holt. 0 Sätze spielt nur Legs.",
+  "{0} hit {1}": "{0} traf {1}",
+  "{0} wins the bull-off and starts": "{0} gewinnt das Ausbullen und beginnt",
+  "Bull beats 25": "Bull schlägt 25",
+  "Bull-off": "Ausbullen",
+  "Closest": "Am nächsten",
+  "Each player throws one dart at the bull to decide who starts. Closest (WDF) wins by distance; Bull beats 25 (PDC) counts only the bull, and anything else throws again.": "Jeder wirft einen Dart auf das Bull, um zu entscheiden, wer beginnt. „Am nächsten“ (WDF) entscheidet nach Abstand; „Bull schlägt 25“ (PDC) zählt nur das Bull, sonst wird neu geworfen."
 }

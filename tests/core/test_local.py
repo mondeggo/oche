@@ -774,3 +774,55 @@ def test_saved_games_from_before_legs_load_as_one_leg(local, tmp_path):
     assert restored.saved.legs_won == [0, 0]
     checkout_visit(restored, [(20, 3)])
     assert restored.saved.frame.game_scores[0] == 241
+
+
+def bull_dart(game, number, multiplier, mm=None):
+    game.throw(LocalDart(number=number, multiplier=multiplier).segment(),
+               coords=None if mm is None else Coords(x=0, y=mm / 170))
+
+
+@pytest.mark.parametrize(("rule", "first", "second", "starter"), [
+    ("normal", (25, 1, 12.0), (25, 1, 8.0), "Bob"),
+    ("normal", (20, 1, 60.0), (25, 2, 2.0), "Bob"),
+    ("pdc", (25, 2, 5.0), (25, 1, 1.0), "Alice"),
+    ("pdc", (25, 1, 14.0), (3, 1, 2.0), "Alice"),
+])
+def test_bull_off_decides_who_starts_without_scoring(tmp_path, rule, first, second, starter):
+    game = LocalGames(tmp_path, None, EventBus(capacity=500))
+    game.start(LocalOptions(players=["Alice", "Bob"], input="manual", bull_off=rule))
+    assert game.status()["bullup"]["rule"] == rule
+    bull_dart(game, *first)
+    with pytest.raises(ConnectionProblem):
+        bull_dart(game, *first)
+    game.next_turn()
+    bull_dart(game, *second)
+    assert game.saved.frame.game_scores == [501, 501]
+    game.next_turn()
+    frame = game.saved.frame
+    assert game.status()["bullup"] is None
+    assert frame.players[frame.player].name == starter
+    assert len(frame.turns) == 1 and frame.round == 0
+    hit(game)
+    assert frame.game_scores != [501, 501] or game.saved.frame.game_scores[frame.player] == 441
+
+
+def test_a_tied_bull_off_throws_again(tmp_path):
+    game = LocalGames(tmp_path, None, EventBus(capacity=500))
+    game.start(LocalOptions(players=["Alice", "Bob"], input="manual", bull_off="pdc"))
+    bull_dart(game, 20, 1)
+    game.next_turn()
+    bull_dart(game, 5, 1)
+    game.next_turn()
+    bullup = game.status()["bullup"]
+    assert bullup["tie"] and bullup["labels"] == [None, None]
+    assert game.saved.frame.players[game.saved.frame.player].name == "Alice"
+
+
+def test_bots_throw_their_bull_off_dart_at_the_bull(tmp_path):
+    game = LocalGames(tmp_path, None, EventBus(capacity=500))
+    game.random = random.Random(4)
+    game.start(LocalOptions(players=[{"name": "Bot", "bot": 9}, "Alice"], input="manual", bull_off="normal"))
+    game.bot_step(0)
+    game.bot_step(10)
+    assert game.saved.bull_off[0] is not None and game.saved.bull_off[0].mm is not None
+    assert game.saved.frame.game_scores == [501, 501]

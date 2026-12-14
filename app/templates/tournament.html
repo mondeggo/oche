@@ -54,6 +54,7 @@
           <label>{{ _("Scoring") }}<select id="tournament-input"><option value="manual">{{ _("Manual") }}</option><option id="tournament-automatic" value="autodarts" disabled>{{ _("Selected vision engine") }}</option></select></label>
           <label>{{ _("First to legs") }}<input id="tournament-legs" type="number" min="1" max="11" value="1" inputmode="numeric"></label>
           <label>{{ _("Sets") }}<input id="tournament-sets" type="number" min="0" max="7" value="0" inputmode="numeric"></label>
+          <label>{{ _("Bull-off") }}<select id="tournament-bulloff"><option value="off">{{ _("Off") }}</option><option value="normal">{{ _("Closest") }}</option><option value="pdc">{{ _("Bull beats 25") }}</option></select></label>
         </div>
         <p class="hint">{{ _("Every match is X01 to the legs and sets you choose. Progress is saved automatically; only one match runs at a time.") }}</p>
         <p class="hint">{{ _("Choose and start your vision engine in Play before using automatic scoring.") }} <a href="{{ play_href }}">{{ _("Play") }} →</a></p>

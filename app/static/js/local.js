@@ -190,7 +190,7 @@ function configureMode(mode) {
   const [title, description, rules] = modeInfo(mode);
   $("local-setup-title").textContent = title;
   $("local-setup-description").textContent = description;
-  for (const id of ["score", "in", "out", "legs"]) $("local-" + id + "-option").hidden = !x01;
+  for (const id of ["score", "in", "out", "legs", "bulloff"]) $("local-" + id + "-option").hidden = !x01;
   $("local-board-option").hidden = football;
   $("local-cricket-option").hidden = mode !== "cricket";
   for (const id of ["ring", "bull"]) $("local-" + id + "-option").hidden = mode !== "atc";
@@ -221,6 +221,7 @@ function prefill(value) {
   setRadio("in", options.double_in ? "double" : "straight");
   $("local-legs").value = options.legs || 1;
   $("local-sets").value = options.sets || 0;
+  setRadio("bulloff", options.bull_off || "off");
   setRadio("speed", options.bot_speed);
   setRadio("board", options.show_board ? "show" : "hide");
   setRadio("goals", options.goals_to_win || 5);
@@ -311,15 +312,16 @@ function playerCard(player, index, frame, stats, won, setup, value) {
   const meta = document.createElement("p");
   meta.className = "game-player-meta";
   const { average, last, busted, marks } = stats[index];
-  const bullup = value.football?.phase === "bullup" ? value.football.bullup : null;
+  const bullup = value.bullup;
   if (bullup) {
-    // The bull-up shows each distance; the closer player is marked once both have thrown.
-    const distance = bullup[index];
-    score.textContent = distance === null ? "–" : distance.toFixed(1);
-    const decided = bullup.every(item => item !== null) && Math.abs(bullup[0] - bullup[1]) > 0.01;
-    card.dataset.winner = String(decided && distance === Math.min(...bullup));
-    if (decided) card.dataset.active = "false";
-    meta.textContent = distance === null ? tr("Throw at the bull") : tr("mm from the bull");
+    // The bull-up shows each distance, or with PDC rules the bed: Bull, 25 or the miss.
+    const distance = bullup.values[index], label = bullup.labels[index];
+    const thrown = distance !== null || label !== null;
+    score.textContent = !thrown ? "–" : bullup.rule === "pdc" || distance === null ? tr(label) : distance.toFixed(1);
+    const leader = bullupLeader(bullup);
+    card.dataset.winner = String(leader === index);
+    if (leader !== null) card.dataset.active = "false";
+    meta.textContent = !thrown ? tr("Throw at the bull") : bullup.rule === "pdc" || distance === null ? "" : tr("mm from the bull");
     card.append(name, score, meta);
     return card;
   }
@@ -408,7 +410,8 @@ let entryVisit = null;
 function manualEntry(value) {
   if (TV) return null;
   if (value?.football?.pending) return JSON.stringify(value.football.pending);
-  if (["bullup", "finished"].includes(value?.football?.phase)) return null;
+  // A bull-up dart is placed by tapping the board, not with the keypad.
+  if (value?.bullup || value?.football?.phase === "finished") return null;
   if (!value?.active || value.options.input !== "manual" || value.finished || value.frame.winner >= 0
     || isBot(value.options.players[value.frame.player])) return null;
   const turn = value.frame.turns[0];
@@ -454,19 +457,29 @@ function resultText(value) {
   return targets?.out.every(Boolean) ? tr("Everyone is out") : tr("Draw");
 }
 
-/* Who throws the bull-up dart now, how far it landed, and who starts. */
+/* Once everyone has thrown: who starts, -1 for a tie, or null while darts are missing.
+   PDC counts the bull over the outer bull only; otherwise the closest dart wins. */
+function bullupLeader(bullup) {
+  const thrown = bullup.values.map((value, index) => value !== null || bullup.labels[index] !== null);
+  if (!thrown.every(Boolean)) return null;
+  const rank = label => label === "Bull" ? 2 : label === "25" ? 1 : 0;
+  const scores = bullup.rule === "pdc" ? bullup.labels.map(rank)
+    : bullup.values.map((value, index) => -(value ?? { 2: 3.2, 1: 11 }[rank(bullup.labels[index])] ?? 999));
+  const best = Math.max(...scores), leaders = scores.filter(score => Math.abs(score - best) <= 0.01);
+  return leaders.length === 1 && (bullup.rule !== "pdc" || best > 0) ? scores.indexOf(best) : -1;
+}
+
+/* Who throws the bull-up dart now, where the last one landed, and who starts. */
 function bullupText(value) {
-  const { frame, football } = value, turn = frame.turns[0];
-  const name = index => frame.players[index].name;
-  const [first, second] = football.bullup;
-  if (first !== null && second !== null) {
-    return Math.abs(first - second) <= 0.01 ? tr("Tie — both throw again")
-      : tr("{0} is closer and starts", { 0: name(first < second ? 0 : 1) });
-  }
-  const distance = football.bullup[frame.player];
-  if (turn.finishedAt && distance !== null) return tr("{0} is {1} mm from the bull", { 0: name(frame.player), 1: distance.toFixed(1) });
-  return football.event === "bullup_tie" ? tr("Bull-up tied — throw again")
-    : tr("{0}: throw one dart at the bull", { 0: name(frame.player) });
+  const { frame, bullup } = value, turn = frame.turns[0];
+  const name = frame.players[frame.player].name;
+  const leader = bullupLeader(bullup);
+  if (leader === -1) return tr("Tie — both throw again");
+  if (leader !== null) return tr("{0} wins the bull-off and starts", { 0: frame.players[leader].name });
+  const distance = bullup.values[frame.player], label = bullup.labels[frame.player];
+  if (turn.finishedAt && distance !== null && bullup.rule !== "pdc") return tr("{0} is {1} mm from the bull", { 0: name, 1: distance.toFixed(1) });
+  if (turn.finishedAt && label) return tr("{0} hit {1}", { 0: name, 1: tr(label) });
+  return bullup.tie ? tr("Bull-up tied — throw again") : tr("{0}: throw one dart at the bull", { 0: name });
 }
 
 /* Outlines the beds the current player aims for, like football's legal targets. */
@@ -483,7 +496,7 @@ function renderMatch(value) {
   const mode = value.options.mode;
   const football = mode === "football";
   // Football's bull-up uses the X01 screen and board; the pitch opens once a player starts.
-  const bullup = football && value.football.phase === "bullup";
+  const bullup = Boolean(value.bullup);
   $("local-match").dataset.variant = bullup ? "bullup" : mode;
   $("football-guidance").hidden = !football || bullup;
   $("football-board-toggle").hidden = $("football-help").hidden = !football || bullup || REMOTE;
@@ -534,7 +547,7 @@ function renderMatch(value) {
   $("local-phase").dataset.bust = String(Boolean(turn.busted));
   $("local-phase").dataset.hold = String(Boolean(hold));
   // X01 suggests a checkout; target games show what to aim for next.
-  const route = football || turn.finishedAt || won ? null
+  const route = football || bullup || turn.finishedAt || won ? null
     : value.targets ? targetHints(mode, value.targets, frame.player, turn.throws, value.options.atc_ring)
     // Before a double opens a double-in leg, aim at double 20.
     : value.options.double_in && frame.gameScores[frame.player] === value.options.starting_score
@@ -544,9 +557,9 @@ function renderMatch(value) {
   const dartsSignature = JSON.stringify([turn.throws, entry, route, football, removable]);
   if (dartsSignature !== dartsRevision) {
     dartsRevision = dartsSignature;
-    $("local-darts").replaceChildren(...(value.football && ["bullup", "penalties"].includes(value.football.phase) ? [0] : [0, 1, 2]).map(index => dartSlot(turn.throws[index], index,
+    $("local-darts").replaceChildren(...(bullup || value.football?.phase === "penalties" ? [0] : [0, 1, 2]).map(index => dartSlot(turn.throws[index], index,
       index === turn.throws.length - 1, entry !== null && index === turn.throws.length,
-      route?.[index - turn.throws.length], football, value.football?.phase === "bullup",
+      route?.[index - turn.throws.length], football, bullup,
       removable && index === turn.throws.length - 1, value.targets ? tr("Target") : tr("Suggested"))));
   }
   for (const button of $("local-darts").querySelectorAll("button")) button.disabled = working;
@@ -694,6 +707,7 @@ function setupOptions() {
     double_out: radio("out") === "double",
     legs: Math.min(11, Math.max(1, Math.round(Number($("local-legs").value)) || 1)),
     sets: Math.min(7, Math.max(0, Math.round(Number($("local-sets").value)) || 0)),
+    bull_off: radio("bulloff"),
     input: engineChoice() === "manual" ? "manual" : "autodarts",
     bot_speed: radio("speed"),
     show_board: selectedMode === "football" || radio("board") === "show",

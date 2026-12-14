@@ -313,6 +313,13 @@ the first thrower moves round, and `set`/`leg` advance. Frames report the counts
 `state` (`legs`, `sets`, `legsToWin`, `setsToWin`). With double in, darts score
 once a double opens the leg; bots aim at double 20 until then.
 
+A bull-off can decide who starts the first leg: each player throws one dart at the
+bull (tap the drawn board with manual scoring). **Closest** (WDF) wins by distance
+from the centre; **Bull beats 25** (PDC) ranks the bullseye over the outer bull and
+anything else throws again. Ties throw again. Bull-off darts score nothing and are
+dropped from the leg's visits once it is decided. `/api/local` reports football's
+bull-up and the X01 bull-off alike as `bullup`.
+
 ## Local tournaments
 
 Open **Tournament** beside **Choose a game** in Play. When no tournament is running,
