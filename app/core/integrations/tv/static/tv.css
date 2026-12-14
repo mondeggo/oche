@@ -142,7 +142,8 @@
 .game-page[data-display="guest"] #game-modes :is(.subtitle, .eyebrow) { display: none; }
 .game-page[data-display="guest"] #game-modes h1 { font-size: 1.7rem; }
 .game-page[data-display="guest"] .game-head-actions a { min-height: 36px; padding: 6px 14px; font-size: .85rem; }
-.game-page[data-display="guest"] .game-filters { display: none; }
+.game-page[data-display="guest"] .game-filters { gap: 6px; margin-bottom: 12px; }
+.game-page[data-display="guest"] .game-filter { min-height: 32px; padding: 4px 12px; font-size: .8rem; }
 .game-page[data-display="guest"] .game-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .game-page[data-display="guest"] .game-mode-wrap:has(> [aria-disabled="true"]) { display: none; }
 .game-page[data-display="guest"] .game-mode-wrap { aspect-ratio: 1; }
