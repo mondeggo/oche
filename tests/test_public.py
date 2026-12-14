@@ -134,3 +134,25 @@ def test_the_home_page_joins_from_its_own_origin_only(application):
         assert internet(application, **home).post("/api/local/stop", json={}).status_code in (403, 404)
         joined = internet(application, **home).post("/j", data={"code": code}, follow_redirects=False)
         assert joined.status_code == 303 and joined.headers["location"] == "/tv/guest"
+
+
+def test_the_organisers_pages_can_change_things_through_the_tunnel(application):
+    # The tunnel ends HTTPS: Oche sees http://darts.example.com, the browser https://.
+    with TestClient(application) as owner:
+        owner.put("/api/public", json={"home": "example.com", "host": "darts.example.com"})
+        code = owner.get("/api/tv/session").json()["code"]
+        tunnel = {"x-forwarded-proto": "https", "host": "darts.example.com"}
+        own = {**tunnel, "origin": "https://darts.example.com", "sec-fetch-site": "same-origin"}
+        guest = internet(application, **own)
+        joined = guest.post("/j", data={"code": code}, follow_redirects=False)
+        assert joined.status_code == 303
+        guest.cookies.set("oche_guest", joined.cookies["oche_guest"])
+        assert guest.post("/api/local/stop", json={}).status_code not in (401, 403, 404)
+        # Another site still cannot, and neither can a page claiming plain HTTP.
+        evil = internet(application, **{**tunnel, "origin": "https://evil.example"})
+        assert evil.post("/j", data={"code": code}).status_code == 403
+        downgraded = internet(application, **{**own, "x-forwarded-proto": "http"})
+        assert downgraded.post("/j", data={"code": code}).status_code == 403
+        # On the local network the header changes nothing.
+        local = TestClient(application, headers={"x-forwarded-proto": "https", "origin": "https://testserver"})
+        assert local.post("/api/local/stop", json={}).status_code == 403

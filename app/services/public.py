@@ -75,6 +75,15 @@ def from_internet(connection: HTTPConnection) -> bool:
     return bool(host) and (connection.url.hostname or "").lower() == host
 
 
+def scheme(connection: HTTPConnection) -> str:
+    """The scheme the browser used. A tunnel ends HTTPS and reaches Oche over plain HTTP, so a
+    page at https://<public host> would otherwise look like another origin than Oche itself."""
+    forwarded = connection.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    if from_internet(connection) and forwarded in {"http", "https"}:
+        return forwarded
+    return connection.url.scheme
+
+
 def client(connection: HTTPConnection) -> str:
     """Who is asking: the guest's own address through Cloudflare, else the direct peer."""
     forwarded = connection.headers.get("cf-connecting-ip", "")

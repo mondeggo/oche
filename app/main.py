@@ -108,7 +108,7 @@ def create_app(
             origin = request.headers.get("origin")
             if (
                 origin is not None
-                and not same_origin(origin, request.url.scheme, request.headers.get("host", ""))
+                and not same_origin(origin, public.scheme(request), request.headers.get("host", ""))
             ) or request.headers.get("sec-fetch-site") == "cross-site":
                 return JSONResponse({"detail": "Cross-origin changes are not allowed."}, status_code=403)
             if (
