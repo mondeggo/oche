@@ -546,6 +546,10 @@ test("checkout suggestions end on preferred doubles and respect the darts left",
   assert.deepEqual(checkout(170), ["T20", "T20", "Bull"]);
   assert.deepEqual(checkout(100), ["T20", "D20"]);
   assert.deepEqual(checkout(101), ["T17", "Bull"]);
+  // Standard routes: big trebles to the doubles players practise.
+  assert.deepEqual(checkout(141), ["T20", "T19", "D12"]);
+  assert.deepEqual(checkout(81), ["T19", "D12"]);
+  assert.deepEqual(checkout(60), ["20", "D20"]);
   assert.deepEqual(checkout(40, 1), ["D20"]);
   assert.equal(checkout(100, 1), null);
   assert.equal(checkout(169), null);

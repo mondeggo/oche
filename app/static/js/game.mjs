@@ -1,47 +1,49 @@
 /* Display helpers for local games. Scoring stays in the service. */
 
-const TRIPLES = Array.from({ length: 20 }, (_, index) => ({ name: `T${20 - index}`, value: 3 * (20 - index), double: false }));
-const SINGLES = [
-  ...Array.from({ length: 20 }, (_, index) => ({ name: `${20 - index}`, value: 20 - index, double: false })),
-  { name: "25", value: 25, double: false },
+// Checkout routes: among routes with the fewest darts, the one with the lowest cost. Costs (in
+// tenths) favour big trebles and the doubles players practise; bots.py keeps the same table.
+const SETUP_COST = { 20: 0, 19: 1, 18: 3, 17: 3, 16: 4 };
+const FINISH_COST = { 20: 0, 16: 0, 8: 3, 18: 3, 12: 3, 10: 3, 4: 5 };
+const NUMBERS = Array.from({ length: 20 }, (_, index) => 20 - index);
+const SEGMENTS = [
+  ...NUMBERS.map(n => [`T${n}`, 3 * n, SETUP_COST[n] ?? 8]),
+  ...NUMBERS.map(n => [`${n}`, n, n === 20 ? 5 : n === 19 ? 6 : 7]),
+  ["25", 25, 12],
+  ...NUMBERS.map(n => [`D${n}`, 2 * n, 15]),
+  ["Bull", 50, 20],
 ];
-// Common finishing doubles first, then the rest from high to low.
-const DOUBLES = [20, 16, 18, 12, 10, 8, 19, 17, 15, 14, 13, 11, 9, 7, 6, 5, 4, 3, 2, 1]
-  .map(number => ({ name: `D${number}`, value: 2 * number, double: true }))
-  .concat({ name: "Bull", value: 50, double: true });
-// Setup darts prefer trebles, then singles, then doubles.
-const SETUP = [...TRIPLES, ...SINGLES, ...DOUBLES];
+const DOUBLES = [...NUMBERS.map(n => [`D${n}`, 2 * n, FINISH_COST[n] ?? 8]), ["Bull", 50, 10]];
 
+/* The cheapest darts that score exactly value with that many darts, as [cost, names]. */
 function setup(value, darts) {
-  for (const dart of SETUP) {
+  let best = null;
+  for (const [name, points, cost] of SEGMENTS) {
     if (darts === 1) {
-      if (dart.value === value) return [dart.name];
-    } else if (dart.value < value) {
-      const rest = setup(value - dart.value, darts - 1);
-      if (rest) return [dart.name, ...rest];
+      if (points === value && (!best || cost < best[0])) best = [cost, [name]];
+    } else if (points < value) {
+      const rest = setup(value - points, darts - 1);
+      if (rest && (!best || cost + rest[0] < best[0])) best = [cost + rest[0], [name, ...rest[1]]];
     }
   }
-  return null;
+  return best;
 }
 
-function finish(remaining, darts, doubleOut) {
-  // Choose the finishing dart first so routes end on preferred doubles.
-  for (const last of doubleOut ? DOUBLES : SETUP) {
-    if (last.value === remaining && darts === 1) return [last.name];
-    if (darts > 1 && last.value < remaining) {
-      const route = setup(remaining - last.value, darts - 1);
-      if (route) return [...route, last.name];
-    }
-  }
-  return null;
-}
-
-/** Suggest the shortest finish for an X01 score, or null when none fits. */
+/** Suggest a finish for an X01 score, or null when none fits: the fewest darts, then the
+    route that favours big trebles and common doubles. */
 export function checkout(remaining, darts = 3, doubleOut = true) {
   if (!Number.isInteger(remaining) || remaining < 1 || remaining > 180 || darts < 1) return null;
   for (let count = 1; count <= Math.min(darts, 3); count++) {
-    const route = finish(remaining, count, doubleOut);
-    if (route) return route;
+    let best = null;
+    for (const [name, points, cost] of doubleOut ? DOUBLES : SEGMENTS) {
+      let route = null;
+      if (count === 1) route = points === remaining ? [cost, [name]] : null;
+      else if (points < remaining) {
+        const rest = setup(remaining - points, count - 1);
+        if (rest) route = [cost + rest[0], [...rest[1], name]];
+      }
+      if (route && (!best || route[0] < best[0])) best = route;
+    }
+    if (best) return best[1];
   }
   return null;
 }

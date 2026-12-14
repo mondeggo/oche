@@ -23,41 +23,50 @@ DIFFICULTY = {"easy": 3, "medium": 6, "hard": 9}
 # Seconds before each dart, and before the next player after a finished visit.
 SPEEDS = {"slow": (2.0, 3.0), "normal": (1.2, 2.0), "fast": (0.5, 1.0)}
 
-TRIPLES = [(f"T{number}", 3 * number) for number in range(20, 0, -1)]
-SINGLES = [(str(number), number) for number in range(20, 0, -1)] + [("25", 25)]
-# Common finishing doubles first, then the rest from high to low.
-DOUBLES = [(f"D{n}", 2 * n) for n in (20, 16, 18, 12, 10, 8, 19, 17, 15, 14, 13, 11, 9, 7, 6, 5, 4, 3, 2, 1)]
-DOUBLES.append(("Bull", 50))
-# Setup darts prefer trebles, then singles, then doubles.
-SETUP = TRIPLES + SINGLES + DOUBLES
+# Checkout routes: among routes with the fewest darts, the one with the lowest cost. Costs (in
+# tenths) favour big trebles and the doubles players practise; game.mjs keeps the same table.
+SETUP_COST = {20: 0, 19: 1, 18: 3, 17: 3, 16: 4}
+FINISH_COST = {20: 0, 16: 0, 8: 3, 18: 3, 12: 3, 10: 3, 4: 5}
+SEGMENTS = (
+    [(f"T{n}", 3 * n, SETUP_COST.get(n, 8)) for n in range(20, 0, -1)]
+    + [(str(n), n, 5 if n == 20 else 6 if n == 19 else 7) for n in range(20, 0, -1)]
+    + [("25", 25, 12)]
+    + [(f"D{n}", 2 * n, 15) for n in range(20, 0, -1)]
+    + [("Bull", 50, 20)]
+)
+DOUBLES = [(f"D{n}", 2 * n, FINISH_COST.get(n, 8)) for n in range(20, 0, -1)] + [("Bull", 50, 10)]
 
 
-def _setup(value: int, darts: int) -> list[str] | None:
-    for name, points in SETUP:
+def _setup(value: int, darts: int) -> tuple[int, list[str]] | None:
+    """The cheapest darts that score exactly ``value`` with ``darts`` darts."""
+    best = None
+    for name, points, cost in SEGMENTS:
         if darts == 1:
-            if points == value:
-                return [name]
+            if points == value and (best is None or cost < best[0]):
+                best = (cost, [name])
         elif points < value and (rest := _setup(value - points, darts - 1)):
-            return [name, *rest]
-    return None
-
-
-def _finish(remaining: int, darts: int, double_out: bool) -> list[str] | None:
-    for name, points in DOUBLES if double_out else SETUP:
-        if points == remaining and darts == 1:
-            return [name]
-        if darts > 1 and points < remaining and (route := _setup(remaining - points, darts - 1)):
-            return [*route, name]
-    return None
+            if best is None or cost + rest[0] < best[0]:
+                best = (cost + rest[0], [name, *rest[1]])
+    return best
 
 
 def checkout(remaining: int, darts: int = 3, double_out: bool = True) -> list[str] | None:
-    """Shortest finish for an X01 score, matching the route shown on the game screen."""
+    """Finish for an X01 score, matching the route shown on the game screen."""
     if not 1 <= remaining <= 180 or darts < 1:
         return None
     for count in range(1, min(darts, 3) + 1):
-        if route := _finish(remaining, count, double_out):
-            return route
+        best = None
+        for name, points, cost in DOUBLES if double_out else SEGMENTS:
+            if count == 1:
+                route = (cost, [name]) if points == remaining else None
+            elif points < remaining and (rest := _setup(remaining - points, count - 1)):
+                route = (cost + rest[0], [*rest[1], name])
+            else:
+                route = None
+            if route and (best is None or route[0] < best[0]):
+                best = route
+        if best:
+            return best[1]
     return None
 
 

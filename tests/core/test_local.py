@@ -456,7 +456,7 @@ def test_bot_board_geometry_routes_and_levels():
     assert bots.target(40, 1, True) == "D20"
     assert bots.target(170, 3, True) == "T20"
     assert bots.target(3, 1, True) == "1"  # No one-dart finish: set up a double.
-    assert bots.target(3, 1, False) == "T1"
+    assert bots.target(3, 1, False) == "3"  # A single 3 is easier than treble 1.
     rng = random.Random(7)
 
     def average(level):
@@ -826,3 +826,20 @@ def test_bots_throw_their_bull_off_dart_at_the_bull(tmp_path):
     game.bot_step(10)
     assert game.saved.bull_off[0] is not None and game.saved.bull_off[0].mm is not None
     assert game.saved.frame.game_scores == [501, 501]
+
+
+def test_bot_and_screen_checkouts_agree_for_every_score():
+    import subprocess
+    from pathlib import Path
+
+    script = (
+        "import('./app/static/js/game.mjs').then(({checkout}) => {"
+        "const out = {}; for (let r = 1; r <= 180; r++) for (const d of [1, 2, 3]) for (const o of [true, false])"
+        " out[`${r},${d},${o}`] = checkout(r, d, o); console.log(JSON.stringify(out)); })"
+    )
+    root = Path(__file__).resolve().parents[2]
+    routes = json.loads(subprocess.run(["node", "-e", script], cwd=root, capture_output=True, text=True,
+                                       check=True).stdout)
+    for key, route in routes.items():
+        remaining, darts, double_out = key.split(",")
+        assert bots.checkout(int(remaining), int(darts), double_out == "true") == route, key
