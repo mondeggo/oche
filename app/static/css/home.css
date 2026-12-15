@@ -7,7 +7,6 @@
 .core-workspace {
   font-family: var(--font-body);
   color: var(--fg);
-  /* Transparent so the page's colour bubbles show through. */
   background: transparent;
 }
 .core-workspace * {
@@ -169,6 +168,8 @@
   font-weight: 400;
   letter-spacing: -0.03em;
 }
+/* OcheCore's tilted lime highlighter under the page title, in the light theme only. */
+:root:not([data-theme="light"]) .core-workspace .page-header h1::after { display: none; }
 /* OcheCore's tilted lime highlighter under the page title. */
 .core-workspace .page-header h1::after {
   content: "";

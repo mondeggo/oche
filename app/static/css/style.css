@@ -1,15 +1,6 @@
 * { box-sizing: border-box; }
 
-/* Soft colour bubbles in opposite corners, as on OcheCore, with dashed rings in body::before/::after. */
-html {
-  background:
-    radial-gradient(circle at 101% -3%, var(--bubble-cyan) 0 11rem, transparent 11.1rem),
-    radial-gradient(circle at 99% 104%, var(--bubble-lime) 0 12rem, transparent 12.1rem),
-    radial-gradient(circle at 97% 46%, var(--bubble-coral) 0 3rem, transparent 3.1rem),
-    radial-gradient(circle at 20% 104%, var(--bubble-yellow) 0 6rem, transparent 6.1rem),
-    var(--bg);
-  background-attachment: fixed;
-}
+html { background: var(--bg); }
 
 body {
   margin: 0;
@@ -19,17 +10,6 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-body::before, body::after {
-  content: '';
-  position: fixed;
-  z-index: -1;
-  border: 2px dashed var(--bubble-ring);
-  border-radius: 50%;
-  pointer-events: none;
-}
-/* A ring around the lime bubble and a small one beside the cyan bubble. */
-body::before { right: -7rem; bottom: -7rem; width: 30rem; height: 30rem; }
-body::after { top: 11rem; right: 10rem; width: 5rem; height: 5rem; }
 
 a { color: var(--link); text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
@@ -268,6 +248,8 @@ h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.3; l
 /* Page titles get OcheCore's tilted lime highlighter stroke. */
 .page-head h1 { position: relative; z-index: 0; width: fit-content; }
 .page-head h1::after { content: ''; position: absolute; right: -.1em; bottom: .04em; left: -.06em; z-index: -1; height: .3em; border-radius: 999px; background: var(--lime); opacity: .85; transform: rotate(-1.5deg); }
+/* In the dark theme the stroke would glare behind the title, so the title stands alone. */
+:root:not([data-theme="light"]) .page-head h1::after { display: none; }
 .subtitle { margin-top: 0; margin-bottom: 24px; color: var(--fg-dim); }
 .hint { margin: 12px 0 0; color: var(--fg-dim); font-size: .88rem; }
 [data-theme="light"] img[src^="/static/integrations/autodarts/logo"],
