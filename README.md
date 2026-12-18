@@ -46,6 +46,8 @@ can drive lighting and a caller.
   games and tournaments, invites co-organisers with its own QR code, and cannot
   change Oche's settings. The session ends from the phone, from the TV view page,
   or after 20 minutes without activity, and the TV then shows a new code.
+  Between games, LED matrices scroll where to type the code and the code itself (such
+  as `EXAMPLE.COM  1234`), for a setup without a screen; the TV view page can switch it off.
   The TV screens have seven themes (Oche, Arena, Mono, Newspaper, Blueprint, Pop
   art, World Cup), six dartboard styles, a heatmap of the throwing player's darts
   and big animated moments (180, ton, bust, a visit without a point, a won leg),
@@ -64,11 +66,15 @@ can drive lighting and a caller.
   screens, is local only, even with the access PIN. Five wrong codes keep a phone
   waiting a minute, and twenty give the TV a new code.
 - **Buttons** (Settings): secret addresses for physical buttons, such as ones on an
-  ESP32, called with a plain GET; both share one token and work with the access PIN on.
-  - Reset button, `/api/button/reset?token=…&press=short|long|very_long`: a short press
-    restarts a game with no dart yet, or asks every screen to hold the button to
-    confirm; a long press (about 4 s) restarts with the same players and settings (a
-    tournament match is replayed); a very long press (about 10 s) ends the game.
+  ESP32, called with a plain GET; they share one token and work with the access PIN on.
+  - Reset button, `/api/button/reset?token=…&press=short|long|very_long`: without a game,
+    a short press starts a quick game (501, single out, one leg) for two guest players and
+    a long press one against an automatic bot of medium strength, using the engine chosen
+    in Play. During a game, a short press restarts a game with no dart yet, or asks every
+    screen to hold the button to confirm; a long press (about 4 s) restarts with the same
+    players and settings (a tournament match is replayed); a very long press (about 10 s)
+    ends the game.
+  - End button, `/api/button/end?token=…`: ends the game in progress at once.
   - Shutdown button, `/api/button/shutdown?token=…`: every screen shows that Oche is shutting
     down; `&cancel=1` clears it, and it clears itself after 10 minutes.
 - **Profiles**: save integration settings, theme and language as profiles and

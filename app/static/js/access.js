@@ -56,13 +56,14 @@ async function showButton(method = "GET") {
     const urls = await api("/api/shutdown-button", method, method === "POST" ? {} : undefined);
     $("shutdown-url").textContent = urls.url;
     $("game-button-url").textContent = `${urls.game_url}short`;
+    $("end-button-url").textContent = urls.end_url;
   } catch (cause) {
     $("shutdown-status").textContent = cause.message;
   }
 }
 $("shutdown-copy").addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(`${$("game-button-url").textContent}\n${$("shutdown-url").textContent}`);
+    await navigator.clipboard.writeText(`${$("game-button-url").textContent}\n${$("end-button-url").textContent}\n${$("shutdown-url").textContent}`);
     $("shutdown-status").textContent = tr("Address copied.");
   } catch {
     $("shutdown-status").textContent = tr("Select and copy the address above.");

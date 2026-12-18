@@ -35,6 +35,8 @@ const MESSAGES = {
   confirm_restart: () => [tr("Restart the game?"), tr("Hold the button for 4 seconds to confirm.")],
   restarted: () => [tr("Game restarted"), tr("Same players, same settings. Good darts!")],
   ended: () => [tr("Game ended"), tr("Choose the next game.")],
+  quick_players: () => [tr("Quick game"), tr("501 for two players. Player 1 throws first.")],
+  quick_bot: () => [tr("Quick game"), tr("501 against the bot. You throw first.")],
 };
 let toast = null, shownMessage = "";
 function message(value) {

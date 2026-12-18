@@ -437,3 +437,43 @@ def test_home_opens_play_and_overview_is_removed(application):
         assert 'data-view="overview"' not in workspace
         assert 'id="overview-phase"' not in workspace
         assert 'data-view="integrations"' in workspace
+
+
+def test_the_led_matrices_scroll_where_to_type_the_join_code(application, tmp_path, monkeypatch):
+    from app.core.integrations.tv.guests import sessions
+
+    sessions.reset()
+    monkeypatch.setattr("app.core.integrations.tv.guests.lan_address", lambda: "10.0.0.9")
+    monkeypatch.delenv("OCHE_PORT", raising=False)
+    with (
+        TestClient(application) as client,
+        patch("app.config.CONFIG_FILE", tmp_path / "settings.json"),
+    ):
+        runtime = application.state.runtime
+
+        def text():
+            runtime._join_text = (0.0, None)  # Skip the one-second cache.
+            return runtime.join_text()
+
+        code = client.get("/api/tv/session").json()["code"]
+        assert text() == f"10.0.0.9/J  {code}"
+        assert runtime.matrix_view()["join_text"] == f"10.0.0.9/J  {code}"
+        client.put("/api/public", json={"home": "example.com", "host": "darts.example.com"})
+        code = client.get("/api/tv/session").json()["code"]
+        assert text() == f"EXAMPLE.COM  {code}"
+
+        # The owner can switch it off on the TV view page.
+        assert client.get("/api/tv/session").json()["matrix"] is True
+        assert 'id="tv-kiosk-matrix"' in client.get("/integrations/tv").text
+        assert client.put("/api/tv/kiosk/matrix", json={"enabled": False}).json() == {"matrix": False}
+        assert text() is None
+        client.put("/api/tv/kiosk/matrix", json={"enabled": True})
+
+        # Nothing during a game, nor once a phone organises.
+        client.post("/api/local/start", json={"input": "manual"})
+        assert text() is None
+        client.post("/api/local/stop", json={})
+        assert text()
+        phone = TestClient(application)
+        phone.post("/j", data={"code": code})
+        assert text() is None

@@ -31,6 +31,7 @@
         <label>{{ _("Name of the place") }}
           <input id="tv-kiosk-name-input" name="name" maxlength="40" autocomplete="off" placeholder="{{ _('Optional') }}"></label>
         <p id="tv-kiosk-name-status" class="hint" role="status" aria-live="polite">{{ _("Shown large above the code. Leave it empty to show nothing.") }}</p>
+        <label class="tv-look-check"><input id="tv-kiosk-matrix" type="checkbox" checked> {{ _("Scroll the code on the LED matrices between games") }}</label>
       </form>
       <div class="btn-row">
         <a class="integration-card-link" href="/tv/kiosk" target="_blank" rel="noopener">{{ _("Open kiosk ↗") }}</a>

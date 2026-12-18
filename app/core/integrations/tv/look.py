@@ -62,3 +62,13 @@ def kiosk_name() -> str:
 def save_kiosk_name(body: KioskName) -> str:
     _store("kiosk_name", body.name.strip())
     return kiosk_name()
+
+
+def kiosk_matrix() -> bool:
+    """Whether the LED matrices scroll the kiosk's join code between games."""
+    return _saved("kiosk_matrix", True) is not False
+
+
+def save_kiosk_matrix(on: bool) -> bool:
+    _store("kiosk_matrix", bool(on))
+    return kiosk_matrix()

@@ -39,6 +39,19 @@ $("tv-kiosk-name-input").addEventListener("input", () => {
 });
 $("tv-kiosk-name-form").addEventListener("change", saveName);
 $("tv-kiosk-name-form").addEventListener("submit", event => event.preventDefault());
-api("/api/tv/session").then(session => { $("tv-kiosk-name-input").value = session.name; }).catch(() => {});
+$("tv-kiosk-matrix").addEventListener("change", async event => {
+  event.stopPropagation();
+  try {
+    const saved = await api("/api/tv/kiosk/matrix", "PUT", { enabled: $("tv-kiosk-matrix").checked });
+    $("tv-kiosk-matrix").checked = saved.matrix;
+    $("tv-kiosk-name-status").textContent = tr("Saved. The TV changes in a few seconds.");
+  } catch (cause) {
+    $("tv-kiosk-name-status").textContent = cause.message;
+  }
+});
+api("/api/tv/session").then(session => {
+  $("tv-kiosk-name-input").value = session.name;
+  $("tv-kiosk-matrix").checked = session.matrix !== false;
+}).catch(() => {});
 poll(refresh);
 bindLookForm();

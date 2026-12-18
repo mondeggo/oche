@@ -1835,5 +1835,13 @@
   "Too many wrong codes. Wait a minute and try again.": "Zu viele falsche Codes. Warten Sie eine Minute und versuchen Sie es erneut.",
   "Standby": "Standby",
   "Wake detection": "Erkennung aufwecken",
-  "The vision engine is in standby. It wakes when a game starts.": "Die Bilderkennung ist im Standby. Sie wacht beim Start eines Spiels auf."
+  "The vision engine is in standby. It wakes when a game starts.": "Die Bilderkennung ist im Standby. Sie wacht beim Start eines Spiels auf.",
+  "Quick game": "Schnelles Spiel",
+  "501 for two players. Player 1 throws first.": "501 für zwei Spieler. Spieler 1 beginnt.",
+  "501 against the bot. You throw first.": "501 gegen den Bot. Du beginnst.",
+  "Physical buttons, such as ones on an ESP32, call these addresses with a plain GET request. They share one secret token.": "Physische Tasten, etwa an einem ESP32, rufen diese Adressen mit einer einfachen GET-Anfrage auf. Sie teilen sich ein geheimes Token.",
+  "End the address with short, long or very_long. Without a game, short starts a quick game of 501 for two players and long one against an automatic bot of medium strength. During a game, short restarts a game that has not started, or asks to hold the button; long (about 4 seconds) restarts with the same players and settings; very_long (about 10 seconds) ends the game.": "Beenden Sie die Adresse mit short, long oder very_long. Ohne Spiel startet short ein schnelles 501-Spiel für zwei Spieler und long eines gegen einen automatischen Bot mittlerer Stärke. Während eines Spiels startet short ein noch nicht begonnenes Spiel neu oder bittet, die Taste zu halten; long (etwa 4 Sekunden) startet mit denselben Spielern und Einstellungen neu; very_long (etwa 10 Sekunden) beendet das Spiel.",
+  "End button": "Beenden-Taste",
+  "Ends the game in progress at once, for a button that only quits.": "Beendet das laufende Spiel sofort, für eine Taste, die nur beendet.",
+  "Scroll the code on the LED matrices between games": "Den Code zwischen den Spielen auf den LED-Matrizen laufen lassen"
 }

@@ -94,10 +94,13 @@
   </section>
   <section class="card" id="shutdown">
     <h2>{{ _("Buttons") }}</h2>
-    <p class="hint">{{ _("Physical buttons, such as ones on an ESP32, call these addresses with a plain GET request. Both share one secret token.") }}</p>
+    <p class="hint">{{ _("Physical buttons, such as ones on an ESP32, call these addresses with a plain GET request. They share one secret token.") }}</p>
     <h3>{{ _("Reset button") }} <code>/api/button/reset</code></h3>
-    <p class="hint">{{ _("End the address with short, long or very_long. Short restarts a game that has not started, or asks to hold the button; long (about 4 seconds) restarts with the same players and settings; very_long (about 10 seconds) ends the game.") }}</p>
+    <p class="hint">{{ _("End the address with short, long or very_long. Without a game, short starts a quick game of 501 for two players and long one against an automatic bot of medium strength. During a game, short restarts a game that has not started, or asks to hold the button; long (about 4 seconds) restarts with the same players and settings; very_long (about 10 seconds) ends the game.") }}</p>
     <p class="shutdown-url"><code id="game-button-url">…</code></p>
+    <h3>{{ _("End button") }} <code>/api/button/end</code></h3>
+    <p class="hint">{{ _("Ends the game in progress at once, for a button that only quits.") }}</p>
+    <p class="shutdown-url"><code id="end-button-url">…</code></p>
     <h3>{{ _("Shutdown button") }} <code>/api/button/shutdown</code></h3>
     <p class="hint">{{ _("A button that turns the setup off can call this address first: every screen then shows that Oche is shutting down. It is a plain GET request, so a microcontroller such as an ESP32 needs one HTTP call. Add &cancel=1 to clear the message; it also clears itself after 10 minutes.") }}</p>
     <p class="shutdown-url"><code id="shutdown-url">…</code></p>

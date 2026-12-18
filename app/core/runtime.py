@@ -1,4 +1,6 @@
 import asyncio
+import os
+import time
 from collections.abc import Callable
 
 import httpx
@@ -38,7 +40,8 @@ class Runtime:
         self.sources: dict = {}
         self.source_tasks: dict[str, asyncio.Task] = {}
         self._create_sources()
-        self.wled = WLED(settings.data_dir / "wled.json", http, self.bus, self.game_state)
+        self._join_text: tuple[float, str | None] = (0.0, None)
+        self.wled = WLED(settings.data_dir / "wled.json", http, self.bus, self.matrix_view)
         self.caller = Caller(
             settings.data_dir,
             http,
@@ -68,6 +71,38 @@ class Runtime:
         for source in self.sources.values():
             return source.game_state()
         return self.local.game_state()
+
+    def matrix_view(self) -> dict:
+        """The game for the LED panels, with the kiosk's join code to scroll between games."""
+        return {**self.game_state(), "join_text": self.join_text()}
+
+    def join_text(self) -> str | None:
+        """Where to type the kiosk's code, and the code, for panels to scroll when no screen
+        shows the QR code: "TNQ.CH  1234" with public access, else "192.168.1.99/J  1234".
+        None during a game, once a phone organises, or when the TV view setting is off. Read
+        at most once a second, as panels redraw often while text scrolls."""
+        checked, text = self._join_text
+        now = time.monotonic()
+        if now - checked < 1:
+            return text
+        text = None
+        if not self.local.active and registry.enabled("tv"):
+            from app.core.integrations.tv import look
+            from app.core.integrations.tv.guests import lan_address, sessions
+            from app.services import public
+
+            code = sessions.status()["code"]
+            if code and look.kiosk_matrix():
+                if public.enabled():
+                    where = public.load().home
+                elif address := lan_address():
+                    port = os.environ.get("OCHE_PORT", "80")
+                    where = f"{address}{'' if port in {'', '80'} else ':' + port}/j"
+                else:
+                    where = "code"
+                text = f"{where.upper()}  {code}"
+        self._join_text = (now, text)
+        return text
 
     def start_sources(self) -> None:
         if self.local.active:

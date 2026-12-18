@@ -447,11 +447,12 @@ WORDS = {"bust": "BUST", "score_180": "180", "bull": "BULL", "leg_win": "GAME SH
 
 
 def matrix_text(matrix: Matrix, view: dict, word: str | None) -> str | None:
-    """Words in place of the score: an effect's word, or the idle text between games."""
+    """Words in place of the score: an effect's word, or between games the kiosk's join code
+    when Oche offers one (see Runtime.join_text), else the panel's idle text."""
     if matrix.words and word in WORDS:
         return WORDS[word]
-    if matrix.idle_text and view.get("phase") == "idle":
-        return matrix.idle_text
+    if view.get("phase") == "idle":
+        return view.get("join_text") or matrix.idle_text or None
     return None
 
 

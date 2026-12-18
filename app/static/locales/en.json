@@ -1835,5 +1835,13 @@
   "Too many wrong codes. Wait a minute and try again.": "Too many wrong codes. Wait a minute and try again.",
   "Standby": "Standby",
   "Wake detection": "Wake detection",
-  "The vision engine is in standby. It wakes when a game starts.": "The vision engine is in standby. It wakes when a game starts."
+  "The vision engine is in standby. It wakes when a game starts.": "The vision engine is in standby. It wakes when a game starts.",
+  "Quick game": "Quick game",
+  "501 for two players. Player 1 throws first.": "501 for two players. Player 1 throws first.",
+  "501 against the bot. You throw first.": "501 against the bot. You throw first.",
+  "Physical buttons, such as ones on an ESP32, call these addresses with a plain GET request. They share one secret token.": "Physical buttons, such as ones on an ESP32, call these addresses with a plain GET request. They share one secret token.",
+  "End the address with short, long or very_long. Without a game, short starts a quick game of 501 for two players and long one against an automatic bot of medium strength. During a game, short restarts a game that has not started, or asks to hold the button; long (about 4 seconds) restarts with the same players and settings; very_long (about 10 seconds) ends the game.": "End the address with short, long or very_long. Without a game, short starts a quick game of 501 for two players and long one against an automatic bot of medium strength. During a game, short restarts a game that has not started, or asks to hold the button; long (about 4 seconds) restarts with the same players and settings; very_long (about 10 seconds) ends the game.",
+  "End button": "End button",
+  "Ends the game in progress at once, for a button that only quits.": "Ends the game in progress at once, for a button that only quits.",
+  "Scroll the code on the LED matrices between games": "Scroll the code on the LED matrices between games"
 }

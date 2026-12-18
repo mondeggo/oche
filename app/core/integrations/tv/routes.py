@@ -5,6 +5,7 @@ import re
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import JSONResponse, RedirectResponse
+from pydantic import BaseModel
 
 from app.core.integrations import registry
 from app.services import engines, public
@@ -166,6 +167,7 @@ async def session(request: Request):
         **status,
         "role": role,
         "name": look.kiosk_name(),
+        "matrix": look.kiosk_matrix(),
         "join_page": home or f"{base}/j",
         "join_url": None if not status["code"] else f"{home}/start?code={status['code']}" if home else f"{base}/j/{status['code']}",
     }
@@ -191,6 +193,17 @@ async def set_kiosk_name(body: look.KioskName):
     """The owner names the place; organising phones cannot change it."""
     require_enabled()
     return {"name": look.save_kiosk_name(body)}
+
+
+class KioskMatrix(BaseModel):
+    enabled: bool
+
+
+@api.put("/kiosk/matrix")
+async def set_kiosk_matrix(body: KioskMatrix):
+    """The owner chooses whether the LED matrices scroll the join code between games."""
+    require_enabled()
+    return {"matrix": look.save_kiosk_matrix(body.enabled)}
 
 
 @api.get("/look")

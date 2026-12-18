@@ -1835,5 +1835,13 @@
   "Too many wrong codes. Wait a minute and try again.": "Demasiados códigos errados. Aguarde um minuto e tente novamente.",
   "Standby": "Em espera",
   "Wake detection": "Acordar a deteção",
-  "The vision engine is in standby. It wakes when a game starts.": "O motor de visão está em espera. Acorda quando um jogo começa."
+  "The vision engine is in standby. It wakes when a game starts.": "O motor de visão está em espera. Acorda quando um jogo começa.",
+  "Quick game": "Jogo rápido",
+  "501 for two players. Player 1 throws first.": "501 para dois jogadores. O jogador 1 começa.",
+  "501 against the bot. You throw first.": "501 contra o bot. Começas tu.",
+  "Physical buttons, such as ones on an ESP32, call these addresses with a plain GET request. They share one secret token.": "Botões físicos, por exemplo num ESP32, chamam estes endereços com um simples pedido GET. Partilham um mesmo token secreto.",
+  "End the address with short, long or very_long. Without a game, short starts a quick game of 501 for two players and long one against an automatic bot of medium strength. During a game, short restarts a game that has not started, or asks to hold the button; long (about 4 seconds) restarts with the same players and settings; very_long (about 10 seconds) ends the game.": "Termine o endereço com short, long ou very_long. Sem jogo, short inicia um jogo rápido de 501 para dois jogadores e long um contra um bot automático de nível médio. Durante um jogo, short reinicia um jogo que ainda não começou, ou pede para manter o botão; long (cerca de 4 segundos) reinicia com os mesmos jogadores e definições; very_long (cerca de 10 segundos) termina o jogo.",
+  "End button": "Botão para sair",
+  "Ends the game in progress at once, for a button that only quits.": "Termina imediatamente o jogo em curso, para um botão que só serve para sair.",
+  "Scroll the code on the LED matrices between games": "Fazer deslizar o código nas matrizes LED entre jogos"
 }

@@ -53,7 +53,6 @@ def test_the_game_button_restarts_asks_and_ends(client):
     token = url.split("token=")[1].split("&")[0]
     press = lambda kind: client.get(f"/api/button/reset?token={token}&press={kind}")  # noqa: E731
     assert client.get("/api/button/reset?token=wrong&press=short").status_code == 403
-    assert press("short").status_code == 409  # Nothing to restart yet.
     players = [{"name": "A", "guest": True}, {"name": "B", "guest": True}]
     first = client.post("/api/local/start", json={"input": "manual", "players": players}).json()
     # Before any dart, a short press restarts at once.
@@ -77,7 +76,35 @@ def test_the_game_button_works_without_the_access_pin(client):
     token = client.get("/api/shutdown-button").json()["url"].split("token=")[1]
     assert client.put("/api/access", json={"pin": "2468"}).status_code == 200
     device = TestClient(client.app)
-    assert device.get(f"/api/button/reset?token={token}&press=very_long").json()["action"] == "ended"
+    # No PIN needed: the token is enough. Without a game, a very long press has nothing to end.
+    assert device.get(f"/api/button/reset?token={token}&press=very_long").json()["action"] == "none"
+
+
+def test_without_a_game_the_button_starts_a_quick_game(client, monkeypatch):
+    monkeypatch.setattr("app.services.engines.chosen", lambda: "manual")
+    urls = client.get("/api/shutdown-button").json()
+    token = urls["url"].split("token=")[1]
+    press = lambda kind: client.get(f"/api/button/reset?token={token}&press={kind}")  # noqa: E731
+    # A very long press has nothing to end.
+    assert press("very_long").json()["action"] == "none"
+    started = press("short").json()
+    assert started["action"] == "started" and started["message"]["kind"] == "quick_players"
+    game = client.get("/api/local").json()
+    options = game["options"]
+    assert options["mode"] == "x01" and options["starting_score"] == 501
+    assert not options["double_out"] and options["legs"] == 1
+    assert [player["name"] for player in options["players"]] == ["Player 1", "Player 2"]
+    assert all(player["guest"] and not player["profile"] for player in options["players"])
+    # With manual darts chosen in Play, the quick game takes manual darts too.
+    assert options["input"] == "manual"
+    # The end button quits at once; a long press then starts a game against the bot.
+    assert urls["end_url"].endswith(f"/api/button/end?token={token}")
+    assert client.get("/api/button/end?token=wrong").status_code == 403
+    assert client.get(f"/api/button/end?token={token}").json()["action"] == "ended"
+    assert client.get(f"/api/button/end?token={token}").json()["action"] == "none"
+    assert press("long").json()["message"]["kind"] == "quick_bot"
+    players = client.get("/api/local").json()["options"]["players"]
+    assert players[0]["name"] == "Player 1" and players[1]["auto"] == "medium"
 
 
 def test_the_game_button_replays_a_tournament_match(client):

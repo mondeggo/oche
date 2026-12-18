@@ -1835,5 +1835,13 @@
   "Too many wrong codes. Wait a minute and try again.": "Trop de codes erronés. Attendez une minute et réessayez.",
   "Standby": "En veille",
   "Wake detection": "Réveiller la détection",
-  "The vision engine is in standby. It wakes when a game starts.": "Le moteur de vision est en veille. Il se réveille au lancement d'une partie."
+  "The vision engine is in standby. It wakes when a game starts.": "Le moteur de vision est en veille. Il se réveille au lancement d'une partie.",
+  "Quick game": "Partie rapide",
+  "501 for two players. Player 1 throws first.": "501 à deux joueurs. Le joueur 1 commence.",
+  "501 against the bot. You throw first.": "501 contre le bot. Tu commences.",
+  "Physical buttons, such as ones on an ESP32, call these addresses with a plain GET request. They share one secret token.": "Des boutons physiques, par exemple sur un ESP32, appellent ces adresses par une simple requête GET. Ils partagent un même jeton secret.",
+  "End the address with short, long or very_long. Without a game, short starts a quick game of 501 for two players and long one against an automatic bot of medium strength. During a game, short restarts a game that has not started, or asks to hold the button; long (about 4 seconds) restarts with the same players and settings; very_long (about 10 seconds) ends the game.": "Terminez l'adresse par short, long ou very_long. Sans partie en cours, short lance une partie rapide de 501 à deux joueurs, et long une partie contre un bot automatique de niveau moyen. Pendant une partie, short redémarre une partie qui n'a pas commencé, ou demande de maintenir le bouton ; long (environ 4 secondes) redémarre avec les mêmes joueurs et réglages ; very_long (environ 10 secondes) termine la partie.",
+  "End button": "Bouton pour quitter",
+  "Ends the game in progress at once, for a button that only quits.": "Termine immédiatement la partie en cours, pour un bouton qui sert seulement à quitter.",
+  "Scroll the code on the LED matrices between games": "Faire défiler le code sur les matrices LED entre les parties"
 }
