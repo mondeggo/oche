@@ -175,15 +175,19 @@ def test_football_setup_defaults_and_board_controls(application):
         assert 'Display shape: board to pitch' in page
 
 
-def test_game_modes_share_one_grid_and_only_the_arcade_waits(application):
+def test_game_modes_share_one_grid_and_every_card_plays(application):
     with TestClient(application) as client:
         page = client.get("/local").text
         modes = page[page.index('id="game-modes"') : page.index('id="local-setup"')]
         assert modes.count('class="game-modes"') == 1
         assert 'class="game-group">Match' not in modes
-        for mode in ("x01", "cricket", "atc", "countup", "bobs27", "shanghai", "football"):
+        for mode in ("x01", "cricket", "atc", "countup", "bobs27", "shanghai", "football",
+                     "golf", "vault", "fleet", "maze"):
             assert f'data-mode="{mode}"' in modes
-        assert modes.count('aria-disabled="true"') == 2
+        # The arcade games are all playable; no card waits as coming soon.
+        assert 'aria-disabled="true"' not in modes
+        for mode in ("golf", "vault", "fleet", "maze"):
+            assert f'data-mode="{mode}" data-category="arcade"' in modes
 
 
 def test_tv_integration_shows_play_without_the_sidebar(application, tmp_path):

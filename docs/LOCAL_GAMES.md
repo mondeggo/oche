@@ -7,9 +7,9 @@ one category or **All** (remembered in this browser). The first mode is one-leg 
 single in, straight or double out, and one to eight players sharing the board.
 Bull is 25; double bull is 50 and counts as a double for checkout. A bust restores
 the score from the beginning of the visit. Cricket, Around the Clock, Count Up,
-Bob's 27, Shanghai and Football are playable too (see
-[Target games](#target-games) and [Football](#football)). Pac-Man and Mario 64 are
-marked **Coming soon** and cannot be started yet.
+Bob's 27, Shanghai, Football and the arcade games (Mini Golf, Safe Cracker, Sea
+Battle and Maze) are playable too (see [Target games](#target-games),
+[Arcade games](#arcade-games) and [Football](#football)).
 
 Opening a game collapses the sidebar to its icon rail to give the game more room;
 leaving the game expands it again, unless it was already collapsed.
@@ -295,7 +295,7 @@ Each entry in `players` is a name, `{"name": ..., "bot": 1-11}`,
 `{"name": ..., "auto": "easy" | "medium" | "hard"}` or
 `{"name": ..., "difficulty": "easy" | "medium" | "hard"}` (one of them); a plain
 name is a human player. `mode` is `x01` (default), `cricket`, `atc`, `countup`,
-`bobs27`, `shanghai` or `football`. `/api/local` also returns `finished` (a win
+`bobs27`, `shanghai`, `football`, `golf`, `vault`, `fleet` or `maze`. `/api/local` also returns `finished` (a win
 or a game that ended without one), `targets` for the target games and `readiness`:
 the chosen vision engine's detection state. The setup screen's **Local detection**
 badge shows `readiness` before a game (Ready, Starting, Calibrating, Waiting,
@@ -334,7 +334,7 @@ If one is running, its card appears above the history instead. Enter a tournamen
 301, 501 or 701, straight or double in and out, first to 1–11 legs and optionally
 first to 1–7 sets, with an optional bull-off, and manual scoring or the vision engine
 selected in Play. Only one match runs at a time on this board. A tournament can also
-play Cricket, Around the Clock, Count Up, Bob's 27, Shanghai or Football with their
+play Cricket, Around the Clock, Count Up, Bob's 27, Shanghai, Football or an arcade game with their
 own settings; each match is one game, and a game that ends level plays again
 (football tournaments settle a draw on penalties or golden goal).
 
@@ -419,6 +419,37 @@ Count Up bots aim at T20. The frame's `variant` (`Cricket`, `ATC`, `Count Up`,
 `Bob's 27`, `Shanghai`) is the one the caller already understands: segment calls
 for Cricket, Around the Clock and Bob's 27, the next target in Around the Clock,
 and visit points (Cricket's turn total) at the end of a visit.
+
+## Arcade games
+
+Mini Golf, Safe Cracker, Sea Battle and Maze (`app/core/arcade.py`) are Oche's own
+party games in the Arcade category, beside Football. They use the target-game screen
+and its replayed visits; random set-ups (the combination, the fleets, the guard's
+start) are drawn when the game starts and kept in the saved game. `targets` and the
+frame's state hide what players must not see: the safe shows only opened locks, and
+fleets only the parts hit or found by radar.
+
+- **Mini Golf** (`golf`): nine holes, hole *n* being the number *n*. A visit's best
+  dart on the hole's number counts: a treble is a hole in one, a double two strokes,
+  a single three; missing the number costs five. The fewest strokes win.
+- **Safe Cracker** (`vault`): a hidden combination of three numbers. Hitting one opens
+  its lock for a point; any other number is hot within two segments of a closed
+  lock's number, cold otherwise, and the game line shows the last dart's hint. It
+  ends when every lock is open or after ten rounds; the most locks win.
+- **Sea Battle** (`fleet`): two to eight players, a bot counting. Each has a hidden
+  fleet of ships four, three and two neighbouring numbers long. Darts hit rivals'
+  ships, a double twice and a treble three times; a ship sinks after as many hits as
+  its length. The bull shows one unseen part of a rival's ship, the bullseye two. A
+  sunk fleet is out; the last fleet afloat wins, or after fifteen rounds the one with
+  the most left. Cards show each player's fleet still afloat.
+- **Maze** (`maze`): every number holds a gem for a point. A guard walks two segments
+  around the board after every visit and is marked on the board; hitting its number
+  costs one of three lives. After a bull in the same visit, hitting the guard catches
+  it for three points and sends it to the far side. All twenty gems win at once;
+  otherwise the most points after twelve rounds win.
+
+Bots aim at T*n* in Mini Golf, near hot numbers in Safe Cracker, at the ship parts
+found in Sea Battle, and at gems away from the guard in Maze.
 
 Checkout suggestions appear in the remaining dart slots as muted **Suggested**
 labels. They update after each throw or undo and disappear when the visit ends.

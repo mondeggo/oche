@@ -88,7 +88,7 @@ export function targetLabel(number, ring = "any") {
 /** The current target number for the player, or null when the game has none. */
 function currentTarget(mode, targets, player) {
   if (mode === "atc") return targets.sequence[targets.progress[player]] ?? null;
-  return ["bobs27", "shanghai"].includes(mode) ? targets.target : null;
+  return ["bobs27", "shanghai", "golf"].includes(mode) ? targets.target : null;
 }
 
 /** What the remaining darts of the visit aim for, one label per dart, or null. */
@@ -103,6 +103,8 @@ export function targetHints(mode, targets, player, throws, ring = "any") {
   const number = currentTarget(mode, targets, player);
   if (number === null) return null;
   if (mode === "bobs27") return Array(left).fill(targetLabel(number, "double"));
+  // A treble is a hole in one.
+  if (mode === "golf") return Array(left).fill(targetLabel(number, "triple"));
   if (mode === "shanghai") {
     // A Shanghai needs the single, double and treble of the number in one visit.
     const thrown = new Set(throws.filter(dart => dart.segment.number === number).map(dart => dart.segment.multiplier));
@@ -115,6 +117,14 @@ export function targetHints(mode, targets, player, throws, ring = "any") {
 
 /** The data-hit keys of the beds the current player aims for. */
 export function targetBeds(mode, targets, player, ring = "any") {
+  const every = number => ["S", "D", "T"].map(bed => `${bed}${number}`);
+  // Safe Cracker: numbers that were hot. Sea Battle: rivals' ship parts found and still afloat.
+  if (mode === "vault") return targets.hot.filter(number => !targets.opened.includes(number)).flatMap(every);
+  if (mode === "fleet") {
+    return targets.fleets.flatMap((fleet, owner) => owner === player || targets.out[owner] ? []
+      : fleet.filter(ship => !ship.sunk).flatMap(ship => ship.cells.filter(Boolean))).flatMap(every);
+  }
+  if (mode === "maze") return [];
   if (mode === "cricket") {
     // Every number the player has still to close.
     return CRICKET.filter((_, index) => targets.marks[player][index] < 3)

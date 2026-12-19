@@ -18,7 +18,7 @@ const AUTO = { easy: "Easy", medium: "Medium", hard: "Hard" };
 const DIFFICULTY_LEVEL = { easy: 3, medium: 6, hard: 9 };
 const levelDifficulty = level => level <= 4 ? "easy" : level <= 8 ? "medium" : "hard";
 const isBot = player => Boolean(player?.bot || player?.auto || player?.difficulty);
-const ROUND_MODES = ["countup", "bobs27", "shanghai"];
+const ROUND_MODES = ["countup", "bobs27", "shanghai", "golf", "vault", "fleet", "maze"];
 
 /* The title, setup line and rules of each mode. */
 function modeInfo(mode) {
@@ -37,6 +37,14 @@ function modeInfo(mode) {
       tr("Start on 27. Each round, every hit on its double adds the double's value; miss it with all three darts and lose that value. A player below zero is out.")],
     shanghai: ["Shanghai", tr("Seven rounds · Saved on this device"),
       tr("Only the round's number scores. A single, double and treble of it in one visit is a Shanghai and wins at once; otherwise the highest total after seven rounds wins.")],
+    golf: [tr("Mini Golf"), tr("Nine holes · Saved on this device"),
+      tr("Hole 1 is the 1, hole 2 the 2, up to hole 9. Each visit, your best dart on the hole's number counts: a treble is a hole in one, a double two strokes, a single three; missing the number costs five. The fewest strokes after nine holes win.")],
+    vault: [tr("Safe Cracker"), tr("Three hidden numbers · Saved on this device"),
+      tr("The safe hides a combination of three numbers. Hit one to open its lock and score a point. Any other number gives a hint: hot when it is within two segments of a hidden number, cold otherwise. The game ends when every lock is open, or after ten rounds; the most locks win.")],
+    fleet: [tr("Sea Battle"), tr("Hidden fleets · Saved on this device"),
+      tr("Each player has a hidden fleet of three ships on neighbouring numbers: four, three and two segments long. Your darts hit your rivals' ships: a single hits once, a double twice, a treble three times, and a ship sinks after as many hits as its length. The bull is a radar that shows part of a ship; the bullseye shows two. A sunk fleet is out; the last fleet afloat wins, or after fifteen rounds the one with the most left.")],
+    maze: [tr("Maze"), tr("Twenty gems · Saved on this device"),
+      tr("Every number holds a gem: hit a number to collect its gem for a point. A guard walks around the board, two segments after every visit; hitting its number costs one of your three lives. A bull powers the rest of your visit: then hitting the guard catches it for three points and sends it to the far side. Collect all twenty gems to win at once; otherwise the most points after twelve rounds win.")],
   }[mode];
 }
 const TONE = { connected: "badge-green", waiting: "badge-yellow", waiting_for_clear: "badge-yellow",
@@ -360,6 +368,14 @@ function playerCard(player, index, frame, stats, won, setup, value) {
   }
   // Bob's 27 gains and loses doubles, so an average says nothing.
   if (mode === "bobs27") parts.splice(0, 1);
+  // The arcade games show their own progress instead of an average.
+  if (mode === "golf") parts.splice(0, 1, tr("{0} of {1} holes", { 0: targets.holes[index].length, 1: targets.rounds }));
+  if (mode === "vault") parts.splice(0, 1, tr("{0} of {1} locks", { 0: frame.gameScores[index], 1: targets.code.length }));
+  if (mode === "fleet") {
+    const afloat = targets.fleets[index].filter(ship => !ship.sunk).length;
+    parts.splice(0, 1, tr("Ships afloat: {0}", { 0: afloat }));
+  }
+  if (mode === "maze") parts.splice(0, 1, tr("Gems: {0}", { 0: targets.gems[index].length }), "♥".repeat(targets.lives[index]));
   if (targets?.out[index]) {
     card.dataset.out = "true";
     parts.push(tr("Out"));
@@ -448,11 +464,16 @@ function renderChips(value) {
       : mode === "football" ? (options.football_format === "rounds" ? tr("{0} rounds", { 0: options.football_rounds }) : tr("First to {0} goals", { 0: options.goals_to_win }))
       : mode === "cricket" ? tr(options.cricket_scoring === "cutthroat" ? "Cut-throat" : "Standard")
       : mode === "atc" ? tr({ any: "Any", double: "Doubles", triple: "Trebles" }[options.atc_ring])
+      : mode === "golf" ? tr("{0} holes", { 0: targets.rounds })
+      // The combination, with the locks still closed as question marks.
+      : mode === "vault" ? targets.code.map(number => number ?? "?").join(" · ")
+      : mode === "maze" ? tr("Guard on {0}", { 0: targets.guard_number })
       : tr("{0} rounds", { 0: targets.rounds }),
     out: mode === "x01" ? tr(options.double_out ? "Double out" : "Straight out")
       : mode === "football" ? tr(options.football_beginner ? "Beginner" : "Strict")
       : mode === "atc" && options.atc_bull ? tr("Bull finish") : "",
     round: mode === "football" && options.football_format === "rounds" ? value.football.clock
+      : mode === "golf" ? tr("Hole {0} of {1}", { 0: Math.min(frame.round + 1, targets.rounds), 1: targets.rounds })
       : ROUND_MODES.includes(mode) ? tr("Round {0} of {1}", { 0: Math.min(frame.round + 1, targets.rounds), 1: targets.rounds })
       : [options.sets ? tr("Set {0}", { 0: frame.set + 1 }) : "", options.sets || options.legs > 1 ? tr("Leg {0}", { 0: frame.leg + 1 }) : "",
         tr("Round {0}", { 0: frame.round + 1 })].filter(Boolean).join(" · "),
@@ -471,6 +492,7 @@ function resultText(value) {
   if (solo) {
     const darts = frame.turns.reduce((total, turn) => total + turn.throws.length, 0);
     if (targets.out[0]) return tr("{0} is out", { 0: name(0) });
+    if (mode === "golf") return tr("{0} finished in {1} strokes", { 0: name(0), 1: frame.gameScores[0] });
     return ["atc", "cricket"].includes(mode) ? tr("{0} finished in {1} darts", { 0: name(0), 1: darts })
       : tr("{0} scored {1}", { 0: name(0), 1: frame.gameScores[0] });
   }
@@ -503,13 +525,32 @@ function bullupText(value) {
   return bullup.tie ? tr("Bull-up tied — throw again") : tr("{0}: throw one dart at the bull", { 0: name });
 }
 
-/* Outlines the beds the current player aims for, like football's legal targets. */
+/* Outlines the beds the current player aims for, like football's legal targets; in the Maze,
+   the guard's number is marked as the one to avoid. */
 function markTargets(value) {
+  for (const node of $("local-board-svg").querySelectorAll("[data-danger]")) delete node.dataset.danger;
   if (!value.targets || value.finished) return;
   const beds = targetBeds(value.options.mode, value.targets, value.frame.player, value.options.atc_ring);
   for (const key of beds) {
     for (const node of $("local-board-svg").querySelectorAll(`[data-hit="${key}"]`)) node.dataset.target = "true";
   }
+  if (value.options.mode === "maze") {
+    for (const bed of ["S", "D", "T"]) {
+      for (const node of $("local-board-svg").querySelectorAll(`[data-hit="${bed}${value.targets.guard_number}"]`)) node.dataset.danger = "true";
+    }
+  }
+}
+
+/* The Safe Cracker's hint for the last dart, and where the Maze's guard stands. */
+const VAULT_HINTS = { unlocked: "Lock opened!", hot: "Hot!", cold: "Cold", open: "Already open" };
+function arcadeHint(value) {
+  const { options, targets, frame } = value;
+  if (!targets || value.finished) return "";
+  if (options.mode === "vault" && frame.turns[0].throws.length && targets.hints.length) {
+    return ` · ${tr(VAULT_HINTS[targets.hints.at(-1)] || "")}`;
+  }
+  if (options.mode === "maze") return ` · ${tr("Avoid {0}", { 0: targets.guard_number })}`;
+  return "";
 }
 
 function renderMatch(value) {
@@ -528,7 +569,7 @@ function renderMatch(value) {
   $("football-input-toggle").hidden = !football;
   $("football-input-toggle").textContent = tr(footballKeypad ? "Use round board" : "Use keypad");
   $("local-history-score-label").textContent = football ? tr("Goals") : mode === "x01" ? tr("Remaining")
-    : mode === "cricket" ? tr("Marks") : mode === "atc" ? tr("Hits") : tr("Total");
+    : mode === "cricket" ? tr("Marks") : mode === "atc" ? tr("Hits") : mode === "golf" ? tr("Strokes") : tr("Total");
   const turn = frame.turns[0];
   const manual = value.options.input === "manual";
   const won = value.finished;
@@ -564,7 +605,7 @@ function renderMatch(value) {
     : legWon ? tr("{0} wins the leg! Remove the darts for the next leg.", { 0: frame.players[frame.gameWinner].name })
     : bot ? tr(turn.busted ? "{0} · Bust" : "{0} is throwing…", { 0: player.name })
     : turn.busted ? tr("{0} · Bust — remove darts", { 0: player.name })
-    : tr("{0} to throw", { 0: player.name }));
+    : tr("{0} to throw", { 0: player.name })) + arcadeHint(value);
   $("local-phase").dataset.bust = String(Boolean(turn.busted));
   $("local-phase").dataset.hold = String(Boolean(hold));
   // X01 suggests a checkout; target games show what to aim for next.

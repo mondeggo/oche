@@ -26,6 +26,8 @@
 .game-screen[data-variant="football"] .game-dart { flex: 1; }
 .game-screen[data-variant="football"] .game-turn-actions { flex-direction: row; }
 #local-board-svg [data-target="true"] { stroke: var(--primary); stroke-width: 2; filter: drop-shadow(0 0 2px var(--primary)); }
+/* The Maze's guard: the number to avoid. */
+#local-board-svg [data-danger="true"] { fill: var(--danger-bright); fill-opacity: .55; stroke: var(--danger-bright); stroke-width: 2; }
 @media (max-width: 700px) {
   .game-screen[data-variant="football"] .local-arena { grid-template-columns: minmax(0, 1fr); }
   .game-screen[data-variant="football"] .game-center { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px; }

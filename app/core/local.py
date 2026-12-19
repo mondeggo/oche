@@ -58,7 +58,8 @@ class LocalOptions(BaseModel):
     players: list[LocalPlayer] = Field(
         default_factory=lambda: [LocalPlayer(name="Player 1", guest=True)], min_length=1, max_length=8
     )
-    mode: Literal["x01", "football", "cricket", "atc", "countup", "bobs27", "shanghai"] = "x01"
+    mode: Literal["x01", "football", "cricket", "atc", "countup", "bobs27", "shanghai",
+                  "golf", "vault", "fleet", "maze"] = "x01"
     goals_to_win: Literal[3, 5] = 5
     football_format: Literal["goals", "rounds"] = "rounds"
     football_rounds: int = Field(default=10, ge=2, le=200)
@@ -88,6 +89,8 @@ class LocalOptions(BaseModel):
     def football_players(self) -> "LocalOptions":
         if self.mode == "football" and len(self.players) != 2:
             raise ValueError("Football requires exactly two players.")
+        if self.mode == "fleet" and len(self.players) < 2:
+            raise ValueError("Sea Battle needs at least two players; add a bot to play alone.")
         return self
 
     @field_validator("players", mode="before")
@@ -492,7 +495,8 @@ class LocalGames:
             "finished": bool(self.saved and self._over(self.saved)),
             "targets": (
                 {
-                    **self.saved.game.model_dump(),
+                    # What players may see: the safe's combination and unseen ships stay hidden.
+                    **games.public_state(self.saved.game, self.saved.options),
                     "rounds": games.ROUNDS.get(self.saved.options.mode),
                     "sequence": games.sequence(self.saved.options),
                     "target": games.target(
@@ -551,7 +555,7 @@ class LocalGames:
             for player, profile in zip(options.players, profiles, strict=True)
         ]})
         players = [Player(id=str(uuid4()), name=player.name, boardId=BOARD_ID) for player in options.players]
-        game = games.start(options, len(players)) if options.mode in games.MODES else None
+        game = games.start(options, len(players), self.random) if options.mode in games.MODES else None
         initial_score = (
             game.scores[0] if game else 0 if options.mode == "football" else options.starting_score
         )
