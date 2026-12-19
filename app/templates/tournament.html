@@ -49,7 +49,7 @@
         <p id="tournament-format-detail" class="hint"></p>
         <div class="tournament-fields">
           <label>{{ _("Game") }}<select id="tournament-mode">
-            {%- for value, label in [("x01", "X01"), ("cricket", "Cricket"), ("atc", _("Around the Clock")), ("countup", _("Count Up")), ("bobs27", "Bob's 27"), ("shanghai", "Shanghai"), ("football", _("Football")), ("golf", _("Mini Golf")), ("vault", _("Safe Cracker")), ("fleet", _("Sea Battle")), ("maze", _("Maze"))] %}
+            {%- for value, label in [("x01", "X01"), ("cricket", "Cricket"), ("atc", _("Around the Clock")), ("countup", _("Count Up")), ("bobs27", "Bob's 27"), ("shanghai", "Shanghai"), ("football", _("Football")), ("golf", _("Mini Golf")), ("vault", _("Crack the Safe")), ("fleet", _("Battleships")), ("maze", _("Maze"))] %}
             <option value="{{ value }}">{{ label }}</option>
             {%- endfor %}
           </select></label>

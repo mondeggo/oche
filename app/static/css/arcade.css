@@ -1,0 +1,84 @@
+/* Themed boards for the arcade games (see arcade-board.mjs). Each game recolours the board's
+   beds through its variables, so the beds, wires and darts keep working as on any board. */
+
+/* Mini Golf: fairway stripes, sand bunkers and water on the rings, the cup in the middle. */
+#local-board-svg[data-variant="golf"] {
+  --board-surround: #1F4D2B; --board-number: #F4F7EC;
+  --board-dark: #3C8A36; --board-light: #5FAE4E;
+  --board-red: #E6D08F; --board-green: #3C93D6;
+  --board-wire: #DDEFD0;
+}
+#local-board-svg[data-variant="golf"] [data-hit="S25"] { fill: #6CBF5A; }
+#local-board-svg[data-variant="golf"] [data-hit="D25"] { fill: #10160F; }
+#local-board-svg[data-variant="golf"] .board-wires { opacity: .5; }
+.arcade-rough { fill: #102814; fill-opacity: .5; pointer-events: none; }
+.arcade-green { fill: #B9F27A; fill-opacity: .22; pointer-events: none; }
+.arcade-pole { stroke: #F8F8F2; stroke-width: 1.2; stroke-linecap: round; }
+.arcade-flag { fill: #EF4444; stroke: #7F1D1D; stroke-width: .4; animation: arcade-flutter 1.6s ease-in-out infinite; transform-origin: 0 -9.5px; }
+.arcade-cup { fill: #0B0F0A; }
+.arcade-ball { fill: #FFFFFF; stroke: #9CA3AF; stroke-width: .5; }
+.arcade-strokes { fill: #1F2937; font-family: var(--font-display); font-size: 5.6px; font-weight: 900; text-anchor: middle; dominant-baseline: central; }
+
+/* Crack the Safe: brushed steel and brass, a dial round the board. */
+#local-board-svg[data-variant="vault"] {
+  --board-surround: #23272E; --board-number: #F3E3B5;
+  --board-dark: #4B535E; --board-light: #77808C;
+  --board-red: #C49A3E; --board-green: #8E6E2C;
+  --board-wire: #D7C28A;
+}
+#local-board-svg[data-variant="vault"] [data-hit="S25"] { fill: #2C3036; }
+#local-board-svg[data-variant="vault"] [data-hit="D25"] { fill: #1A1D21; }
+.arcade-tick { stroke: #D7C28A; stroke-width: .5; opacity: .75; }
+.arcade-cold { fill: #8FD3FF; fill-opacity: .28; pointer-events: none; }
+.arcade-hot { fill: #FF7A2E; fill-opacity: .38; pointer-events: none; animation: arcade-glow 1.4s ease-in-out infinite alternate; }
+.arcade-lock rect { fill: #C49A3E; stroke: #5B4416; stroke-width: .6; }
+.arcade-shackle { fill: none; stroke: #E8EDF2; stroke-width: 1.6; stroke-linecap: round; }
+.arcade-keyhole { fill: #2A1E07; }
+.arcade-lock-open rect { fill: #4ADE80; stroke: #14532D; }
+
+/* Battleships: the sea, waves round it, hulls where ships were found, a radar in the middle. */
+#local-board-svg[data-variant="fleet"] {
+  --board-surround: #0B2945; --board-number: #E0F2FE;
+  --board-dark: #155A8A; --board-light: #1E73AD;
+  --board-red: #2B9BC4; --board-green: #1F7EA5;
+  --board-wire: #7DD3FC;
+}
+#local-board-svg[data-variant="fleet"] [data-hit="S25"] { fill: #0F3D2E; }
+#local-board-svg[data-variant="fleet"] [data-hit="D25"] { fill: #EF4444; }
+#local-board-svg[data-variant="fleet"] .board-wires { opacity: .45; }
+.arcade-wave { fill: none; stroke: #7DD3FC; stroke-width: .7; stroke-dasharray: 4 3; opacity: .55; animation: arcade-waves 6s linear infinite; }
+.arcade-hull { fill: #94A3B8; stroke: #E2E8F0; stroke-width: .6; pointer-events: none; }
+.arcade-sunk { fill: #334155; stroke: #64748B; }
+.arcade-wreck { stroke: #EF4444; stroke-width: 1.6; stroke-linecap: round; }
+.arcade-fire { fill: #F97316; opacity: .85; animation: arcade-glow 1s ease-in-out infinite alternate; }
+.arcade-fire-core { fill: #FDE047; }
+.arcade-radar { fill: none; stroke: #4ADE80; stroke-width: .6; }
+.arcade-radar path { transform-origin: 0 0; animation: arcade-sweep 3s linear infinite; }
+
+/* Maze: dark stone floors, thick walls, gems to collect and the guard to avoid. */
+#local-board-svg[data-variant="maze"] {
+  --board-surround: #15111D; --board-number: #E9D5FF;
+  --board-dark: #2C2638; --board-light: #3A3248;
+  --board-red: #5B4B70; --board-green: #4A3D5E;
+  --board-wire: #A895C4;
+}
+#local-board-svg[data-variant="maze"] .board-wires { stroke-width: 1.4; opacity: .9; }
+#local-board-svg[data-variant="maze"] [data-hit="S25"] { fill: #3B2F12; }
+#local-board-svg[data-variant="maze"] [data-hit="D25"] { fill: #5B4813; }
+.arcade-gem { stroke: #FFFFFF; stroke-width: .5; stroke-opacity: .7; animation: arcade-twinkle 2.4s ease-in-out infinite; }
+.arcade-gem-shine { fill: none; stroke: #FFFFFF; stroke-width: .6; stroke-linecap: round; opacity: .8; }
+.arcade-guard path { fill: #7F1D1D; stroke: #FCA5A5; stroke-width: .7; }
+.arcade-visor { fill: #1F0A0A; }
+.arcade-eye { fill: #FF3B3B; animation: arcade-scan 2s ease-in-out infinite alternate; }
+.arcade-power { fill: #FACC15; stroke: #713F12; stroke-width: .5; }
+
+.arcade-layer { pointer-events: none; }
+@keyframes arcade-flutter { from { transform: skewY(0); } 50% { transform: skewY(6deg); } to { transform: skewY(0); } }
+@keyframes arcade-glow { from { opacity: .45; } to { opacity: .95; } }
+@keyframes arcade-waves { to { stroke-dashoffset: -28; } }
+@keyframes arcade-sweep { to { transform: rotate(360deg); } }
+@keyframes arcade-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .72; } }
+@keyframes arcade-scan { from { transform: translateX(-2.6px); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .arcade-flag, .arcade-hot, .arcade-wave, .arcade-fire, .arcade-radar path, .arcade-gem, .arcade-eye { animation: none; }
+}

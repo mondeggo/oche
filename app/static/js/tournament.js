@@ -6,7 +6,7 @@ const formatLabels = { single: "Single elimination", double: "Double elimination
 const stageLabels = { swiss: "Swiss rounds", upper: "Upper bracket", lower: "Lower bracket", final: "Grand final", reset: "Grand final reset", third: "Third place", league: "League matches" };
 const GROUPS = "ABCDEFGH";
 const GAME_NAMES = { x01: "X01", cricket: "Cricket", atc: "Around the Clock", countup: "Count Up", bobs27: "Bob's 27", shanghai: "Shanghai", football: "Football",
-  golf: "Mini Golf", vault: "Safe Cracker", fleet: "Sea Battle", maze: "Maze" };
+  golf: "Mini Golf", vault: "Crack the Safe", fleet: "Battleships", maze: "Maze" };
 let saved = null, busy = false, signature = "", generation = 0;
 // An organiser's phone has its own Play and tournament addresses.
 const { play: PLAY, tournaments: TOURNAMENTS } = $("tournament-page").dataset;

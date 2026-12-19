@@ -2,6 +2,7 @@ import { tr } from "./i18n.mjs";
 import { $, api } from "./client.mjs";
 import { READINESS, READY_TONE, dartSlot, renderBoard } from "./board-view.mjs";
 import { attachPicker, loadProfiles } from "./player-picker.mjs";
+import { drawArcade } from "./arcade-board.mjs";
 import { CRICKET, WDF_RINGS, boardMarkup, checkout, cricketMarks, funnyName, nextStarter, playerStats, seats, targetBeds, targetHints, targetLabel } from "./game.mjs";
 
 import { cellDart } from "./football-pitch.mjs";
@@ -39,9 +40,9 @@ function modeInfo(mode) {
       tr("Only the round's number scores. A single, double and treble of it in one visit is a Shanghai and wins at once; otherwise the highest total after seven rounds wins.")],
     golf: [tr("Mini Golf"), tr("Nine holes · Saved on this device"),
       tr("Hole 1 is the 1, hole 2 the 2, up to hole 9. Each visit, your best dart on the hole's number counts: a treble is a hole in one, a double two strokes, a single three; missing the number costs five. The fewest strokes after nine holes win.")],
-    vault: [tr("Safe Cracker"), tr("Three hidden numbers · Saved on this device"),
+    vault: [tr("Crack the Safe"), tr("Three hidden numbers · Saved on this device"),
       tr("The safe hides a combination of three numbers. Hit one to open its lock and score a point. Any other number gives a hint: hot when it is within two segments of a hidden number, cold otherwise. The game ends when every lock is open, or after ten rounds; the most locks win.")],
-    fleet: [tr("Sea Battle"), tr("Hidden fleets · Saved on this device"),
+    fleet: [tr("Battleships"), tr("Hidden fleets · Saved on this device"),
       tr("Each player has a hidden fleet of three ships on neighbouring numbers: four, three and two segments long. Your darts hit your rivals' ships: a single hits once, a double twice, a treble three times, and a ship sinks after as many hits as its length. The bull is a radar that shows part of a ship; the bullseye shows two. A sunk fleet is out; the last fleet afloat wins, or after fifteen rounds the one with the most left.")],
     maze: [tr("Maze"), tr("Twenty gems · Saved on this device"),
       tr("Every number holds a gem: hit a number to collect its gem for a point. A guard walks around the board, two segments after every visit; hitting its number costs one of your three lives. A bull powers the rest of your visit: then hitting the guard catches it for three points and sends it to the far side. Collect all twenty gems to win at once; otherwise the most points after twelve rounds win.")],
@@ -541,7 +542,7 @@ function markTargets(value) {
   }
 }
 
-/* The Safe Cracker's hint for the last dart, and where the Maze's guard stands. */
+/* The Crack the Safe's hint for the last dart, and where the Maze's guard stands. */
 const VAULT_HINTS = { unlocked: "Lock opened!", hot: "Hot!", cold: "Cold", open: "Already open" };
 function arcadeHint(value) {
   const { options, targets, frame } = value;
@@ -642,6 +643,7 @@ function renderMatch(value) {
   renderFootball(value);
   if (REMOTE) $("local-football").hidden = true;
   markTargets(value);
+  drawArcade($("local-board-svg"), mode, value.targets, frame.player);
   const stats = playerStats(frame);
   const cards = frame.players.map((item, index) =>
     playerCard(item, index, frame, stats, won, value.options.players[index], value));

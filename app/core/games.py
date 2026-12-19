@@ -1,5 +1,5 @@
 """Target games on the X01 screen: Cricket, Around the Clock, Count Up, Bob's 27, Shanghai, and
-the arcade games of ``arcade.py`` (Mini Golf, Safe Cracker, Sea Battle and Maze).
+the arcade games of ``arcade.py`` (Mini Golf, Crack the Safe, Battleships and Maze).
 
 As in football, a visit is replayed from the state at its start, so undo and detector
 corrections are exact."""
@@ -40,13 +40,13 @@ class TargetState(BaseModel):
     winner: int = -1
     # Mini Golf: each player's strokes, hole by hole.
     holes: list[list[int]] = Field(default_factory=list)
-    # Safe Cracker: the hidden combination, the locks opened, and the hints players have seen.
+    # Crack the Safe: the hidden combination, the locks opened, and the hints players have seen.
     code: list[int] = Field(default_factory=list)
     opened: list[int] = Field(default_factory=list)
     hints: list[str] = Field(default_factory=list)
     hot: list[int] = Field(default_factory=list)
     cold: list[int] = Field(default_factory=list)
-    # Sea Battle: each player's ships ({"cells", "hits"}) and the parts of them found.
+    # Battleships: each player's ships ({"cells", "hits"}) and the parts of them found.
     fleets: list[list[dict]] = Field(default_factory=list)
     revealed: list[list[int]] = Field(default_factory=list)
     # Maze: the gems each player collected, their lives, the guard's place around the board

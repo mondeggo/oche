@@ -1845,8 +1845,8 @@
   "Ends the game in progress at once, for a button that only quits.": "Ends the game in progress at once, for a button that only quits.",
   "Scroll the code on the LED matrices between games": "Scroll the code on the LED matrices between games",
   "Mini Golf": "Mini Golf",
-  "Safe Cracker": "Safe Cracker",
-  "Sea Battle": "Sea Battle",
+  "Crack the Safe": "Crack the Safe",
+  "Battleships": "Battleships",
   "Maze": "Maze",
   "Nine holes; the fewest strokes win": "Nine holes; the fewest strokes win",
   "Find the hidden three-number combination": "Find the hidden three-number combination",
@@ -1877,7 +1877,7 @@
   "Cold": "Cold",
   "Already open": "Already open",
   "Avoid {0}": "Avoid {0}",
-  "Sea Battle needs at least two players; add a bot to play alone.": "Sea Battle needs at least two players; add a bot to play alone.",
+  "Battleships needs at least two players; add a bot to play alone.": "Battleships needs at least two players; add a bot to play alone.",
   "Ships afloat: {0}": "Ships afloat: {0}",
   "Gems: {0}": "Gems: {0}"
 }

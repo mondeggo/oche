@@ -1,4 +1,4 @@
-"""Arcade games played on the target-game screen: Mini Golf, Safe Cracker, Sea Battle and Maze.
+"""Arcade games played on the target-game screen: Mini Golf, Crack the Safe, Battleships and Maze.
 
 Each visit is replayed from the state at its start, as in the other target games, so undo and
 detector corrections are exact. Random set-ups (the safe's combination, the fleets, where the
@@ -12,14 +12,14 @@ from app.core.bots import ORDER
 from app.core.events import Segment
 
 MODES = ("golf", "vault", "fleet", "maze")
-VARIANTS = {"golf": "Mini Golf", "vault": "Safe Cracker", "fleet": "Sea Battle", "maze": "Maze"}
+VARIANTS = {"golf": "Mini Golf", "vault": "Crack the Safe", "fleet": "Battleships", "maze": "Maze"}
 # The longest each game lasts, in rounds; most end sooner.
 ROUNDS = {"golf": 9, "vault": 10, "fleet": 15, "maze": 12}
 # Mini Golf: strokes for the visit's best dart on the hole's number.
 STROKES = {3: 1, 2: 2, 1: 3}
 MISSED_HOLE = 5
 LOCKS = 3
-# Safe Cracker: a miss this close to a hidden number, in segments around the board, is hot.
+# Crack the Safe: a miss this close to a hidden number, in segments around the board, is hot.
 HOT = 2
 SHIPS = (4, 3, 2)
 LIVES = 3
@@ -197,7 +197,7 @@ def _maze(state, darts, player, round, close) -> int:
 
 def winner(state, mode: str) -> int:
     """Who wins when the rounds run out: the fewest strokes in Mini Golf, else the most points
-    (Sea Battle: the most of a fleet still afloat); -1 for a tie."""
+    (Battleships: the most of a fleet still afloat); -1 for a tie."""
     if mode == "golf":
         scores = state.scores
         best = min(scores)

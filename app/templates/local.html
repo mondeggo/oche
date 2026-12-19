@@ -21,6 +21,7 @@
 {% block content %}
 <link rel="stylesheet" href="/static/css/local.css">
 <link rel="stylesheet" href="/static/css/football.css">
+<link rel="stylesheet" href="/static/css/arcade.css">
 {%- for href in page_styles | default([]) %}<link rel="stylesheet" href="{{ href }}">{% endfor %}
 {#- Integrations can show Play as a read-only TV view or as a remote for a phone or tablet. #}
 {%- set tournament_href = tournament_href | default("/local/tournament") %}
@@ -86,8 +87,8 @@
     {{ mode("Shanghai", "party", _("Party"), _("Hit a single, double and triple of the round's number"), "shanghai") }}
     {{ mode(_("Football"), "arcade", _("Arcade"), _("Score goals with your darts"), "football") }}
     {{ mode(_("Mini Golf"), "arcade", _("Arcade"), _("Nine holes; the fewest strokes win"), "golf") }}
-    {{ mode(_("Safe Cracker"), "arcade", _("Arcade"), _("Find the hidden three-number combination"), "vault") }}
-    {{ mode(_("Sea Battle"), "arcade", _("Arcade"), _("Sink the fleets hidden around the board"), "fleet") }}
+    {{ mode(_("Crack the Safe"), "arcade", _("Arcade"), _("Find the hidden three-number combination"), "vault") }}
+    {{ mode(_("Battleships"), "arcade", _("Arcade"), _("Sink the fleets hidden around the board"), "fleet") }}
     {{ mode(_("Maze"), "arcade", _("Arcade"), _("Collect every gem and dodge the guard"), "maze") }}
   </div>
 </section>

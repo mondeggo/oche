@@ -90,7 +90,7 @@ class LocalOptions(BaseModel):
         if self.mode == "football" and len(self.players) != 2:
             raise ValueError("Football requires exactly two players.")
         if self.mode == "fleet" and len(self.players) < 2:
-            raise ValueError("Sea Battle needs at least two players; add a bot to play alone.")
+            raise ValueError("Battleships needs at least two players; add a bot to play alone.")
         return self
 
     @field_validator("players", mode="before")

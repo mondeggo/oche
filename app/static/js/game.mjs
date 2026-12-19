@@ -118,7 +118,7 @@ export function targetHints(mode, targets, player, throws, ring = "any") {
 /** The data-hit keys of the beds the current player aims for. */
 export function targetBeds(mode, targets, player, ring = "any") {
   const every = number => ["S", "D", "T"].map(bed => `${bed}${number}`);
-  // Safe Cracker: numbers that were hot. Sea Battle: rivals' ship parts found and still afloat.
+  // Crack the Safe: numbers that were hot. Battleships: rivals' ship parts found and still afloat.
   if (mode === "vault") return targets.hot.filter(number => !targets.opened.includes(number)).flatMap(every);
   if (mode === "fleet") {
     return targets.fleets.flatMap((fleet, owner) => owner === player || targets.out[owner] ? []
@@ -163,12 +163,12 @@ export const OCHE_RINGS = { bull: MM(6.35), outerBull: MM(15.9), tripleIn: MM(99
    darts a vision engine scored, so its board is drawn like OcheCore's. */
 export const WDF_RINGS = { bull: MM(6.35), outerBull: MM(15.9), tripleIn: MM(97.7), tripleOut: MM(107.4), doubleIn: MM(160.3), doubleOut: 100 };
 
-function polar(radius, degrees) {
+export function polar(radius, degrees) {
   const angle = degrees * Math.PI / 180;
   return [radius * Math.sin(angle), -radius * Math.cos(angle)].map(value => Number(value.toFixed(2)));
 }
 
-function sector(inner, outer, from, to) {
+export function sector(inner, outer, from, to) {
   const [ax, ay] = polar(outer, from), [bx, by] = polar(outer, to);
   const [cx, cy] = polar(inner, to), [dx, dy] = polar(inner, from);
   return `M${ax} ${ay}A${outer} ${outer} 0 0 1 ${bx} ${by}L${cx} ${cy}A${inner} ${inner} 0 0 0 ${dx} ${dy}Z`;

@@ -843,3 +843,34 @@ test('opening Updates checks again only when the last check is stale', async () 
     assert.deepEqual(posts, expected);
   }
 });
+
+test("each arcade game draws its own world on the board", async () => {
+  const { arcadeLayer } = await import("../app/static/js/arcade-board.mjs");
+  const count = (markup, name) => (markup.match(new RegExp(`class="${name}[" ]`, "g")) || []).length;
+  // Mini Golf: the flag on the hole, the rough beyond hole 9, this player's strokes.
+  const golf = arcadeLayer("golf", { target: 3, rounds: 9, holes: [[1, 2], []] }, 0);
+  assert.equal(count(golf, "arcade-flag"), 1);
+  assert.equal(count(golf, "arcade-rough"), 11);
+  assert.equal(count(golf, "arcade-ball"), 2);
+  // Crack the Safe: the dial, hints and an open lock on each number found.
+  const vault = arcadeLayer("vault", { code: [20, null, null], opened: [20], hot: [1], cold: [6, 20] }, 0);
+  assert.equal(count(vault, "arcade-tick"), 100);
+  assert.equal(count(vault, "arcade-hot"), 1);
+  assert.equal(count(vault, "arcade-cold"), 1);
+  assert.equal(count(vault, "arcade-lock arcade-lock-open"), 1);
+  // Battleships: only the rivals' ships found, never the player's own.
+  const fleets = [
+    [{ size: 2, hits: 0, sunk: false, cells: [5, 12] }],
+    [{ size: 3, hits: 3, sunk: true, cells: [20, 1, 18] }, { size: 2, hits: 1, sunk: false, cells: [6, null] }],
+  ];
+  const fleet = arcadeLayer("fleet", { fleets }, 0);
+  assert.equal(count(fleet, "arcade-hull"), 4);
+  assert.equal(count(fleet, "arcade-wreck"), 3);
+  assert.equal(count(fleet, "arcade-fire"), 1);
+  assert.equal(count(arcadeLayer("fleet", { fleets }, 1), "arcade-hull"), 2);
+  // Maze: a gem on each number still to collect, none under the guard.
+  const maze = arcadeLayer("maze", { guard_number: 20, gems: [[1, 18, 4]] }, 0);
+  assert.equal(count(maze, "arcade-gem"), 16);
+  assert.equal(count(maze, "arcade-guard"), 1);
+  assert.equal(arcadeLayer("x01", { target: 1 }, 0), "");
+});

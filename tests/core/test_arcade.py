@@ -1,4 +1,4 @@
-"""The rules of the arcade games: Mini Golf, Safe Cracker, Sea Battle and Maze."""
+"""The rules of the arcade games: Mini Golf, Crack the Safe, Battleships and Maze."""
 
 import random
 

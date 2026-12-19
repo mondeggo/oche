@@ -7,7 +7,7 @@ one category or **All** (remembered in this browser). The first mode is one-leg 
 single in, straight or double out, and one to eight players sharing the board.
 Bull is 25; double bull is 50 and counts as a double for checkout. A bust restores
 the score from the beginning of the visit. Cricket, Around the Clock, Count Up,
-Bob's 27, Shanghai, Football and the arcade games (Mini Golf, Safe Cracker, Sea
+Bob's 27, Shanghai, Football and the arcade games (Mini Golf, Crack the Safe, Sea
 Battle and Maze) are playable too (see [Target games](#target-games),
 [Arcade games](#arcade-games) and [Football](#football)).
 
@@ -422,7 +422,7 @@ and visit points (Cricket's turn total) at the end of a visit.
 
 ## Arcade games
 
-Mini Golf, Safe Cracker, Sea Battle and Maze (`app/core/arcade.py`) are Oche's own
+Mini Golf, Crack the Safe, Battleships and Maze (`app/core/arcade.py`) are Oche's own
 party games in the Arcade category, beside Football. They use the target-game screen
 and its replayed visits; random set-ups (the combination, the fleets, the guard's
 start) are drawn when the game starts and kept in the saved game. `targets` and the
@@ -432,11 +432,11 @@ fleets only the parts hit or found by radar.
 - **Mini Golf** (`golf`): nine holes, hole *n* being the number *n*. A visit's best
   dart on the hole's number counts: a treble is a hole in one, a double two strokes,
   a single three; missing the number costs five. The fewest strokes win.
-- **Safe Cracker** (`vault`): a hidden combination of three numbers. Hitting one opens
+- **Crack the Safe** (`vault`): a hidden combination of three numbers. Hitting one opens
   its lock for a point; any other number is hot within two segments of a closed
   lock's number, cold otherwise, and the game line shows the last dart's hint. It
   ends when every lock is open or after ten rounds; the most locks win.
-- **Sea Battle** (`fleet`): two to eight players, a bot counting. Each has a hidden
+- **Battleships** (`fleet`): two to eight players, a bot counting. Each has a hidden
   fleet of ships four, three and two neighbouring numbers long. Darts hit rivals'
   ships, a double twice and a treble three times; a ship sinks after as many hits as
   its length. The bull shows one unseen part of a rival's ship, the bullseye two. A
@@ -448,8 +448,14 @@ fleets only the parts hit or found by radar.
   it for three points and sends it to the far side. All twenty gems win at once;
   otherwise the most points after twelve rounds win.
 
-Bots aim at T*n* in Mini Golf, near hot numbers in Safe Cracker, at the ship parts
-found in Sea Battle, and at gems away from the guard in Maze.
+Each draws its own board (`arcade-board.mjs`, `arcade.css`), on Play and the TV: a
+fairway with sand and water, rough beyond hole 9 and the flag on the hole; a steel and
+brass safe with a dial, frosted and glowing hints and open locks; the sea with waves,
+the rivals' ships found and a radar; a stone maze with gems and the guard. The beds,
+wires and darts work as on the plain board.
+
+Bots aim at T*n* in Mini Golf, near hot numbers in Crack the Safe, at the ship parts
+found in Battleships, and at gems away from the guard in Maze.
 
 Checkout suggestions appear in the remaining dart slots as muted **Suggested**
 labels. They update after each throw or undo and disappear when the visit ends.

@@ -1845,8 +1845,8 @@
   "Ends the game in progress at once, for a button that only quits.": "Termina imediatamente o jogo em curso, para um botão que só serve para sair.",
   "Scroll the code on the LED matrices between games": "Fazer deslizar o código nas matrizes LED entre jogos",
   "Mini Golf": "Minigolfe",
-  "Safe Cracker": "Arrombador de cofres",
-  "Sea Battle": "Batalha naval",
+  "Crack the Safe": "Arrombador de cofres",
+  "Battleships": "Batalha naval",
   "Maze": "Labirinto",
   "Nine holes; the fewest strokes win": "Nove buracos; ganha quem fizer menos pancadas",
   "Find the hidden three-number combination": "Descobre a combinação secreta de três números",
@@ -1877,7 +1877,7 @@
   "Cold": "Frio",
   "Already open": "Já aberto",
   "Avoid {0}": "Evita o {0}",
-  "Sea Battle needs at least two players; add a bot to play alone.": "A batalha naval precisa de pelo menos dois jogadores; adiciona um bot para jogar sozinho.",
+  "Battleships needs at least two players; add a bot to play alone.": "A batalha naval precisa de pelo menos dois jogadores; adiciona um bot para jogar sozinho.",
   "Ships afloat: {0}": "Navios a flutuar: {0}",
   "Gems: {0}": "Gemas: {0}"
 }
