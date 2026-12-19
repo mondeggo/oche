@@ -167,7 +167,6 @@
 .game-page[data-display="guest"] .game-mode-wrap > .game-mode { justify-content: flex-start; align-items: stretch; gap: 8px; min-height: 100%; padding: 14px 10px 12px; border-top: 6px solid var(--lime); border-radius: var(--radius-sm); text-align: left; }
 .game-page[data-display="guest"] .game-mode-wrap[data-category="practice"] > .game-mode { border-top-color: var(--cyan); }
 .game-page[data-display="guest"] .game-mode-wrap[data-category="party"] > .game-mode { border-top-color: var(--yellow); }
-.game-page[data-display="guest"] .game-mode-wrap[data-category="arcade"] > .game-mode { border-top-color: var(--coral); }
 .game-page[data-display="guest"] .game-mode-head { justify-content: flex-start; min-width: 0; padding-right: 22px; }
 .game-page[data-display="guest"] .game-mode-name { min-width: 0; font-size: clamp(.95rem, 4.2vw, 1.18rem); line-height: 1.12; }
 /* Long names, such as Around the Clock, step down so they keep to two lines. */

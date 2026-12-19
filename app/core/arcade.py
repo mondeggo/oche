@@ -1,4 +1,5 @@
-"""Arcade games played on the target-game screen: Mini Golf, Crack the Safe, Battleships and Maze.
+"""Arcade games played on the target-game screen: Mini Golf, Crack the Safe, Battleships, Maze
+and Minesweeper.
 
 Each visit is replayed from the state at its start, as in the other target games, so undo and
 detector corrections are exact. Random set-ups (the safe's combination, the fleets, where the
@@ -11,10 +12,11 @@ import random
 from app.core.bots import ORDER
 from app.core.events import Segment
 
-MODES = ("golf", "vault", "fleet", "maze")
-VARIANTS = {"golf": "Mini Golf", "vault": "Crack the Safe", "fleet": "Battleships", "maze": "Maze"}
+MODES = ("golf", "vault", "fleet", "maze", "mines")
+VARIANTS = {"golf": "Mini Golf", "vault": "Crack the Safe", "fleet": "Battleships", "maze": "Maze",
+            "mines": "Minesweeper"}
 # The longest each game lasts, in rounds; most end sooner.
-ROUNDS = {"golf": 9, "vault": 10, "fleet": 15, "maze": 12}
+ROUNDS = {"golf": 9, "vault": 10, "fleet": 15, "maze": 12, "mines": 10}
 # Mini Golf: strokes for the visit's best dart on the hole's number.
 STROKES = {3: 1, 2: 2, 1: 3}
 MISSED_HOLE = 5
@@ -25,6 +27,10 @@ SHIPS = (4, 3, 2)
 LIVES = 3
 CATCH = 3
 GUARD_STEP = 2
+# Minesweeper: mines hidden among the twenty numbers; a cleared number counts the mines among
+# its neighbours this far round the board on either side.
+MINES = 5
+NEAR = 2
 
 
 def _number(segment: Segment) -> int | None:
@@ -52,6 +58,9 @@ def start(state, mode: str, count: int, rng: random.Random) -> None:
         state.gems = [[] for _ in range(count)]
         state.lives = [LIVES] * count
         state.guard = rng.randrange(20)
+    elif mode == "mines":
+        state.mines = rng.sample(range(1, 21), MINES)
+        state.lives = [LIVES] * count
 
 
 def _fleet(rng: random.Random) -> list[dict]:
@@ -83,7 +92,8 @@ def score(state, mode: str, darts: list[Segment], player: int, round: int, close
     """Play a visit into ``state`` (a copy of the visit's start); returns the visit's points.
 
     ``close`` ends the visit, as three darts or the next turn do."""
-    return {"golf": _golf, "vault": _vault, "fleet": _sea, "maze": _maze}[mode](state, darts, player, round, close)
+    return {"golf": _golf, "vault": _vault, "fleet": _sea, "maze": _maze, "mines": _mines}[mode](
+        state, darts, player, round, close)
 
 
 def _golf(state, darts, player, round, close) -> int:
@@ -195,6 +205,42 @@ def _maze(state, darts, player, round, close) -> int:
     return state.scores[player] - begin
 
 
+def _mines(state, darts, player, round, close) -> int:
+    begin = state.scores[player]
+    for dart in darts:
+        number = _number(dart)
+        if dart.number == 25 and dart.multiplier:
+            # The bull is a detector: it flags a hidden mine, the bullseye two.
+            for _ in range(dart.multiplier):
+                hidden = [mine for mine in ORDER if mine in state.mines and mine not in state.exploded + state.flagged]
+                if hidden:
+                    state.flagged.append(hidden[0])
+        elif number is None or number in state.cleared or number in state.exploded + state.flagged:
+            continue
+        elif number in state.mines:
+            state.exploded.append(number)
+            state.lives[player] -= 1
+            if state.lives[player] <= 0:
+                state.out[player] = True
+                break
+        else:
+            # Cleared: a double or treble clears it for more points.
+            state.cleared.append(number)
+            state.scores[player] += dart.multiplier
+            if len(state.cleared) == 20 - len(state.mines):
+                state.finished, state.winner = True, _most(state.scores, state.out)
+                break
+    standing = [p for p in range(len(state.scores)) if not state.out[p]]
+    if not state.finished and (not standing or (len(state.scores) > 1 and len(standing) == 1)):
+        state.finished, state.winner = True, standing[0] if standing else -1
+    return state.scores[player] - begin
+
+
+def _near(number: int, mines: list[int]) -> int:
+    """How many mines lie within ``NEAR`` segments of a number, on either side."""
+    return sum(1 for mine in mines if mine != number and _distance(number, mine) <= NEAR)
+
+
 def winner(state, mode: str) -> int:
     """Who wins when the rounds run out: the fewest strokes in Mini Golf, else the most points
     (Battleships: the most of a fleet still afloat); -1 for a tie."""
@@ -226,6 +272,10 @@ def visible(data: dict, mode: str) -> dict:
         ]
     elif mode == "maze":
         data["guard_number"] = ORDER[data["guard"]]
+    elif mode == "mines":
+        # Players see the mines that went off or were flagged, and each cleared number's count.
+        data["hints"] = {str(number): _near(number, data["mines"]) for number in data["cleared"]}
+        data["mines"] = len(data["mines"])
     return data
 
 
@@ -246,6 +296,13 @@ def bot_target(state, mode: str, player: int, round: int, darts: list[Segment], 
         if seen:
             return f"T{seen[0]}"
         return str(rng.choice(ORDER))
+    if mode == "mines":
+        known = set(state.cleared) | set(state.exploded) | set(state.flagged)
+        open_numbers = [number for number in ORDER if number not in known]
+        # Next to a cleared number with no mine around, every number is safe.
+        safe = [number for number in open_numbers
+                if any(_distance(number, clear) <= NEAR and _near(clear, state.mines) == 0 for clear in state.cleared)]
+        return f"T{rng.choice(safe)}" if safe else str(rng.choice(open_numbers)) if open_numbers else "Bull"
     if mode == "maze":
         guard = ORDER[state.guard]
         left = [number for number in ORDER if number not in state.gems[player] and _distance(number, guard) > 1]

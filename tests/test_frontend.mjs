@@ -872,5 +872,25 @@ test("each arcade game draws its own world on the board", async () => {
   const maze = arcadeLayer("maze", { guard_number: 20, gems: [[1, 18, 4]] }, 0);
   assert.equal(count(maze, "arcade-gem"), 16);
   assert.equal(count(maze, "arcade-guard"), 1);
+  // Minesweeper: tiles with their counts, a crater and a flag.
+  const mines = arcadeLayer("mines", { hints: { 1: 2, 6: 0 }, exploded: [20], flagged: [4], mines: 5 }, 0);
+  assert.equal(count(mines, "arcade-tile"), 2);
+  assert.equal(count(mines, "arcade-count"), 1);
+  assert.equal(count(mines, "arcade-crater"), 1);
+  assert.equal(count(mines, "arcade-mine-flag"), 1);
   assert.equal(arcadeLayer("x01", { target: 1 }, 0), "");
+});
+
+test("a mine going off, or a lost last life, blasts the board", async () => {
+  const { boardBlast } = await import("../app/static/js/arcade-board.mjs");
+  const frame = (number, player = 0) => ({ player, turns: [{ throws: [{ segment: { number } }] }] });
+  const mines = { exploded: [20], out: [false, false] };
+  assert.equal(boardBlast("mines", mines, frame(20)), "boom");
+  assert.equal(boardBlast("mines", { ...mines, out: [true, false] }, frame(20)), "dead");
+  assert.equal(boardBlast("mines", mines, frame(1)), null);
+  const maze = { guard_number: 13, out: [true, false] };
+  assert.equal(boardBlast("maze", maze, frame(13)), "dead");
+  assert.equal(boardBlast("maze", { ...maze, out: [false, false] }, frame(13)), null);
+  assert.equal(boardBlast("x01", mines, frame(20)), null);
+  assert.equal(boardBlast("mines", mines, { player: 0, turns: [{ throws: [] }] }), null);
 });

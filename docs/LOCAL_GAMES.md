@@ -1,14 +1,14 @@
 # Local games
 
 Open **Play on Oche** in the sidebar (`/local`) and choose a game mode. The modes
-share one grid; each card's tag names its category (Match, Practice, Party or
-Arcade) in that category's colour, and the category pills above the grid show
+share one grid; each card's tag names its category (Match, Practice or Party)
+in that category's colour, and the category pills above the grid show
 one category or **All** (remembered in this browser). The first mode is one-leg X01: 301 or 501,
 single in, straight or double out, and one to eight players sharing the board.
 Bull is 25; double bull is 50 and counts as a double for checkout. A bust restores
 the score from the beginning of the visit. Cricket, Around the Clock, Count Up,
-Bob's 27, Shanghai, Football and the arcade games (Mini Golf, Crack the Safe, Sea
-Battle and Maze) are playable too (see [Target games](#target-games),
+Bob's 27, 121, Halve-It, Bull Training, Shanghai, Football and the arcade games (Mini
+Golf, Crack the Safe, Battleships, Maze and Minesweeper) are playable too (see [Target games](#target-games),
 [Arcade games](#arcade-games) and [Football](#football)).
 
 Opening a game collapses the sidebar to its icon rail to give the game more room;
@@ -334,7 +334,8 @@ If one is running, its card appears above the history instead. Enter a tournamen
 301, 501 or 701, straight or double in and out, first to 1–11 legs and optionally
 first to 1–7 sets, with an optional bull-off, and manual scoring or the vision engine
 selected in Play. Only one match runs at a time on this board. A tournament can also
-play Cricket, Around the Clock, Count Up, Bob's 27, Shanghai, Football or an arcade game with their
+play Cricket, Around the Clock, Count Up, Bob's 27, 121, Halve-It, Bull Training, Shanghai, Football
+or an arcade game with their
 own settings; each match is one game, and a game that ends level plays again
 (football tournaments settle a draw on penalties or golden goal).
 
@@ -381,7 +382,7 @@ player names and use the same private, atomic storage as other local game data.
 
 ## Target games
 
-Cricket, Around the Clock, Count Up, Bob's 27 and Shanghai use the X01 game
+Cricket, Around the Clock, Count Up, Bob's 27, 121, Halve-It, Bull Training and Shanghai use the X01 game
 screen: the board, the player cards seated around it, the visit line beside
 **End game**, the footer badges and **Recent visits**. Each takes one to eight
 players. A visit is replayed from the state at its start, as in football, so undo
@@ -408,6 +409,16 @@ game shows the result instead of a winner.
   hit on the round's double adds its value; a visit without one loses it. Below
   zero, a player is out and skipped. After the bull round, the highest score still
   in wins; if everyone is out, no one does.
+- **121** (Practice, `c121`): checkout practice with double out. Start on 121 with
+  three visits to finish it; a checkout raises the target by one, and three visits
+  without one lower it by one (never below 121). A bust restores the score from the
+  start of the visit. Cards show the target and the visit; the remaining dart slots
+  suggest the checkout route. After fifteen rounds the highest target checked out wins.
+- **Halve-It** (Practice, `halve`): start on 40 and play 15, 16, any double, 17, 18,
+  any treble, 19, 20 and the bull. Hits on the round's target add their points; a
+  visit without one halves the score. The highest score after nine rounds wins.
+- **Bull Training** (Practice, `bulls`): ten rounds at the bull, 25 for the outer bull
+  and 50 for the bullseye; the highest total wins.
 - **Shanghai** (Party): seven rounds, scoring only the round's number. A single,
   double and treble of it in one visit is a Shanghai and wins at once; otherwise
   the highest total after seven rounds wins.
@@ -415,19 +426,21 @@ game shows the result instead of a winner.
 Bots aim by these rules: Cricket bots close their highest open number and score on
 a number they closed when behind; Around the Clock and Bob's 27 bots aim at the
 target in the chosen ring; Shanghai bots collect the treble, double and single;
-Count Up bots aim at T20. The frame's `variant` (`Cricket`, `ATC`, `Count Up`,
+Count Up bots aim at T20; 121 bots follow the checkout route, Halve-It bots the
+round's target and Bull Training bots the bull. The frame's `variant` (`Cricket`, `ATC`, `Count Up`,
 `Bob's 27`, `Shanghai`) is the one the caller already understands: segment calls
 for Cricket, Around the Clock and Bob's 27, the next target in Around the Clock,
 and visit points (Cricket's turn total) at the end of a visit.
 
 ## Arcade games
 
-Mini Golf, Crack the Safe, Battleships and Maze (`app/core/arcade.py`) are Oche's own
-party games in the Arcade category, beside Football. They use the target-game screen
+Mini Golf, Crack the Safe, Battleships, Maze and Minesweeper (`app/core/arcade.py`) are
+Oche's own games in the Party category, beside Shanghai and Football. They use the target-game screen
 and its replayed visits; random set-ups (the combination, the fleets, the guard's
 start) are drawn when the game starts and kept in the saved game. `targets` and the
 frame's state hide what players must not see: the safe shows only opened locks, and
-fleets only the parts hit or found by radar.
+fleets only the parts hit or found by radar, and the minefield only the mines that went
+off or were flagged.
 
 - **Mini Golf** (`golf`): nine holes, hole *n* being the number *n*. A visit's best
   dart on the hole's number counts: a treble is a hole in one, a double two strokes,
@@ -447,15 +460,24 @@ fleets only the parts hit or found by radar.
   costs one of three lives. After a bull in the same visit, hitting the guard catches
   it for three points and sends it to the far side. All twenty gems win at once;
   otherwise the most points after twelve rounds win.
+- **Minesweeper** (`mines`): five mines hide among the twenty numbers. A safe number
+  clears for a point (a double two, a treble three) and shows how many mines lie
+  within two segments of it. A mine explodes and costs one of three lives; the bull
+  flags a hidden mine, the bullseye two. The game ends when every safe number is
+  cleared, when only one player is left, or after ten rounds; the most points win.
 
 Each draws its own board (`arcade-board.mjs`, `arcade.css`), on Play and the TV: a
 fairway with sand and water, rough beyond hole 9 and the flag on the hole; a steel and
 brass safe with a dial, frosted and glowing hints and open locks; the sea with waves,
-the rivals' ships found and a radar; a stone maze with gems and the guard. The beds,
-wires and darts work as on the plain board.
+the rivals' ships found and a radar; a stone maze with gems and the guard; a sandy
+minefield with cleared tiles, their counts, craters and flags. The beds, wires and darts
+work as on the plain board. A mine that goes off shakes the board and bursts from its
+bed; losing the last life to a mine or the guard blows the whole board up, with a flash,
+**BOOM!** and smoke.
 
 Bots aim at T*n* in Mini Golf, near hot numbers in Crack the Safe, at the ship parts
-found in Battleships, and at gems away from the guard in Maze.
+found in Battleships, at gems away from the guard in Maze, and next to numbers with no
+mine around in Minesweeper.
 
 Checkout suggestions appear in the remaining dart slots as muted **Suggested**
 labels. They update after each throw or undo and disappear when the visit ends.
@@ -464,7 +486,7 @@ opens score entry without automatically applying the suggestion.
 
 ## Football
 
-Choose **Arcade → Football**. Two players share a ball across all 82 dartboard
+Choose **Party → Football**. Two players share a ball across all 82 dartboard
 cells: bulls, inner singles, trebles, outer singles and doubles. Fixed and adaptive
 bots can also play. D6 is the right goal and D11 the left; the goal doubles form coloured goal mouths in the outer band.
 

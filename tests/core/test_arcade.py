@@ -1,4 +1,4 @@
-"""The rules of the arcade games: Mini Golf, Crack the Safe, Battleships and Maze."""
+"""The rules of the arcade games: Mini Golf, Crack the Safe, Battleships, Maze and Minesweeper."""
 
 import random
 
@@ -110,7 +110,36 @@ def test_maze_ends_when_someone_collects_every_gem():
     assert state.finished and state.winner == 0
 
 
-@pytest.mark.parametrize("mode", ["golf", "vault", "fleet", "maze"])
+def test_minesweeper_clears_numbers_counts_nearby_mines_and_mines_cost_lives():
+    opts = options("mines")
+    state = games.start(opts, 2, random.Random(6))
+    # Around the board: ... 5, 20, 1, 18, 4, 13 ... Mines on 20 and 4.
+    state.mines = [20, 4, 11, 17, 8]
+    state, points = play(state, opts, 0, 0, ["T1", "D18", "S1"])
+    # A treble and a double clear for three and two points; a number clears once.
+    assert points == 5 and state.cleared == [1, 18]
+    seen = games.public_state(state, opts)
+    # 1 has 20 and 4 within two segments; 18 has both too. The mines stay hidden.
+    assert seen["hints"] == {"1": 2, "18": 2} and seen["mines"] == 5
+    state, points = play(state, opts, 1, 0, ["S20", "S25"])
+    assert points == 0 and state.lives[1] == 2 and state.exploded == [20]
+    # The bull's detector flags a hidden mine, which then counts as found.
+    assert len(state.flagged) == 1 and state.flagged[0] in state.mines and state.flagged[0] != 20
+    seen = games.public_state(state, opts)
+    assert seen["exploded"] == [20] and seen["flagged"] == state.flagged
+
+
+def test_minesweeper_ends_when_every_safe_number_is_cleared():
+    opts = options("mines", players=1)
+    state = games.start(opts, 1, random.Random(7))
+    state.mines = [20, 4, 11, 17, 8]
+    safe = [number for number in ORDER if number not in state.mines]
+    state.cleared = safe[:-1]
+    state, _ = play(state, opts, 0, 2, [f"S{safe[-1]}"], final=False)
+    assert state.finished and state.winner == 0
+
+
+@pytest.mark.parametrize("mode", ["golf", "vault", "fleet", "maze", "mines"])
 def test_bots_finish_every_arcade_game(tmp_path, mode):
     game = LocalGames(tmp_path, None, EventBus(capacity=500))
     game.start(LocalOptions(mode=mode, input="manual",

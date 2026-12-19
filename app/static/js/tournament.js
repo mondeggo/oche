@@ -5,8 +5,8 @@ import { attachPicker, loadProfiles } from "./player-picker.mjs";
 const formatLabels = { single: "Single elimination", double: "Double elimination", swiss: "Swiss rounds", swiss_elimination: "Swiss + elimination", league: "League", groups: "Groups + elimination" };
 const stageLabels = { swiss: "Swiss rounds", upper: "Upper bracket", lower: "Lower bracket", final: "Grand final", reset: "Grand final reset", third: "Third place", league: "League matches" };
 const GROUPS = "ABCDEFGH";
-const GAME_NAMES = { x01: "X01", cricket: "Cricket", atc: "Around the Clock", countup: "Count Up", bobs27: "Bob's 27", shanghai: "Shanghai", football: "Football",
-  golf: "Mini Golf", vault: "Crack the Safe", fleet: "Battleships", maze: "Maze" };
+const GAME_NAMES = { x01: "X01", cricket: "Cricket", atc: "Around the Clock", countup: "Count Up", bobs27: "Bob's 27", c121: "121", halve: "Halve-It", bulls: "Bull Training", shanghai: "Shanghai", football: "Football",
+  golf: "Mini Golf", vault: "Crack the Safe", fleet: "Battleships", maze: "Maze", mines: "Minesweeper" };
 let saved = null, busy = false, signature = "", generation = 0;
 // An organiser's phone has its own Play and tournament addresses.
 const { play: PLAY, tournaments: TOURNAMENTS } = $("tournament-page").dataset;

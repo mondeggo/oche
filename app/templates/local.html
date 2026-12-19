@@ -3,7 +3,8 @@
 {#- The compact cards on an organiser's phone show the name and a very short line instead. #}
 {%- set shorts = {"x01": _("Count down to zero"), "cricket": _("Close 15 to 20 and the bull"), "atc": _("Hit 1 to 20 in order"),
     "countup": _("Most points wins"), "bobs27": _("Hit every double"), "shanghai": _("One number a round"), "football": _("Score goals with darts"),
-    "golf": _("Fewest strokes win"), "vault": _("Crack the code"), "fleet": _("Sink the fleets"), "maze": _("Dodge the guard")} -%}
+    "c121": _("Finish on a double"), "halve": _("Miss and halve"), "bulls": _("Bull only"),
+    "golf": _("Fewest strokes win"), "vault": _("Crack the code"), "fleet": _("Sink the fleets"), "maze": _("Dodge the guard"), "mines": _("Avoid the mines")} -%}
 {%- set body -%}
 <span class="game-mode-head"><span class="game-mode-name{{ ' game-mode-name-long' if name | length > 12 }}">{{ name }}</span><span class="game-tag" data-tag="{{ tag }}">{{ label if key else _("Coming soon") }}</span></span>
 <span class="game-mode-text">{{ text }}</span>
@@ -72,9 +73,10 @@
     </div>
   </header>
   {#- One grid; each card's tag names its category in that category's colour. A category pill, in
-      the same colour, shows only that category; pressing it again shows every game. #}
+      the same colour, shows only that category; pressing it again shows every game. Party holds
+      the games played for fun, from Shanghai to football and the arcade games. #}
   <div class="game-filters" role="group" aria-label="{{ _('Game categories') }}">
-    {%- for key, label in [("match", _("Match")), ("practice", _("Practice")), ("party", _("Party")), ("arcade", _("Arcade"))] %}
+    {%- for key, label in [("match", _("Match")), ("practice", _("Practice")), ("party", _("Party"))] %}
     <button type="button" class="game-filter" data-filter="{{ key }}" aria-pressed="false">{{ label }}</button>
     {%- endfor %}
   </div>
@@ -84,12 +86,16 @@
     {{ mode(_("Around the Clock"), "practice", _("Practice"), _("Hit every number from 1 to 20 in order"), "atc") }}
     {{ mode(_("Count Up"), "practice", _("Practice"), _("Score as many points as you can in eight rounds"), "countup") }}
     {{ mode("Bob's 27", "practice", _("Practice"), _("Hit each double to gain points; miss them all and lose points"), "bobs27") }}
+    {{ mode("121", "practice", _("Practice"), _("Check out 121 on a double, then one more each time"), "c121") }}
+    {{ mode("Halve-It", "practice", _("Practice"), _("Hit each round's target or lose half your score"), "halve") }}
+    {{ mode(_("Bull Training"), "practice", _("Practice"), _("Only the bull scores, for ten rounds"), "bulls") }}
     {{ mode("Shanghai", "party", _("Party"), _("Hit a single, double and triple of the round's number"), "shanghai") }}
-    {{ mode(_("Football"), "arcade", _("Arcade"), _("Score goals with your darts"), "football") }}
-    {{ mode(_("Mini Golf"), "arcade", _("Arcade"), _("Nine holes; the fewest strokes win"), "golf") }}
-    {{ mode(_("Crack the Safe"), "arcade", _("Arcade"), _("Find the hidden three-number combination"), "vault") }}
-    {{ mode(_("Battleships"), "arcade", _("Arcade"), _("Sink the fleets hidden around the board"), "fleet") }}
-    {{ mode(_("Maze"), "arcade", _("Arcade"), _("Collect every gem and dodge the guard"), "maze") }}
+    {{ mode(_("Football"), "party", _("Party"), _("Score goals with your darts"), "football") }}
+    {{ mode(_("Mini Golf"), "party", _("Party"), _("Nine holes; the fewest strokes win"), "golf") }}
+    {{ mode(_("Crack the Safe"), "party", _("Party"), _("Find the hidden three-number combination"), "vault") }}
+    {{ mode(_("Battleships"), "party", _("Party"), _("Sink the fleets hidden around the board"), "fleet") }}
+    {{ mode(_("Maze"), "party", _("Party"), _("Collect every gem and dodge the guard"), "maze") }}
+    {{ mode(_("Minesweeper"), "party", _("Party"), _("Clear the numbers and avoid the hidden mines"), "mines") }}
   </div>
 </section>
 

@@ -24,7 +24,6 @@ button.game-mode:active:not(:disabled) { transform: translateY(2px); box-shadow:
 .game-mode-wrap > .game-mode { border-top: 6px solid var(--lime); }
 .game-mode-wrap[data-category="practice"] > .game-mode { border-top-color: var(--cyan); }
 .game-mode-wrap[data-category="party"] > .game-mode { border-top-color: var(--yellow); }
-.game-mode-wrap[data-category="arcade"] > .game-mode { border-top-color: var(--coral); }
 .game-mode-wrap > .game-mode[aria-disabled="true"] { border-top-color: var(--border-strong); }
 .game-mode-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .game-mode-name { font-family: var(--font-display); font-size: 1.15rem; font-weight: 400; letter-spacing: -.02em; }
@@ -36,7 +35,6 @@ button.game-mode:active:not(:disabled) { transform: translateY(2px); box-shadow:
 .game-filter { --pill: var(--lime); min-height: 36px; padding: 6px 16px; border: var(--line-width) solid var(--outline); border-radius: 999px; background: var(--pill); color: var(--on-pop); font-size: .85rem; font-weight: 800; box-shadow: var(--pop-sm); }
 .game-filter[data-filter="practice"] { --pill: var(--cyan); }
 .game-filter[data-filter="party"] { --pill: var(--yellow); }
-.game-filter[data-filter="arcade"] { --pill: var(--coral); }
 /* Keep the category colour on hover instead of the buttons' primary hover colour. */
 .game-filter:hover:not(:disabled) { background: var(--pill); color: var(--on-pop); }
 .game-filters[data-active="true"] .game-filter[aria-pressed="false"] { opacity: .45; box-shadow: none; }
@@ -56,7 +54,6 @@ button.game-mode:active:not(:disabled) { transform: translateY(2px); box-shadow:
 button.game-mode .game-tag { border-color: var(--outline); background: var(--lime); color: var(--on-pop); }
 button.game-mode .game-tag[data-tag="practice"] { background: var(--cyan); }
 button.game-mode .game-tag[data-tag="party"] { background: var(--yellow); }
-button.game-mode .game-tag[data-tag="arcade"] { background: var(--coral); }
 .game-modes .game-mode[aria-disabled="true"] .game-tag { border-color: var(--border-strong); background: var(--surface-2); color: var(--fg-dim); }
 
 /* Match setup */

@@ -59,7 +59,7 @@ class LocalOptions(BaseModel):
         default_factory=lambda: [LocalPlayer(name="Player 1", guest=True)], min_length=1, max_length=8
     )
     mode: Literal["x01", "football", "cricket", "atc", "countup", "bobs27", "shanghai",
-                  "golf", "vault", "fleet", "maze"] = "x01"
+                  "c121", "halve", "bulls", "golf", "vault", "fleet", "maze", "mines"] = "x01"
     goals_to_win: Literal[3, 5] = 5
     football_format: Literal["goals", "rounds"] = "rounds"
     football_rounds: int = Field(default=10, ge=2, le=200)
@@ -502,6 +502,9 @@ class LocalGames:
                     "target": games.target(
                         self.saved.game, self.saved.frame.player, self.saved.frame.round, self.saved.options
                     ),
+                    # Halve-It's target can be any double or treble, which has no single number.
+                    "halve": games.halve_target(self.saved.frame.round)
+                    if self.saved.options.mode == "halve" else None,
                 }
                 if self.saved and self.saved.game
                 else None
@@ -737,11 +740,11 @@ class LocalGames:
         frame.state = games.public_state(current, saved.options)
         frame.game_scores = list(current.scores)
         frame.winner = frame.game_winner = current.winner
-        turn.busted = False
+        turn.busted = current.bust
         turn.points = points
         # The caller announces a Cricket visit's points from the turn total.
         turn.score = points if saved.options.mode == "cricket" else current.scores[frame.player]
-        done = current.finished or final or len(turn.throws) >= 3
+        done = current.finished or current.visit_over or final or len(turn.throws) >= 3
         turn.finished_at = (turn.finished_at or datetime.now(UTC).isoformat()) if done else None
 
     def throw(

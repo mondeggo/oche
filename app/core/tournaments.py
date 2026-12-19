@@ -35,7 +35,7 @@ class TournamentOptions(BaseModel):
     format: Format = "single"
     # Every game in Play can be a tournament; X01's settings are the fields below.
     mode: Literal["x01", "cricket", "atc", "countup", "bobs27", "shanghai", "football",
-                  "golf", "vault", "fleet", "maze"] = "x01"
+                  "c121", "halve", "bulls", "golf", "vault", "fleet", "maze", "mines"] = "x01"
     game_options: dict = Field(default_factory=dict)
     swiss_rounds: int = Field(default=3, ge=1, le=10, strict=True)
     finalists: int = Field(default=2, ge=2, le=32, strict=True)

@@ -7,7 +7,7 @@ import pytest
 from app.core.events import EventBus
 from app.core.local import LocalDart, LocalGames, LocalOptions
 
-MODES = ["x01", "cricket", "atc", "countup", "bobs27", "shanghai", "football", "golf", "vault", "fleet", "maze"]
+MODES = ["x01", "cricket", "atc", "countup", "bobs27", "shanghai", "c121", "halve", "bulls", "football", "golf", "vault", "fleet", "maze", "mines"]
 # Games that need someone to play against.
 TWO_OR_MORE = {"football", "fleet"}
 
@@ -22,7 +22,7 @@ def random_dart(rng):
 CASES = [(mode, players) for mode in MODES for players in ((2,) if mode in TWO_OR_MORE else (1, 2))]
 
 
-@pytest.mark.parametrize(("mode", "players"), [*CASES, ("cricket", 4), ("fleet", 3), ("maze", 3)])
+@pytest.mark.parametrize(("mode", "players"), [*CASES, ("cricket", 4), ("fleet", 3), ("maze", 3), ("mines", 3)])
 def test_every_game_finishes(tmp_path, mode, players):
     rng = random.Random(f"{mode}{players}")
     game = LocalGames(tmp_path, None, EventBus(capacity=500))

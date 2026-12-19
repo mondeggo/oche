@@ -72,6 +72,52 @@
 .arcade-eye { fill: #FF3B3B; animation: arcade-scan 2s ease-in-out infinite alternate; }
 .arcade-power { fill: #FACC15; stroke: #713F12; stroke-width: .5; }
 
+/* Minesweeper: an olive and sand minefield; cleared tiles in pale stone with their counts. */
+#local-board-svg[data-variant="mines"] {
+  --board-surround: #2E3320; --board-number: #F5F0DC;
+  --board-dark: #59603A; --board-light: #7A8250;
+  --board-red: #A8915A; --board-green: #8C7A4A;
+  --board-wire: #D9CFA8;
+}
+#local-board-svg[data-variant="mines"] [data-hit="S25"] { fill: #3E4430; }
+#local-board-svg[data-variant="mines"] [data-hit="D25"] { fill: #22261A; }
+.arcade-tile { fill: #E8E2CC; fill-opacity: .82; stroke: #B9AF8A; stroke-width: .5; pointer-events: none; }
+.arcade-count { font-family: var(--font-display); font-size: 9px; font-weight: 900; text-anchor: middle; dominant-baseline: central; }
+.arcade-count[data-near="1"] { fill: #2563EB; }
+.arcade-count[data-near="2"] { fill: #15803D; }
+.arcade-count[data-near="3"] { fill: #C2410C; }
+.arcade-count[data-near="4"] { fill: #7E22CE; }
+.arcade-crater { fill: #2B1A12; fill-opacity: .75; pointer-events: none; }
+.arcade-blast { fill: #F97316; stroke: #FDE047; stroke-width: .6; animation: arcade-glow .9s ease-in-out infinite alternate; }
+.arcade-mine { fill: #111111; }
+.arcade-mine-flag { fill: #F59E0B; stroke: #78350F; stroke-width: .4; }
+.arcade-mound { fill: #3A2F1D; }
+.arcade-detector { fill: #1F2615; stroke: #BEF264; stroke-width: .7; }
+.arcade-detector path { fill: none; animation: arcade-glow 1.2s ease-in-out infinite alternate; }
+
+/* Blasts: a mine going off shakes the board and bursts from its bed; a lost game sends the
+   whole board up in a flash, BOOM and smoke. */
+#local-board[data-blast="boom"] #local-board-svg { animation: arcade-shake .5s cubic-bezier(.36, .07, .19, .97); }
+#local-board[data-blast="dead"] #local-board-svg { animation: arcade-quake 1.1s cubic-bezier(.36, .07, .19, .97); }
+.arcade-blast-layer { pointer-events: none; }
+.arcade-shock { fill: none; stroke: #FFF7ED; stroke-width: 2; transform-origin: center; transform-box: fill-box; animation: arcade-shockwave .8s ease-out forwards; }
+.arcade-fireball { fill: #F97316; transform-origin: center; transform-box: fill-box; animation: arcade-fireball .9s ease-out forwards; }
+.arcade-fireball-core { fill: #FDE047; transform-origin: center; transform-box: fill-box; animation: arcade-fireball .7s ease-out forwards; }
+.arcade-blast-dead .arcade-shock { animation-duration: 1.2s; stroke-width: 4; }
+.arcade-blast-dead .arcade-fireball { animation: arcade-inferno 1.6s ease-out forwards; }
+.arcade-blast-dead .arcade-fireball-core { animation: arcade-inferno 1.2s ease-out forwards; }
+.arcade-flash { fill: #FFFFFF; animation: arcade-flash .6s ease-out forwards; }
+.arcade-smoke { fill: #1C1917; opacity: 0; animation: arcade-smoke 3.4s ease-in-out forwards; }
+.arcade-boom-word { transform-origin: center; transform-box: fill-box; fill: #FDE047; stroke: #7C2D12; stroke-width: 2.5px; paint-order: stroke; font-family: var(--font-display); font-size: 34px; font-weight: 900; text-anchor: middle; dominant-baseline: central; opacity: 0; animation: arcade-word 2.6s ease-out .25s forwards; }
+@keyframes arcade-shake { 10%, 90% { transform: translate(-1px, 1px); } 20%, 80% { transform: translate(2px, -1px); } 30%, 50%, 70% { transform: translate(-3px, 2px); } 40%, 60% { transform: translate(3px, -2px); } }
+@keyframes arcade-quake { 10%, 90% { transform: translate(-3px, 2px) rotate(-.6deg); } 20%, 80% { transform: translate(5px, -3px) rotate(.8deg); } 30%, 50%, 70% { transform: translate(-7px, 4px) rotate(-1.2deg) scale(1.02); } 40%, 60% { transform: translate(7px, -4px) rotate(1.2deg) scale(1.02); } }
+@keyframes arcade-shockwave { from { transform: scale(.2); opacity: 1; } to { transform: scale(5); opacity: 0; } }
+@keyframes arcade-fireball { 0% { transform: scale(.2); opacity: 1; } 60% { opacity: .9; } 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes arcade-inferno { 0% { transform: scale(.3); opacity: 1; } 50% { transform: scale(9); opacity: .95; } 100% { transform: scale(13); opacity: 0; } }
+@keyframes arcade-flash { from { opacity: .9; } to { opacity: 0; } }
+@keyframes arcade-smoke { 0%, 25% { opacity: 0; } 45% { opacity: .7; } 100% { opacity: 0; } }
+@keyframes arcade-word { 0% { opacity: 0; transform: scale(.4); } 15% { opacity: 1; transform: scale(1.15); } 30% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+
 .arcade-layer { pointer-events: none; }
 @keyframes arcade-flutter { from { transform: skewY(0); } 50% { transform: skewY(6deg); } to { transform: skewY(0); } }
 @keyframes arcade-glow { from { opacity: .45; } to { opacity: .95; } }
@@ -80,5 +126,7 @@
 @keyframes arcade-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .72; } }
 @keyframes arcade-scan { from { transform: translateX(-2.6px); } to { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) {
-  .arcade-flag, .arcade-hot, .arcade-wave, .arcade-fire, .arcade-radar path, .arcade-gem, .arcade-eye { animation: none; }
+  .arcade-flag, .arcade-hot, .arcade-wave, .arcade-fire, .arcade-radar path, .arcade-gem, .arcade-eye,
+  .arcade-blast, .arcade-detector path { animation: none; }
+  #local-board[data-blast] #local-board-svg { animation: none; }
 }

@@ -2,7 +2,7 @@ import { tr } from "./i18n.mjs";
 import { $, api } from "./client.mjs";
 import { READINESS, READY_TONE, dartSlot, renderBoard } from "./board-view.mjs";
 import { attachPicker, loadProfiles } from "./player-picker.mjs";
-import { drawArcade } from "./arcade-board.mjs";
+import { boardBlast, drawArcade, playBlast } from "./arcade-board.mjs";
 import { CRICKET, WDF_RINGS, boardMarkup, checkout, cricketMarks, funnyName, nextStarter, playerStats, seats, targetBeds, targetHints, targetLabel } from "./game.mjs";
 
 import { cellDart } from "./football-pitch.mjs";
@@ -19,7 +19,7 @@ const AUTO = { easy: "Easy", medium: "Medium", hard: "Hard" };
 const DIFFICULTY_LEVEL = { easy: 3, medium: 6, hard: 9 };
 const levelDifficulty = level => level <= 4 ? "easy" : level <= 8 ? "medium" : "hard";
 const isBot = player => Boolean(player?.bot || player?.auto || player?.difficulty);
-const ROUND_MODES = ["countup", "bobs27", "shanghai", "golf", "vault", "fleet", "maze"];
+const ROUND_MODES = ["countup", "bobs27", "shanghai", "c121", "halve", "bulls", "golf", "vault", "fleet", "maze", "mines"];
 
 /* The title, setup line and rules of each mode. */
 function modeInfo(mode) {
@@ -38,6 +38,12 @@ function modeInfo(mode) {
       tr("Start on 27. Each round, every hit on its double adds the double's value; miss it with all three darts and lose that value. A player below zero is out.")],
     shanghai: ["Shanghai", tr("Seven rounds · Saved on this device"),
       tr("Only the round's number scores. A single, double and treble of it in one visit is a Shanghai and wins at once; otherwise the highest total after seven rounds wins.")],
+    c121: ["121", tr("Double out · Saved on this device"),
+      tr("Check out 121 within nine darts, three visits, finishing on a double or the bullseye. A checkout raises your target by one; nine darts without one lower it by one, never below 121. A bust ends the visit and restores its score. After fifteen visits, the highest target checked out wins.")],
+    halve: ["Halve-It", tr("Nine targets · Saved on this device"),
+      tr("Start on 40. Each round has a target: 15, 16, any double, 17, 18, any treble, 19, 20, then the bull. Darts on the target add their points; a visit that misses it halves your score. The highest score after nine rounds wins.")],
+    bulls: [tr("Bull Training"), tr("Ten rounds · Saved on this device"),
+      tr("Only the bull scores: 25 for the outer bull, 50 for the bullseye. The highest total after ten rounds wins.")],
     golf: [tr("Mini Golf"), tr("Nine holes · Saved on this device"),
       tr("Hole 1 is the 1, hole 2 the 2, up to hole 9. Each visit, your best dart on the hole's number counts: a treble is a hole in one, a double two strokes, a single three; missing the number costs five. The fewest strokes after nine holes win.")],
     vault: [tr("Crack the Safe"), tr("Three hidden numbers · Saved on this device"),
@@ -46,6 +52,8 @@ function modeInfo(mode) {
       tr("Each player has a hidden fleet of three ships on neighbouring numbers: four, three and two segments long. Your darts hit your rivals' ships: a single hits once, a double twice, a treble three times, and a ship sinks after as many hits as its length. The bull is a radar that shows part of a ship; the bullseye shows two. A sunk fleet is out; the last fleet afloat wins, or after fifteen rounds the one with the most left.")],
     maze: [tr("Maze"), tr("Twenty gems · Saved on this device"),
       tr("Every number holds a gem: hit a number to collect its gem for a point. A guard walks around the board, two segments after every visit; hitting its number costs one of your three lives. A bull powers the rest of your visit: then hitting the guard catches it for three points and sends it to the far side. Collect all twenty gems to win at once; otherwise the most points after twelve rounds win.")],
+    mines: [tr("Minesweeper"), tr("Five hidden mines · Saved on this device"),
+      tr("Five mines hide among the twenty numbers. Hit a safe number to clear it for points: a single scores one, a double two, a treble three. A cleared number shows how many mines lie within two segments on either side. Hitting a mine sets it off and costs one of your three lives. The bull is a detector that flags a hidden mine; the bullseye flags two. The game ends when every safe number is cleared, or after ten rounds; the most points win.")],
   }[mode];
 }
 const TONE = { connected: "badge-green", waiting: "badge-yellow", waiting_for_clear: "badge-yellow",
@@ -66,6 +74,8 @@ let generation = 0;
 let choosing = false;
 // The vision engine's readiness before a game, such as standby.
 let engineReadiness = null;
+// The dart whose blast already played, so a redraw does not set it off again.
+let lastBlast = null;
 let prefilled = false;
 // The roster row whose bot level the dialog changes, or null to add a bot.
 let editingBot = null;
@@ -369,6 +379,11 @@ function playerCard(player, index, frame, stats, won, setup, value) {
   }
   // Bob's 27 gains and loses doubles, so an average says nothing.
   if (mode === "bobs27") parts.splice(0, 1);
+  if (mode === "c121") {
+    parts.splice(0, 1, tr("Target {0}", { 0: targets.goal[index] }), tr("Visit {0} of 3", { 0: targets.attempt[index] + 1 }));
+    if (targets.best[index]) parts.push(tr("Best {0}", { 0: targets.best[index] }));
+  }
+  if (mode === "halve" || mode === "bulls") parts.splice(0, 1);
   // The arcade games show their own progress instead of an average.
   if (mode === "golf") parts.splice(0, 1, tr("{0} of {1} holes", { 0: targets.holes[index].length, 1: targets.rounds }));
   if (mode === "vault") parts.splice(0, 1, tr("{0} of {1} locks", { 0: frame.gameScores[index], 1: targets.code.length }));
@@ -377,6 +392,7 @@ function playerCard(player, index, frame, stats, won, setup, value) {
     parts.splice(0, 1, tr("Ships afloat: {0}", { 0: afloat }));
   }
   if (mode === "maze") parts.splice(0, 1, tr("Gems: {0}", { 0: targets.gems[index].length }), "♥".repeat(targets.lives[index]));
+  if (mode === "mines") parts.splice(0, 1, "♥".repeat(targets.lives[index]) || tr("Out"));
   if (targets?.out[index]) {
     card.dataset.out = "true";
     parts.push(tr("Out"));
@@ -465,10 +481,13 @@ function renderChips(value) {
       : mode === "football" ? (options.football_format === "rounds" ? tr("{0} rounds", { 0: options.football_rounds }) : tr("First to {0} goals", { 0: options.goals_to_win }))
       : mode === "cricket" ? tr(options.cricket_scoring === "cutthroat" ? "Cut-throat" : "Standard")
       : mode === "atc" ? tr({ any: "Any", double: "Doubles", triple: "Trebles" }[options.atc_ring])
+      : mode === "c121" ? tr("Double out")
+      : mode === "halve" ? tr("Target: {0}", { 0: tr(HALVE_LABELS[targets.halve] || targets.halve) })
       : mode === "golf" ? tr("{0} holes", { 0: targets.rounds })
       // The combination, with the locks still closed as question marks.
       : mode === "vault" ? targets.code.map(number => number ?? "?").join(" · ")
       : mode === "maze" ? tr("Guard on {0}", { 0: targets.guard_number })
+      : mode === "mines" ? tr("{0} mines · {1} found", { 0: targets.mines, 1: targets.exploded.length + targets.flagged.length })
       : tr("{0} rounds", { 0: targets.rounds }),
     out: mode === "x01" ? tr(options.double_out ? "Double out" : "Straight out")
       : mode === "football" ? tr(options.football_beginner ? "Beginner" : "Strict")
@@ -494,6 +513,7 @@ function resultText(value) {
     const darts = frame.turns.reduce((total, turn) => total + turn.throws.length, 0);
     if (targets.out[0]) return tr("{0} is out", { 0: name(0) });
     if (mode === "golf") return tr("{0} finished in {1} strokes", { 0: name(0), 1: frame.gameScores[0] });
+    if (mode === "c121") return tr("{0} reached {1}", { 0: name(0), 1: targets.best[0] || 120 });
     return ["atc", "cricket"].includes(mode) ? tr("{0} finished in {1} darts", { 0: name(0), 1: darts })
       : tr("{0} scored {1}", { 0: name(0), 1: frame.gameScores[0] });
   }
@@ -542,6 +562,8 @@ function markTargets(value) {
   }
 }
 
+const HALVE_LABELS = { D: "Any double", T: "Any treble", 25: "Bull" };
+
 /* The Crack the Safe's hint for the last dart, and where the Maze's guard stands. */
 const VAULT_HINTS = { unlocked: "Lock opened!", hot: "Hot!", cold: "Cold", open: "Already open" };
 function arcadeHint(value) {
@@ -551,6 +573,12 @@ function arcadeHint(value) {
     return ` · ${tr(VAULT_HINTS[targets.hints.at(-1)] || "")}`;
   }
   if (options.mode === "maze") return ` · ${tr("Avoid {0}", { 0: targets.guard_number })}`;
+  if (options.mode === "mines" && frame.turns[0].throws.length) {
+    // A mine that went off this visit, or how many mines surround the number just cleared.
+    const last = frame.turns[0].throws.at(-1).segment.number;
+    if (targets.exploded.includes(last)) return ` · ${tr("Boom!")}`;
+    if (last in targets.hints) return ` · ${tr("{0}: {1} mines near", { 0: last, 1: targets.hints[last] })}`;
+  }
   return "";
 }
 
@@ -570,7 +598,8 @@ function renderMatch(value) {
   $("football-input-toggle").hidden = !football;
   $("football-input-toggle").textContent = tr(footballKeypad ? "Use round board" : "Use keypad");
   $("local-history-score-label").textContent = football ? tr("Goals") : mode === "x01" ? tr("Remaining")
-    : mode === "cricket" ? tr("Marks") : mode === "atc" ? tr("Hits") : mode === "golf" ? tr("Strokes") : tr("Total");
+    : mode === "cricket" ? tr("Marks") : mode === "atc" ? tr("Hits") : mode === "golf" ? tr("Strokes")
+    : mode === "c121" ? tr("Remaining") : tr("Total");
   const turn = frame.turns[0];
   const manual = value.options.input === "manual";
   const won = value.finished;
@@ -644,6 +673,11 @@ function renderMatch(value) {
   if (REMOTE) $("local-football").hidden = true;
   markTargets(value);
   drawArcade($("local-board-svg"), mode, value.targets, frame.player);
+  // A mine going off, or a player losing their last life, blasts the board once.
+  const blast = boardBlast(mode, value.targets, frame);
+  const blastKey = blast && `${frame.id}:${turn.id}:${turn.throws.length}`;
+  if (blast && blastKey !== lastBlast) playBlast($("local-board"), $("local-board-svg"), blast, turn.throws.at(-1).segment.number);
+  lastBlast = blastKey || lastBlast;
   const stats = playerStats(frame);
   const cards = frame.players.map((item, index) =>
     playerCard(item, index, frame, stats, won, value.options.players[index], value));
@@ -830,6 +864,8 @@ function filterModes(category) {
 }
 let savedCategory = "";
 try { savedCategory = localStorage.getItem("oche.play.category") || ""; } catch (_) { /* Show every game. */ }
+// Arcade joined Party; a browser that remembered Arcade now shows Party.
+if (savedCategory === "arcade") savedCategory = "party";
 filterModes(document.querySelector(`.game-filter[data-filter="${savedCategory}"]`) ? savedCategory : "");
 for (const pill of document.querySelectorAll(".game-filter")) {
   pill.addEventListener("click", () => filterModes(pill.getAttribute("aria-pressed") === "true" ? "" : pill.dataset.filter));

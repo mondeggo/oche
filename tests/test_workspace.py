@@ -181,13 +181,15 @@ def test_game_modes_share_one_grid_and_every_card_plays(application):
         modes = page[page.index('id="game-modes"') : page.index('id="local-setup"')]
         assert modes.count('class="game-modes"') == 1
         assert 'class="game-group">Match' not in modes
-        for mode in ("x01", "cricket", "atc", "countup", "bobs27", "shanghai", "football",
-                     "golf", "vault", "fleet", "maze"):
+        for mode in ("x01", "cricket", "atc", "countup", "bobs27", "shanghai", "c121", "halve", "bulls", "football",
+                     "golf", "vault", "fleet", "maze", "mines"):
             assert f'data-mode="{mode}"' in modes
         # The arcade games are all playable; no card waits as coming soon.
         assert 'aria-disabled="true"' not in modes
-        for mode in ("golf", "vault", "fleet", "maze"):
-            assert f'data-mode="{mode}" data-category="arcade"' in modes
+        for mode in ("shanghai", "football", "golf", "vault", "fleet", "maze", "mines"):
+            assert f'data-mode="{mode}" data-category="party"' in modes
+        # Party and Arcade are one category: games played for fun.
+        assert 'data-filter="arcade"' not in modes and 'data-category="arcade"' not in modes
 
 
 def test_tv_integration_shows_play_without_the_sidebar(application, tmp_path):

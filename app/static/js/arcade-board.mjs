@@ -1,10 +1,10 @@
 /* Themed boards for the arcade games. The board keeps its beds, wires and numbers; arcade.css
    recolours them for each game through data-variant, and this layer, drawn between the beds
    and the darts, adds the game's world: a flag on the hole, a safe's dial and locks, ships on
-   the sea, gems and the guard in the maze. */
+   the sea, gems and the guard in the maze, a minefield with its counts and craters. */
 import { BOARD_ORDER, OCHE_RINGS as R, polar, sector } from "./game.mjs";
 
-const ARCADE = ["golf", "vault", "fleet", "maze"];
+const ARCADE = ["golf", "vault", "fleet", "maze", "mines"];
 // The middle of the outer single, where icons sit, and the middle of the inner single.
 const OUTER = (R.tripleOut + R.doubleIn) / 2;
 const INNER = (R.outerBull + R.tripleIn) / 2;
@@ -30,6 +30,38 @@ export function drawArcade(svg, mode, targets, player) {
     svg.insertBefore(layer, svg.querySelector(".board-darts"));
   }
   layer.innerHTML = arcade ? arcadeLayer(mode, targets, player) : "";
+}
+
+/** What the visit's latest dart set off: "boom" for a mine, "dead" when it cost the player's
+    last life (a mine, or the Maze's guard), else null. */
+export function boardBlast(mode, targets, frame) {
+  const last = frame?.turns?.[0]?.throws?.at(-1)?.segment?.number;
+  if (!targets || !last || !["mines", "maze"].includes(mode)) return null;
+  const dead = Boolean(targets.out?.[frame.player]);
+  if (mode === "mines" && targets.exploded.includes(last)) return dead ? "dead" : "boom";
+  if (mode === "maze" && dead && last === targets.guard_number) return "dead";
+  return null;
+}
+
+/** Plays a blast on the board: a burst from the bed that went off, or for a lost game the whole
+    board going up, flashing and shaking, then smoke. */
+export function playBlast(container, svg, kind, number) {
+  svg.querySelector(".arcade-blast-layer")?.remove();
+  const [x, y] = kind === "dead" || !number ? [0, 0] : point(number, OUTER);
+  const blast = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  blast.setAttribute("class", `arcade-blast-layer arcade-blast-${kind}`);
+  blast.setAttribute("aria-hidden", "true");
+  blast.innerHTML = `<g transform="translate(${x} ${y})"><circle class="arcade-shock" r="10"/><circle class="arcade-fireball" r="10"/>`
+    + `<circle class="arcade-fireball-core" r="6"/></g>`
+    + (kind === "dead" ? '<circle class="arcade-flash" r="130"/><circle class="arcade-smoke" r="125"/><text class="arcade-boom-word">BOOM!</text>' : "");
+  svg.append(blast);
+  container.dataset.blast = "";
+  void container.offsetWidth;  // Restart the shake when two blasts follow each other.
+  container.dataset.blast = kind;
+  setTimeout(() => {
+    blast.remove();
+    if (container.dataset.blast === kind) delete container.dataset.blast;
+  }, kind === "dead" ? 3600 : 1500);
 }
 
 /** The SVG markup of a game's layer for this player, or "" for a game without one. */
@@ -104,6 +136,28 @@ const LAYERS = {
     parts.push(at(guard, OUTER, '<g class="arcade-guard"><path d="M-6 6V-1A6 6 0 0 1 6 -1V6Z"/>'
       + '<rect class="arcade-visor" x="-4.4" y="-1.6" width="8.8" height="3.2" rx="1.2"/><circle class="arcade-eye" r="1.5" cx="1.5"/></g>'));
     parts.push('<path class="arcade-power" d="M1.5 -7L-3.5 1H0L-1.5 7L3.5 -1H0Z"/>');
+    return parts.join("");
+  },
+
+  /* Minesweeper: a sandy minefield; cleared numbers become tiles showing how many mines lie
+     near, mines that went off leave a crater, flagged ones a flag, and the bull is the detector. */
+  mines(targets) {
+    const parts = [];
+    for (const [key, near] of Object.entries(targets.hints)) {
+      const number = Number(key);
+      parts.push(`<path class="arcade-tile" d="${wedge(number, R.outerBull + 2, R.doubleOut)}"/>`);
+      if (near) parts.push(at(number, OUTER, `<text class="arcade-count" data-near="${near}">${near}</text>`));
+    }
+    for (const number of targets.exploded) {
+      parts.push(`<path class="arcade-crater" d="${wedge(number, R.outerBull + 2, R.doubleOut)}"/>`);
+      parts.push(at(number, OUTER, '<path class="arcade-blast" d="M0 -7L1.8 -2.4 6.6 -3.2 3 0.6 5.4 5.2 0.4 3 -3.6 6 -3 1.2 -7 -1.6 -2 -2.4Z"/>'
+        + '<circle class="arcade-mine" r="2.4"/>'));
+    }
+    for (const number of targets.flagged) {
+      parts.push(at(number, OUTER, '<path class="arcade-pole" d="M-1 5V-8"/><path class="arcade-mine-flag" d="M-1 -8L7 -5 -1 -2Z"/>'
+        + '<ellipse class="arcade-mound" cx="-1" cy="5.5" rx="4" ry="1.4"/>'));
+    }
+    parts.push('<g class="arcade-detector"><circle r="5.2"/><path d="M-3 0A3 3 0 0 1 3 0M-1.5 0A1.5 1.5 0 0 1 1.5 0"/></g>');
     return parts.join("");
   },
 };

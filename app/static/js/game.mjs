@@ -95,6 +95,9 @@ function currentTarget(mode, targets, player) {
 export function targetHints(mode, targets, player, throws, ring = "any") {
   const left = 3 - throws.length;
   if (left < 1) return null;
+  // 121 suggests the checkout route for what is left, as X01 does.
+  if (mode === "c121") return checkout(targets.scores[player], left, true);
+  if (mode === "bulls") return Array(left).fill("Bull");
   if (mode === "atc") {
     // Each hit moves on, so the next darts aim at the following numbers.
     const from = targets.progress[player];
@@ -124,7 +127,16 @@ export function targetBeds(mode, targets, player, ring = "any") {
     return targets.fleets.flatMap((fleet, owner) => owner === player || targets.out[owner] ? []
       : fleet.filter(ship => !ship.sunk).flatMap(ship => ship.cells.filter(Boolean))).flatMap(every);
   }
-  if (mode === "maze") return [];
+  if (mode === "maze" || mode === "mines" || mode === "c121") return [];
+  if (mode === "bulls") return ["S25", "D25"];
+  // Halve-It: the round's number, any double, any treble or the bull.
+  if (mode === "halve") {
+    const numbers = Array.from({ length: 20 }, (_, index) => index + 1);
+    if (targets.halve === "D") return [...numbers.map(number => `D${number}`), "D25"];
+    if (targets.halve === "T") return numbers.map(number => `T${number}`);
+    if (targets.halve === "25") return ["S25", "D25"];
+    return every(targets.halve);
+  }
   if (mode === "cricket") {
     // Every number the player has still to close.
     return CRICKET.filter((_, index) => targets.marks[player][index] < 3)
