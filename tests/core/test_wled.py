@@ -2097,15 +2097,16 @@ def test_matrix_words_replace_the_score_and_scroll_when_wide():
     assert start == [] and later and min(later) < 16
 
 
-def test_the_join_code_comes_before_a_panels_idle_text_between_games():
+def test_the_join_code_comes_before_a_panels_idle_text():
     matrix = Matrix(width=16, height=16, serpentine=False, idle_text="Scan to play")
-    idle = {"phase": "idle", "join_text": "TNQ.CH  1234"}
-    assert matrix_text(matrix, idle, None) == "TNQ.CH  1234"
-    assert matrix_text(matrix, {**idle, "join_text": None}, None) == "Scan to play"
-    assert matrix_text(Matrix(width=16, height=16), {**idle, "join_text": None}, None) is None
-    # During a game the score shows, and an effect's word still wins.
-    assert matrix_text(matrix, {**idle, "phase": "throw"}, None) is None
-    assert matrix_text(matrix, idle, "bust") == "BUST"
+    # Oche offers the code only between games, whose state reads waiting or idle.
+    for phase in ("waiting", "idle"):
+        assert matrix_text(matrix, {"phase": phase, "join_text": "TNQ.CH  1234"}, None) == "TNQ.CH  1234"
+    assert matrix_text(matrix, {"phase": "idle", "join_text": None}, None) == "Scan to play"
+    assert matrix_text(matrix, {"phase": "waiting", "join_text": None}, None) is None
+    assert matrix_text(Matrix(width=16, height=16), {"phase": "idle"}, None) is None
+    # An effect's word still wins.
+    assert matrix_text(matrix, {"phase": "idle", "join_text": "TNQ.CH  1234"}, "bust") == "BUST"
     assert text_scrolls(matrix, "TNQ.CH  1234")
 
 

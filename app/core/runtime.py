@@ -73,8 +73,13 @@ class Runtime:
         return self.local.game_state()
 
     def matrix_view(self) -> dict:
-        """The game for the LED panels, with the kiosk's join code to scroll between games."""
-        return {**self.game_state(), "join_text": self.join_text()}
+        """The game for the LED panels, with the kiosk's join code to scroll between games.
+
+        Between games the state reads "waiting" (no game to follow) or "idle" (a cloud board
+        with no match), and lists no players; during any game it lists them."""
+        view = self.game_state()
+        between = view.get("phase") in {"idle", "waiting"} and not view.get("players")
+        return {**view, "join_text": self.join_text() if between else None}
 
     def join_text(self) -> str | None:
         """Where to type the kiosk's code, and the code, for panels to scroll when no screen

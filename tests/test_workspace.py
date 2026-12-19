@@ -457,7 +457,12 @@ def test_the_led_matrices_scroll_where_to_type_the_join_code(application, tmp_pa
 
         code = client.get("/api/tv/session").json()["code"]
         assert text() == f"10.0.0.9/J  {code}"
-        assert runtime.matrix_view()["join_text"] == f"10.0.0.9/J  {code}"
+        # The real state between games reaches a panel's text, not only a made-up idle one.
+        from app.core.integrations.wled.service import Matrix, matrix_text
+
+        view = runtime.matrix_view()
+        assert view["phase"] in {"idle", "waiting"} and not view["players"]
+        assert matrix_text(Matrix(width=16, height=16), view, None) == f"10.0.0.9/J  {code}"
         client.put("/api/public", json={"home": "example.com", "host": "darts.example.com"})
         code = client.get("/api/tv/session").json()["code"]
         assert text() == f"EXAMPLE.COM  {code}"
@@ -472,6 +477,8 @@ def test_the_led_matrices_scroll_where_to_type_the_join_code(application, tmp_pa
         # Nothing during a game, nor once a phone organises.
         client.post("/api/local/start", json={"input": "manual"})
         assert text() is None
+        runtime._join_text = (0.0, None)
+        assert runtime.matrix_view()["join_text"] is None
         client.post("/api/local/stop", json={})
         assert text()
         phone = TestClient(application)
