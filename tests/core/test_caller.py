@@ -586,7 +586,7 @@ def test_effects_for_a_win_a_bust_and_a_miss_and_their_switch():
     assert call_parts(event("bust"), CallerConfig())[0] == ["fx:bust"]
     missed = event("throw", dart={"segment": {"number": 0, "multiplier": 0}, "points": 0})
     hit = event("throw", dart={"segment": {"number": 20, "multiplier": 3}, "points": 60})
-    # X01 calls no darts by default, but a miss still thuds.
+    # X01 calls no darts by default, but a miss still gets its trombone.
     assert call_parts(missed, CallerConfig()) == [["fx:miss"]]
     assert call_parts(hit, CallerConfig()) == []
     assert call_parts(missed, CallerConfig(darts="segment"))[0] == ["fx:miss"]

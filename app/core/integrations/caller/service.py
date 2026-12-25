@@ -59,7 +59,7 @@ class CallerConfig(PlaySources):
     players: bool = True
     # Names the pack lacks, said by Piper on the host (see names.py).
     names: bool = False
-    # A fanfare for a win, a buzzer for a bust and a thud for a missed board.
+    # A fanfare for a win, a buzzer for a bust and a sad trombone for a missed board.
     effects: bool = True
     include_bots: bool = True
     local_only: bool = False
@@ -173,15 +173,15 @@ def call_parts(event: Event, config: CallerConfig) -> list[list[str]]:
         dart = data.get("dart") or {}
         segment = dart.get("segment") or {}
         missed = config.effects and not (segment.get("number") and segment.get("multiplier"))
-        thud = [[f"{EFFECT}miss"]] if missed else []
+        trombone = [[f"{EFFECT}miss"]] if missed else []
         style = config.darts
         if style == "auto":
             style = "segment" if mode in SEGMENT_MODES else "off"
         if style == "segment":
-            return thud + [segment_keys(dart)]
+            return trombone + [segment_keys(dart)]
         if style == "score":
-            return thud + [[str(dart["points"])]]
-        return thud
+            return trombone + [[str(dart["points"])]]
+        return trombone
     if name == "turn_end" and config.turn_totals and not data.get("busted"):
         # These games count targets/lives; a summed physical dart score is misleading.
         if mode in {"ATC", "Killer", "Bull-off", "Segment Training"}:

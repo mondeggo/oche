@@ -1915,7 +1915,6 @@
   "Say names the voice lacks, with Piper on this host (one download of about 100 MB)": "Dizer os nomes que faltam à voz, com o Piper neste anfitrião (uma transferência de cerca de 100 MB)",
   "Downloading Piper for names…": "A transferir o Piper para os nomes…",
   "Piper is ready: names the voice lacks are said from their first turn.": "O Piper está pronto: os nomes que faltam à voz são ditos desde a primeira vez.",
-  "Sound effects: a fanfare for a win, a buzzer for a bust, a thud for a missed board": "Efeitos sonoros: uma fanfarra numa vitória, um sinal num bust, uma pancada num alvo falhado",
   "Names need an ARM 64-bit or x86-64 host.": "Os nomes precisam de um anfitrião ARM de 64 bits ou x86-64.",
   "Could not download Piper for names.": "Não foi possível transferir o Piper para os nomes.",
   "In the browser, the TV and kiosk pages play the calls, as do Play with “Caller sound here” on and this page with sound enabled below. A browser plays sound once someone taps its page, unless it allows autoplay. Host speakers need no browser: on a Raspberry Pi they are often the headphone jack.": "No navegador, as páginas da TV e do quiosque reproduzem os anúncios, tal como a página de jogo com «Som do Caller aqui» ligado e esta página com o som ativado abaixo. Um navegador reproduz som quando alguém toca na página, a menos que permita a reprodução automática. Os altifalantes do anfitrião não precisam de navegador: num Raspberry Pi, costuma ser a saída de auscultadores.",
@@ -1927,5 +1926,6 @@
   "Football and bull-off darts are placed on the board instead.": "No futebol e no bull-off, os dardos colocam-se no alvo.",
   "That visit is over. Correct darts in the current visit.": "Essa visita terminou. Corrija os dardos da visita atual.",
   "Add the darts in order.": "Adicione os dardos por ordem.",
-  "Enter the next dart instead.": "Introduza antes o dardo seguinte."
+  "Enter the next dart instead.": "Introduza antes o dardo seguinte.",
+  "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board": "Efeitos sonoros: uma fanfarra numa vitória, um sinal num bust, um trombone triste num alvo falhado"
 }

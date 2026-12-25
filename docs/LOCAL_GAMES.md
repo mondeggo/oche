@@ -305,7 +305,7 @@ ready, or if it fails, the caller says the player's number. The name has
 Piper's voice, not the pack's.
 
 **Sound effects** (on by default) play a fanfare with applause for a won leg or
-match, a buzzer for a bust and a thud for a dart that misses the board, before
+match, a buzzer for a bust and a sad trombone ("ta na naaa") for a dart that misses the board, before
 the call. They are synthesised by `scripts/make_sound_effects.py` and served
 from `app/static/sounds`. Home stays attached when navigating to local play so
 its browser player can continue. LAN WLED controllers and

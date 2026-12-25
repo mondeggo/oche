@@ -1,7 +1,7 @@
 """Write the Caller's sound effects to app/static/sounds: python scripts/make_sound_effects.py
 
-The effects are synthesised here, with no recordings and so no licences to track: a thud for a
-missed board, a falling buzzer for a bust, and a fanfare with applause for a win. Change a
+The effects are synthesised here, with no recordings and so no licences to track: a sad
+trombone for a missed board, a falling buzzer for a bust, and a fanfare with applause for a win. Change a
 recipe, run the script again and commit the WAV files it writes.
 """
 
@@ -54,12 +54,30 @@ def noise(seconds: float, smooth: float, rng: random.Random) -> list[float]:
     return out
 
 
+def trombone(start: float, end: float, seconds: float, wobble: float = 0.0) -> list[float]:
+    """A muted trombone note sliding from ``start`` to ``end`` Hz, swelling like a "wah"."""
+    harmonics = [1.0, 0.8, 0.55, 0.4, 0.25, 0.15, 0.08]
+    phase, out, count = 0.0, [], int(seconds * RATE)
+    for index in range(count):
+        t, share = index / RATE, index / count
+        frequency = start + (end - start) * share
+        frequency *= 1 + wobble * min(1.0, t / 0.15) * math.sin(2 * math.pi * 6 * t)
+        phase += 2 * math.pi * frequency / RATE
+        # The mute opening and closing: brighter in the middle of the note.
+        bright = 0.35 + 0.65 * math.sin(math.pi * min(1.0, share * 1.4))
+        out.append(sum(weight * bright ** number * math.sin(phase * (number + 1))
+                       for number, weight in enumerate(harmonics)))
+    return out
+
+
 def miss(rng: random.Random) -> list[float]:
-    # The dart hitting the surround: a dull knock and a short rustle.
-    knock = [math.sin(2 * math.pi * (95 - 40 * i / RATE) * i / RATE) * math.exp(-i / (0.06 * RATE))
-             for i in range(int(0.35 * RATE))]
-    rustle = [value * math.exp(-i / (0.03 * RATE)) for i, value in enumerate(noise(0.2, 0.6, rng))]
-    return mix(mix(silence(0.4), knock, 0.0, 0.9), rustle, 0.0, 1.6)
+    # A sad trombone, "ta na naaa": three falling notes, the last one held, wobbling and sagging.
+    out = silence(1.45)
+    for at, start, end, seconds, wobble in ((0.0, 311.1, 311.1, 0.2, 0.0), (0.22, 293.7, 293.7, 0.2, 0.0),
+                                            (0.44, 277.2, 261.6, 0.95, 0.03)):
+        note = envelope(trombone(start, end, seconds, wobble), 0.03, 0.08 if seconds < 0.5 else 0.45)
+        out = mix(out, note, at, 0.2)
+    return out
 
 
 def bust(rng: random.Random) -> list[float]:

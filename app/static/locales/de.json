@@ -1915,7 +1915,6 @@
   "Say names the voice lacks, with Piper on this host (one download of about 100 MB)": "Namen, die der Stimme fehlen, mit Piper auf diesem Host sprechen (einmaliger Download von etwa 100 MB)",
   "Downloading Piper for names…": "Piper für Namen wird heruntergeladen…",
   "Piper is ready: names the voice lacks are said from their first turn.": "Piper ist bereit: Namen, die der Stimme fehlen, werden ab ihrem ersten Zug gesprochen.",
-  "Sound effects: a fanfare for a win, a buzzer for a bust, a thud for a missed board": "Soundeffekte: eine Fanfare bei einem Sieg, ein Summer bei Überworfen, ein dumpfer Schlag bei einem verfehlten Board",
   "Names need an ARM 64-bit or x86-64 host.": "Namen benötigen einen ARM-64-Bit- oder x86-64-Host.",
   "Could not download Piper for names.": "Piper für Namen konnte nicht heruntergeladen werden.",
   "In the browser, the TV and kiosk pages play the calls, as do Play with “Caller sound here” on and this page with sound enabled below. A browser plays sound once someone taps its page, unless it allows autoplay. Host speakers need no browser: on a Raspberry Pi they are often the headphone jack.": "Im Browser spielen die TV- und Kiosk-Seiten die Ansagen ab, ebenso die Spielseite mit eingeschaltetem „Caller-Ton hier“ und diese Seite mit dem unten aktivierten Ton. Ein Browser spielt Ton, sobald jemand seine Seite antippt, außer er erlaubt Autoplay. Die Lautsprecher des Hosts brauchen keinen Browser: Auf einem Raspberry Pi ist das oft die Kopfhörerbuchse.",
@@ -1927,5 +1926,6 @@
   "Football and bull-off darts are placed on the board instead.": "Bei Fußball und Bull-off werden die Darts auf dem Board gesetzt.",
   "That visit is over. Correct darts in the current visit.": "Diese Aufnahme ist vorbei. Korrigiert die Darts der aktuellen Aufnahme.",
   "Add the darts in order.": "Fügt die Darts der Reihe nach hinzu.",
-  "Enter the next dart instead.": "Gebt stattdessen den nächsten Dart ein."
+  "Enter the next dart instead.": "Gebt stattdessen den nächsten Dart ein.",
+  "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board": "Soundeffekte: eine Fanfare bei einem Sieg, ein Summer bei Überworfen, eine traurige Posaune bei einem verfehlten Board"
 }

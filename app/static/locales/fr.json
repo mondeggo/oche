@@ -1915,7 +1915,6 @@
   "Say names the voice lacks, with Piper on this host (one download of about 100 MB)": "Dire les prénoms absents de la voix, avec Piper sur cet hôte (un téléchargement d’environ 100 Mo)",
   "Downloading Piper for names…": "Téléchargement de Piper pour les prénoms…",
   "Piper is ready: names the voice lacks are said from their first turn.": "Piper est prêt : les prénoms absents de la voix sont dits dès leur premier tour.",
-  "Sound effects: a fanfare for a win, a buzzer for a bust, a thud for a missed board": "Effets sonores : une fanfare pour une victoire, un buzzer pour un score dépassé, un choc pour une cible manquée",
   "Names need an ARM 64-bit or x86-64 host.": "Les prénoms nécessitent un hôte ARM 64 bits ou x86-64.",
   "Could not download Piper for names.": "Impossible de télécharger Piper pour les prénoms.",
   "In the browser, the TV and kiosk pages play the calls, as do Play with “Caller sound here” on and this page with sound enabled below. A browser plays sound once someone taps its page, unless it allows autoplay. Host speakers need no browser: on a Raspberry Pi they are often the headphone jack.": "Dans le navigateur, les pages TV et kiosque jouent les annonces, ainsi que la page de jeu avec « Son du Caller ici » activé et cette page avec le son activé ci-dessous. Un navigateur joue le son dès qu’on touche sa page, sauf s’il autorise la lecture automatique. Les haut-parleurs de l’hôte n’ont pas besoin de navigateur : sur un Raspberry Pi, c’est souvent la prise casque.",
@@ -1927,5 +1926,6 @@
   "Football and bull-off darts are placed on the board instead.": "Au football et au bull-off, les fléchettes se placent sur la cible.",
   "That visit is over. Correct darts in the current visit.": "Cette volée est terminée. Corrigez les fléchettes de la volée en cours.",
   "Add the darts in order.": "Ajoutez les fléchettes dans l’ordre.",
-  "Enter the next dart instead.": "Saisissez plutôt la fléchette suivante."
+  "Enter the next dart instead.": "Saisissez plutôt la fléchette suivante.",
+  "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board": "Effets sonores : une fanfare pour une victoire, un buzzer pour un score dépassé, un trombone triste pour une cible manquée"
 }

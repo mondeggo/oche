@@ -1915,7 +1915,6 @@
   "Say names the voice lacks, with Piper on this host (one download of about 100 MB)": "Say names the voice lacks, with Piper on this host (one download of about 100 MB)",
   "Downloading Piper for names…": "Downloading Piper for names…",
   "Piper is ready: names the voice lacks are said from their first turn.": "Piper is ready: names the voice lacks are said from their first turn.",
-  "Sound effects: a fanfare for a win, a buzzer for a bust, a thud for a missed board": "Sound effects: a fanfare for a win, a buzzer for a bust, a thud for a missed board",
   "Names need an ARM 64-bit or x86-64 host.": "Names need an ARM 64-bit or x86-64 host.",
   "Could not download Piper for names.": "Could not download Piper for names.",
   "In the browser, the TV and kiosk pages play the calls, as do Play with “Caller sound here” on and this page with sound enabled below. A browser plays sound once someone taps its page, unless it allows autoplay. Host speakers need no browser: on a Raspberry Pi they are often the headphone jack.": "In the browser, the TV and kiosk pages play the calls, as do Play with “Caller sound here” on and this page with sound enabled below. A browser plays sound once someone taps its page, unless it allows autoplay. Host speakers need no browser: on a Raspberry Pi they are often the headphone jack.",
@@ -1927,5 +1926,6 @@
   "Football and bull-off darts are placed on the board instead.": "Football and bull-off darts are placed on the board instead.",
   "That visit is over. Correct darts in the current visit.": "That visit is over. Correct darts in the current visit.",
   "Add the darts in order.": "Add the darts in order.",
-  "Enter the next dart instead.": "Enter the next dart instead."
+  "Enter the next dart instead.": "Enter the next dart instead.",
+  "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board": "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board"
 }
