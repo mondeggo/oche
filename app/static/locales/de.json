@@ -1929,5 +1929,9 @@
   "Enter the next dart instead.": "Gebt stattdessen den nächsten Dart ein.",
   "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board": "Soundeffekte: eine Fanfare bei einem Sieg, ein Summer bei Überworfen, eine traurige Posaune bei einem verfehlten Board",
   "{0}, throw a dart to start the rematch": "{0}, wirf einen Dart für die Revanche",
-  "{0} starts the rematch": "{0} beginnt die Revanche"
+  "{0} starts the rematch": "{0} beginnt die Revanche",
+  "Place it on the board": "Auf dem Board setzen",
+  "Tap exactly where the dart is. Esc cancels.": "Tippt genau dorthin, wo der Dart steckt. Esc bricht ab.",
+  "Tap near the dart to zoom in.": "Tippt in die Nähe des Darts, um zu vergrößern.",
+  "Point at the dart's tip in the cameras' loupe and click. Esc cancels.": "Zielt in der Kameralupe auf die Spitze des Darts und klickt. Esc bricht ab."
 }

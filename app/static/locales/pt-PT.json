@@ -1929,5 +1929,9 @@
   "Enter the next dart instead.": "Introduza antes o dardo seguinte.",
   "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board": "Efeitos sonoros: uma fanfarra numa vitória, um sinal num bust, um trombone triste num alvo falhado",
   "{0}, throw a dart to start the rematch": "{0}, lança um dardo para a desforra",
-  "{0} starts the rematch": "{0} começa a desforra"
+  "{0} starts the rematch": "{0} começa a desforra",
+  "Place it on the board": "Colocá-lo no alvo",
+  "Tap exactly where the dart is. Esc cancels.": "Toque exatamente onde está o dardo. Esc cancela.",
+  "Tap near the dart to zoom in.": "Toque perto do dardo para ampliar.",
+  "Point at the dart's tip in the cameras' loupe and click. Esc cancels.": "Aponte para a ponta do dardo na lupa das câmaras e clique. Esc cancela."
 }

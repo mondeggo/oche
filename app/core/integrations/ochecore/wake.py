@@ -27,15 +27,22 @@ async def command(http: httpx.AsyncClient, url: str, name: str) -> None:
     response.raise_for_status()
 
 
-async def correct(http: httpx.AsyncClient, url: str, dart: int, label: str) -> bool:
-    """Correct a dart of OcheCore's visit, as its own page does; True if it took it."""
+async def correct(http: httpx.AsyncClient, url: str, dart: int, label: str,
+                  position: list[float] | None = None) -> bool:
+    """Correct a dart of OcheCore's visit, as its own page does; True if it took it.
+
+    A position (mm, y towards the 20) is where the dart really is: OcheCore keeps it with
+    the correction, and with its pictures when it saves corrections for later study."""
     current = await status(http, url)
     if dart > len(current.get("throws") or []):
         return False
-    response = await http.post(f"{url}/api/v1/command", timeout=5, json={
+    command = {
         "command": "correct_throw", "dart": dart, "label": label,
         "expected_revision": current.get("revision"), "expected_session_id": current.get("session_id"),
-    })
+    }
+    if position is not None:
+        command["position"] = position
+    response = await http.post(f"{url}/api/v1/command", timeout=5, json=command)
     return response.is_success
 
 

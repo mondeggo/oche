@@ -448,3 +448,15 @@ input[aria-invalid="true"] { border-color: var(--warning) !important; }
   .game-celebration-piece { display: none; }
 }
 body[data-celebrating] .game-winner { display: none; }
+
+/* Placing a dart on the board to put it right: zoomed in around the first tap. */
+#local-board[data-placing] { overflow: hidden; outline: 3px dashed var(--primary); outline-offset: 4px; }
+#local-board[data-placing] #local-board-svg { cursor: crosshair; transition: transform .25s ease-out; }
+#local-fix-board { width: 100%; margin-bottom: 8px; }
+
+/* The cameras' loupe beside the pointer while a dart is placed (camera-loupe.mjs). */
+.camera-loupe { position: fixed; z-index: 70; display: flex; gap: 8px; padding: 8px; border-radius: 12px; background: rgb(10 10 12 / .88); box-shadow: 0 10px 30px rgb(0 0 0 / .45); pointer-events: none; }
+.camera-loupe[hidden] { display: none; }
+.camera-loupe figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.camera-loupe canvas { border-radius: 8px; background: #000; }
+.camera-loupe figcaption { color: #f4f4f5; font-size: .75rem; font-weight: 700; }

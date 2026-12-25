@@ -1,5 +1,6 @@
+import httpx
 from fastapi import APIRouter, HTTPException, Request, WebSocket
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import PlainTextResponse, Response
 
 from app.config import LOG_DIR, load_config
 from app.core.integrations.local_url import local_http_url
@@ -67,6 +68,35 @@ def restart():
 @router.post("/stop")
 def stop():
     return {"ok": process.stop(), **process.get_status()}
+
+
+def _core() -> str:
+    return f"http://127.0.0.1:{process.PORT}"
+
+
+@router.get("/views")
+async def views(request: Request):
+    """Each calibrated camera's mapping onto the board, for Play's camera loupe."""
+    try:
+        response = await request.app.state.runtime.http.get(f"{_core()}/api/v1/status", timeout=3)
+        response.raise_for_status()
+        calibration = response.json().get("calibration") or {}
+    except (httpx.HTTPError, ValueError):
+        return {"cameras": []}
+    keys = ("slot", "to_board", "lens_k", "width", "height")
+    return {"cameras": [{key: camera.get(key) for key in keys} for camera in calibration.get("cameras") or []]}
+
+
+@router.get("/cameras/{slot}/snapshot")
+async def snapshot(slot: int, request: Request):
+    """A camera's latest picture, for Play's camera loupe."""
+    try:
+        response = await request.app.state.runtime.http.get(f"{_core()}/api/v1/cameras/{slot}/snapshot", timeout=5)
+    except httpx.HTTPError as error:
+        raise HTTPException(status_code=502, detail="OcheCore did not answer.") from error
+    if response.status_code != 200:
+        raise HTTPException(status_code=response.status_code, detail="No picture from this camera.")
+    return Response(content=response.content, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
 
 @router.get("/logs", response_class=PlainTextResponse)

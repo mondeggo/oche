@@ -1929,5 +1929,9 @@
   "Enter the next dart instead.": "Enter the next dart instead.",
   "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board": "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board",
   "{0}, throw a dart to start the rematch": "{0}, throw a dart to start the rematch",
-  "{0} starts the rematch": "{0} starts the rematch"
+  "{0} starts the rematch": "{0} starts the rematch",
+  "Place it on the board": "Place it on the board",
+  "Tap exactly where the dart is. Esc cancels.": "Tap exactly where the dart is. Esc cancels.",
+  "Tap near the dart to zoom in.": "Tap near the dart to zoom in.",
+  "Point at the dart's tip in the cameras' loupe and click. Esc cancels.": "Point at the dart's tip in the cameras' loupe and click. Esc cancels."
 }

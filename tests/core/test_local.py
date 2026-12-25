@@ -241,7 +241,7 @@ def correction(game, index, number, multiplier=1):
 def test_a_detected_dart_put_right_stays_right_and_is_passed_on(detected):
     detected.consume_board(board())
     detected.consume_board(board((0, 0)))
-    assert detected.correct(correction(detected, 0, 20, 3)) == (1, "T20")
+    assert detected.correct(correction(detected, 0, 20, 3)) == (1, "T20", None)
     assert detected.saved.frame.game_scores == [241]
     # The detector still reports a miss, then its next dart: the correction holds.
     detected.consume_board(board((0, 0), (5, 1)))
@@ -250,8 +250,14 @@ def test_a_detected_dart_put_right_stays_right_and_is_passed_on(detected):
     # The engine took the correction: its report now agrees.
     detected.consume_board(board((20, 3), (5, 1)))
     assert [dart.segment.name for dart in detected.saved.frame.turns[0].throws] == ["T20", "S5"]
-    assert detected.correct(correction(detected, 1, 25, 2)) == (2, "DB")
-    assert detected.correct(correction(detected, 1, 0)) == (2, "MISS")
+    assert detected.correct(correction(detected, 1, 25, 2)) == (2, "DB", None)
+    assert detected.correct(correction(detected, 1, 0)) == (2, "MISS", None)
+    # Placed on the board: the dart keeps where it is, and the engine is told.
+    placed = correction(detected, 0, 18, 1).model_copy(update={"x_mm": 25.5, "y_mm": 33.2})
+    assert detected.correct(placed) == (1, "S18", [25.5, 33.2])
+    assert detected.saved.frame.turns[0].throws[0].coords.x == pytest.approx(25.5 / 170)
+    detected.consume_board(board((0, 0), (5, 2)))
+    assert detected.saved.frame.turns[0].throws[0].coords.y == pytest.approx(33.2 / 170)
 
 
 def test_a_dart_detection_missed_can_be_added_and_later_darts_follow_it(detected):
@@ -263,7 +269,7 @@ def test_a_dart_detection_missed_can_be_added_and_later_darts_follow_it(detected
     assert [dart.segment.name for dart in detected.saved.frame.turns[0].throws] == ["S20", "T19", "S5"]
     assert detected.saved.frame.game_scores == [301 - 20 - 57 - 5]
     # Putting right the engine's second dart (S5) tells it about dart 2.
-    assert detected.correct(correction(detected, 2, 1, 1)) == (2, "S1")
+    assert detected.correct(correction(detected, 2, 1, 1)) == (2, "S1", None)
     with pytest.raises(ConnectionProblem):
         detected.correct(correction(detected, 0, 1, 1).model_copy(update={"turn_id": "old"}))
 

@@ -99,9 +99,10 @@ class Engine:
     # such as a dark board or one that is not empty; None once the engine can score.
     # Engines whose board API reports a throw regardless need it.
     hold: Callable | None = None
-    # async (http, url, dart, label) -> bool: tell the engine a dart of its visit was put
-    # right in Play (dart 1 to 3, a label such as T20, SB, DB or MISS), so its own visit
-    # and accuracy follow. Best effort: Play keeps the correction either way.
+    # async (http, url, dart, label, position) -> bool: tell the engine a dart of its visit
+    # was put right in Play (dart 1 to 3, a label such as T20, SB, DB or MISS, and where it
+    # is in mm when placed on the board), so its own visit and accuracy follow. Best
+    # effort: Play keeps the correction either way.
     correct: Callable | None = None
 
 

@@ -275,6 +275,7 @@
   <dialog id="local-manual" class="game-dialog game-pad" aria-labelledby="local-manual-title">
     <form method="dialog" class="card-head"><h2 id="local-manual-title">{{ _('Enter a dart') }}</h2><button type="submit" class="icon-button" aria-label="{{ _('Close') }}">✕</button></form>
     <p id="local-manual-error" class="game-error" role="alert" hidden></p>
+    <button id="local-fix-board" type="button" class="btn-neutral" hidden>🎯 {{ _("Place it on the board") }}</button>
     <button id="football-input-toggle" type="button" class="btn-neutral" hidden>{{ _("Use keypad") }}</button>
     <div id="local-rings" class="game-rings" role="radiogroup" aria-label="{{ _('Ring') }}">
       {{ choice("ring", "1", _("Single"), True) }}{{ choice("ring", "2", _("Double")) }}{{ choice("ring", "3", _("Triple")) }}

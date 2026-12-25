@@ -328,6 +328,8 @@ class LocalGames:
         # and darts added by hand, by their place in the visit. Detection keeps its own count.
         self.overrides: dict[int, Segment] = {}
         self.added: list[int] = []
+        # Where darts put right on the board are, by their place among the detected darts.
+        self.placed: dict[int, Coords] = {}
         self.taking_out = False
         self.bot_due: float | None = None
         self.random = random.Random()
@@ -673,7 +675,7 @@ class LocalGames:
         self.connected = self.armed = self.taking_out = False
         self.armed_event = None
         self.detected = []
-        self.overrides, self.added = {}, []
+        self.overrides, self.added, self.placed = {}, [], {}
         self.board = None
         self.engine_hold, self.raw_board = CHECKING, None
         self.detector_state, self.detector_error = "waiting", None
@@ -852,7 +854,7 @@ class LocalGames:
                 self._save(saved)
                 self._frame()
                 self.detected = []
-                self.overrides, self.added = {}, []
+                self.overrides, self.added, self.placed = {}, [], {}
                 self.taking_out = False
                 return
             frame.player, frame.round = following
@@ -894,7 +896,7 @@ class LocalGames:
         self._frame()
         self._event("board.state", {"status": "Ready", "numThrows": 0})
         self.detected = []
-        self.overrides, self.added = {}, []
+        self.overrides, self.added, self.placed = {}, [], {}
         self.taking_out = False
         if self.connected:
             self.armed = detected or bot or clear or saved.options.input == "manual"
@@ -993,7 +995,7 @@ class LocalGames:
                 self.armed, self.detector_state = True, "connected"
                 self.armed_event = board.get("event")
                 self.detected = []
-                self.overrides, self.added = {}, []
+                self.overrides, self.added, self.placed = {}, [], {}
                 # The next time detection arms, such as after Next turn, it is checked again.
                 self.engine_hold = CHECKING
                 self._event("board.state", {**board, "event": ""}, snapshot=True)
@@ -1055,7 +1057,7 @@ class LocalGames:
                 else:
                     self._event("board.events", {"event": "Takeout finished"})
                     self.detected = []
-                    self.overrides, self.added = {}, []
+                    self.overrides, self.added, self.placed = {}, [], {}
             elif ready and action == "manual reset":
                 self._wipe_visit(board)
             else:
@@ -1092,7 +1094,7 @@ class LocalGames:
             slots = self._detected_slots()
             for index, segment in enumerate(segments[: len(slots)]):
                 saved.frame.turns[0].throws[slots[index]].segment = self.overrides.get(index, segment)
-                saved.frame.turns[0].throws[slots[index]].coords = positions[index]
+                saved.frame.turns[0].throws[slots[index]].coords = self.placed.get(index, positions[index])
             self._score(saved)
             self._save(saved)
             self._frame()
@@ -1109,12 +1111,13 @@ class LocalGames:
             if not self.saved.frame.turns[0].finished_at and not self._over(self.saved):
                 self.throw(self.overrides.get(index, segments[index]), detected=True, coords=positions[index])
 
-    def correct(self, correction: LocalCorrection) -> tuple[int, str] | None:
+    def correct(self, correction: LocalCorrection) -> tuple[int, str, list[float] | None] | None:
         """Put a dart of the current visit right, or add the next one by hand.
 
         With detection, the dart keeps its correction when the detector reports the visit
-        again. Returns the dart's place among the detected darts (1 to 3) and its label, for
-        the vision engine to learn from, or None for a dart it does not know."""
+        again. Returns the dart's place among the detected darts (1 to 3), its label and,
+        when it was placed on the board, where it is (mm, y towards the 20), for the vision
+        engine to learn from; None for a dart the engine does not know."""
         saved = self._require_game()
         if saved.tournament_id and saved.frame.winner >= 0:
             raise ConnectionProblem("A completed tournament result cannot be changed.")
@@ -1124,7 +1127,7 @@ class LocalGames:
         turn = saved.frame.turns[0]
         if correction.turn_id != turn.id:
             raise ConnectionProblem("That visit is over. Correct darts in the current visit.")
-        segment, index = correction.segment(), correction.index
+        segment, index, coords = correction.segment(), correction.index, correction.coordinates()
         if index > len(turn.throws):
             raise ConnectionProblem("Add the darts in order.")
         if index == len(turn.throws):
@@ -1132,18 +1135,21 @@ class LocalGames:
                 raise ConnectionProblem("Enter the next dart instead.")
             if turn.finished_at or self._over(saved):
                 raise ConnectionProblem("This turn is finished. Remove darts and continue.")
-            turn.throws.append(Dart(id=str(uuid4()), segment=segment))
+            turn.throws.append(Dart(id=str(uuid4()), segment=segment, coords=coords))
             self.added.append(index)
             forward = None
         else:
-            turn.throws[index].segment, turn.throws[index].coords = segment, None
+            turn.throws[index].segment, turn.throws[index].coords = segment, coords
             forward = None
             if saved.options.input != "manual" and index not in self.added:
                 place = self._detected_slots().index(index)
                 self.overrides[place] = segment
+                if coords is not None:
+                    self.placed[place] = coords
                 label = "MISS" if not segment.number else (
                     {1: "SB", 2: "DB"}[segment.multiplier] if segment.number == 25 else segment.name)
-                forward = (place + 1, label)
+                position = [correction.x_mm, correction.y_mm] if correction.x_mm is not None else None
+                forward = (place + 1, label, position)
         self._score(saved)
         self._save(saved)
         self._frame()
@@ -1161,7 +1167,7 @@ class LocalGames:
             self._save(saved)
             self._frame()
         self.detected = []
-        self.overrides, self.added = {}, []
+        self.overrides, self.added, self.placed = {}, [], {}
         self._event("board.state", board)
 
     def confirm_football(self, dart: LocalDart) -> None:

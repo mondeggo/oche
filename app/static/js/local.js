@@ -4,6 +4,7 @@ import { READINESS, READY_TONE, dartSlot, renderBoard } from "./board-view.mjs";
 import { attachPicker, loadProfiles } from "./player-picker.mjs";
 import { boardBlast, drawArcade, playBlast } from "./arcade-board.mjs";
 import { startCallerPlayer } from "./caller-player.mjs";
+import { createLoupe, loadCameraViews } from "./camera-loupe.mjs";
 import { CRICKET, WDF_RINGS, boardMarkup, checkout, cricketMarks, funnyName, nextStarter, playerStats, seats, targetBeds, targetHints, targetLabel } from "./game.mjs";
 
 import { cellDart } from "./football-pitch.mjs";
@@ -696,6 +697,9 @@ function renderMatch(value) {
     : bot ? tr(turn.busted ? "{0} · Bust" : "{0} is throwing…", { 0: player.name })
     : turn.busted ? tr("{0} · Bust — remove darts", { 0: player.name })
     : tr("{0} to throw", { 0: player.name })) + arcadeHint(value);
+  if (placing && turn.id !== placing.turnId) stopPlacing();
+  if (placing) $("local-phase").textContent = tr(loupe ? "Point at the dart's tip in the cameras' loupe and click. Esc cancels."
+    : zoomed ? "Tap exactly where the dart is. Esc cancels." : "Tap near the dart to zoom in.");
   $("local-phase").dataset.bust = String(Boolean(turn.busted));
   $("local-phase").dataset.hold = String(Boolean(hold));
   // X01 suggests a checkout; target games show what to aim for next.
@@ -1053,8 +1057,79 @@ $("local-darts").addEventListener("click", event => {
   openEntry(tr(button.dataset.add ? "Add dart {0}" : "Correct dart {0}", { 0: index + 1 }));
 });
 $("local-manual").addEventListener("close", () => { correcting = null; });
+
+/* Putting a dart right by tapping the board where it is: the first tap zooms in around it,
+   the second places the dart. Its position goes with the correction, so the vision engine
+   can keep it with its pictures for later study. */
+let placing = null, zoomed = false, loupe = null;
+function boardVisible() {
+  return $("local-board-svg").getBoundingClientRect().width > 0;
+}
+function stopPlacing() {
+  placing = null;
+  zoomed = false;
+  loupe?.remove();
+  loupe = null;
+  $("local-board-svg").style.transform = $("local-board-svg").style.transformOrigin = "";
+  delete $("local-board").dataset.placing;
+  if (state) renderMatch(state);
+}
+$("local-fix-board").addEventListener("click", () => {
+  if (!correcting) return;
+  placing = { ...correcting };
+  $("local-manual").close();
+  zoomed = false;
+  $("local-board").dataset.placing = "true";
+  renderMatch(state);
+  // With OcheCore, a mouse over the board shows the cameras' own pictures under it.
+  if (state.options.input !== "manual") {
+    const asked = placing;
+    loadCameraViews("/ochecore/views", slot => `/ochecore/cameras/${slot}/snapshot`).then(views => {
+      if (placing !== asked || !views.length) return;
+      loupe = createLoupe(views, slot => tr("Camera {0}", { 0: slot }));
+      renderMatch(state);
+    }).catch(() => {});
+  }
+});
+/* The board point under the pointer, in mm with y towards the 20. */
+function boardPoint(event) {
+  const svg = $("local-board-svg");
+  const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  return { point, x: point.x * 1.7, y: -point.y * 1.7 };
+}
+$("local-board-svg").addEventListener("pointermove", event => {
+  if (!placing || !loupe || event.pointerType !== "mouse") return;
+  const { x, y } = boardPoint(event);
+  loupe.show(x, y, event.clientX, event.clientY);
+});
+$("local-board-svg").addEventListener("pointerleave", () => loupe?.hide());
+$("local-board-svg").addEventListener("click", event => {
+  if (!placing || working) return;
+  event.stopImmediatePropagation();
+  const svg = $("local-board-svg");
+  const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  // A mouse with the camera loupe places at once; a finger zooms in first.
+  if (!zoomed && !(loupe && event.pointerType !== "touch")) {
+    const box = svg.viewBox.baseVal;
+    svg.style.transformOrigin = `${((point.x - box.x) / box.width) * 100}% ${((point.y - box.y) / box.height) * 100}%`;
+    svg.style.transform = "scale(3)";
+    zoomed = true;
+    renderMatch(state);
+    return;
+  }
+  // 100 board units are the double ring's outer edge, 170 mm from the centre; y points up.
+  const hit = event.target.closest("[data-hit]")?.dataset.hit;
+  const mm = units => Math.max(-300, Math.min(300, Number((units * 1.7).toFixed(1))));
+  const fix = placing;
+  stopPlacing();
+  action(() => post("correct", { turn_id: fix.turnId, index: fix.index,
+    number: hit ? Number(hit.slice(1)) : 0, multiplier: hit ? "SDT".indexOf(hit[0]) + 1 : 1,
+    x_mm: mm(point.x), y_mm: mm(-point.y) }));
+});
+document.addEventListener("keydown", event => { if (placing && event.key === "Escape") stopPlacing(); });
 function openEntry(title, modal = !REMOTE) {
   entryVisit = entryKey(state);
+  $("local-fix-board").hidden = !correcting || !boardVisible();
   if (entryVisit === null && !state?.football?.pending) return;
   setRadio("ring", "1");
   $("local-manual-title").textContent = title;

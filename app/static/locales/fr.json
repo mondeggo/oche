@@ -1929,5 +1929,9 @@
   "Enter the next dart instead.": "Saisissez plutôt la fléchette suivante.",
   "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board": "Effets sonores : une fanfare pour une victoire, un buzzer pour un score dépassé, un trombone triste pour une cible manquée",
   "{0}, throw a dart to start the rematch": "{0}, lance une fléchette pour la revanche",
-  "{0} starts the rematch": "{0} commence la revanche"
+  "{0} starts the rematch": "{0} commence la revanche",
+  "Place it on the board": "La placer sur la cible",
+  "Tap exactly where the dart is. Esc cancels.": "Touchez exactement où est la fléchette. Échap annule.",
+  "Tap near the dart to zoom in.": "Touchez près de la fléchette pour zoomer.",
+  "Point at the dart's tip in the cameras' loupe and click. Esc cancels.": "Visez la pointe de la fléchette dans la loupe des caméras et cliquez. Échap annule."
 }

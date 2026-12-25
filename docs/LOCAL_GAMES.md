@@ -229,6 +229,15 @@ visit on even with darts still in the board: the next visit then waits until the
 board is clear, so those darts are not counted again. Manual darts can be put
 right the same way; the last one is still taken back by tapping it.
 
+**Place it on the board**, in that popup, puts the dart where it really is: with
+a mouse and OcheCore, a loupe beside the pointer shows that spot of the board in
+each camera's own picture, with a cross where the dart's tip goes (the tip
+touches the board, so it sits under the cross in every camera at once); a click
+places it. On a touch screen the first tap zooms the board in and the second
+places the dart. The position goes to OcheCore with the correction, which keeps
+it with its pictures when it saves corrections (`debug.save_corrections`), for
+replaying the dart later.
+
 After a connection loss or application restart, detection waits for a clear
 board. If the current visit contains scored darts, **Next turn** explicitly
 accepts that visit after clearing the board; throws missed during the outage

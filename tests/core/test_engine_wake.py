@@ -206,7 +206,10 @@ async def test_a_correction_in_play_reaches_ochecore_with_its_revision():
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
         assert await correct(http, "http://127.0.0.1:5180", 1, "T20")
+        assert await correct(http, "http://127.0.0.1:5180", 1, "S18", [25.5, 33.2])
         # A dart OcheCore does not have is not sent.
         assert not await correct(http, "http://127.0.0.1:5180", 2, "S5")
     assert sent == [{"command": "correct_throw", "dart": 1, "label": "T20",
+                     "expected_revision": 7, "expected_session_id": "s"},
+                    {"command": "correct_throw", "dart": 1, "label": "S18", "position": [25.5, 33.2],
                      "expected_revision": 7, "expected_session_id": "s"}]
