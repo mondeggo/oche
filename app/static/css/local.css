@@ -398,3 +398,10 @@ input[aria-invalid="true"] { border-color: var(--warning) !important; }
 }
 .caller-here[aria-pressed="false"] { opacity: .75; }
 .caller-here[hidden] { display: none; }
+
+/* A dart put right from the visit line, or added when the cameras missed it. */
+.game-dart:has(.game-dart-fix) { padding: 0; }
+.game-dart-fix { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; height: 100%; min-height: 0; padding: 6px; border: 0; border-radius: 0; background: transparent; color: inherit; box-shadow: none; cursor: pointer; }
+.game-dart-fix:hover:not(:disabled) { background: var(--bg-inset); transform: none; box-shadow: none; }
+.game-dart-fix[data-add] span { font-size: 1.6em; color: var(--fg-dim); }
+.game-dart:has(.game-dart-fix:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 3px; }

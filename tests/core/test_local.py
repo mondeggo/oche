@@ -12,7 +12,7 @@ from app.core import bots
 from app.core.errors import ConnectionProblem
 from app.core.events import Coords, EventBus
 from app.core.integrations.caller.service import CallerConfig, call_parts
-from app.core.local import LocalDart, LocalGames, LocalOptions
+from app.core.local import LocalCorrection, LocalDart, LocalGames, LocalOptions
 from app.main import create_app
 
 
@@ -218,8 +218,63 @@ def test_detector_counts_miss_and_rejects_manual_mutations(detected):
         hit(detected)
     with pytest.raises(ConnectionProblem):
         detected.undo()
+
+
+def test_next_turn_with_darts_still_on_the_board_waits_for_a_clear_board(detected):
+    detected.consume_board(board())
+    detected.consume_board(board((20, 3), (20, 3)))
+    # The third dart was not seen: the visit is passed on with the darts still in.
+    detected.next_turn()
+    assert len(detected.saved.frame.turns) == 2 and not detected.armed
+    detected.consume_board(board((20, 3), (20, 3)))
+    assert detected.saved.frame.turns[0].throws == []
+    detected.consume_board(board(event="Takeout finished"))
+    assert detected.armed and len(detected.saved.frame.turns) == 2
+    detected.consume_board(board((1, 1)))
+    assert [dart.segment.name for dart in detected.saved.frame.turns[0].throws] == ["S1"]
+
+
+def correction(game, index, number, multiplier=1):
+    return LocalCorrection(turn_id=game.saved.frame.turns[0].id, index=index, number=number, multiplier=multiplier)
+
+
+def test_a_detected_dart_put_right_stays_right_and_is_passed_on(detected):
+    detected.consume_board(board())
+    detected.consume_board(board((0, 0)))
+    assert detected.correct(correction(detected, 0, 20, 3)) == (1, "T20")
+    assert detected.saved.frame.game_scores == [241]
+    # The detector still reports a miss, then its next dart: the correction holds.
+    detected.consume_board(board((0, 0), (5, 1)))
+    assert [dart.segment.name for dart in detected.saved.frame.turns[0].throws] == ["T20", "S5"]
+    assert detected.saved.frame.game_scores == [236]
+    # The engine took the correction: its report now agrees.
+    detected.consume_board(board((20, 3), (5, 1)))
+    assert [dart.segment.name for dart in detected.saved.frame.turns[0].throws] == ["T20", "S5"]
+    assert detected.correct(correction(detected, 1, 25, 2)) == (2, "DB")
+    assert detected.correct(correction(detected, 1, 0)) == (2, "MISS")
+
+
+def test_a_dart_detection_missed_can_be_added_and_later_darts_follow_it(detected):
+    detected.consume_board(board())
+    detected.consume_board(board((20, 1)))
+    # Dart 2 was not seen: added by hand. The engine does not know it.
+    assert detected.correct(correction(detected, 1, 19, 3)) is None
+    detected.consume_board(board((20, 1), (5, 1)))
+    assert [dart.segment.name for dart in detected.saved.frame.turns[0].throws] == ["S20", "T19", "S5"]
+    assert detected.saved.frame.game_scores == [301 - 20 - 57 - 5]
+    # Putting right the engine's second dart (S5) tells it about dart 2.
+    assert detected.correct(correction(detected, 2, 1, 1)) == (2, "S1")
     with pytest.raises(ConnectionProblem):
-        detected.next_turn()
+        detected.correct(correction(detected, 0, 1, 1).model_copy(update={"turn_id": "old"}))
+
+
+def test_manual_darts_can_be_put_right_too(local):
+    hit(local, 20, 3)
+    hit(local, 5, 1)
+    assert local.correct(correction(local, 0, 19, 3)) is None
+    assert [dart.segment.name for dart in local.saved.frame.turns[0].throws] == ["T19", "S5"]
+    with pytest.raises(ConnectionProblem):
+        local.correct(correction(local, 2, 20, 1))
 
 
 def test_unexpected_reset_and_reconnect_do_not_replay_darts(detected):
@@ -259,8 +314,6 @@ def test_stopped_detector_preserves_visit_and_requires_running_detection(detecte
     assert not detected.game_state()["available"]
     assert detected.saved.frame.game_scores == [241]
     assert len(events(detected, "throw")) == 1
-    with pytest.raises(ConnectionProblem):
-        detected.next_turn()
     # Starting detection restores transport readiness, while the interrupted
     # visit still needs explicit acceptance before the next player's throws.
     detected.consume_board({"status": "Throw", "event": "Started", "running": True, "numThrows": 0})

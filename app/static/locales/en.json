@@ -338,7 +338,6 @@
   "Demo controller added - it isn't a real device. Use Open WLED, below, to watch it update live as you edit.": "Demo controller added - it isn't a real device. Use Open WLED, below, to watch it update live as you edit.",
   "Detail score": "Detail score",
   "Detail view": "Detail view",
-  "Detected visits advance when you remove the darts. Use Next turn after clearing the board to finish an interrupted visit.": "Detected visits advance when you remove the darts. Use Next turn after clearing the board to finish an interrupted visit.",
   "Detecting": "Detecting",
   "Detection engines": "Detection engines",
   "Detection lost a dart. Clear the board and select Next turn.": "Detection lost a dart. Clear the board and select Next turn.",
@@ -1919,5 +1918,14 @@
   "Sound effects: a fanfare for a win, a buzzer for a bust, a thud for a missed board": "Sound effects: a fanfare for a win, a buzzer for a bust, a thud for a missed board",
   "Names need an ARM 64-bit or x86-64 host.": "Names need an ARM 64-bit or x86-64 host.",
   "Could not download Piper for names.": "Could not download Piper for names.",
-  "In the browser, the TV and kiosk pages play the calls, as do Play with “Caller sound here” on and this page with sound enabled below. A browser plays sound once someone taps its page, unless it allows autoplay. Host speakers need no browser: on a Raspberry Pi they are often the headphone jack.": "In the browser, the TV and kiosk pages play the calls, as do Play with “Caller sound here” on and this page with sound enabled below. A browser plays sound once someone taps its page, unless it allows autoplay. Host speakers need no browser: on a Raspberry Pi they are often the headphone jack."
+  "In the browser, the TV and kiosk pages play the calls, as do Play with “Caller sound here” on and this page with sound enabled below. A browser plays sound once someone taps its page, unless it allows autoplay. Host speakers need no browser: on a Raspberry Pi they are often the headphone jack.": "In the browser, the TV and kiosk pages play the calls, as do Play with “Caller sound here” on and this page with sound enabled below. A browser plays sound once someone taps its page, unless it allows autoplay. Host speakers need no browser: on a Raspberry Pi they are often the headphone jack.",
+  "Detected visits advance when you remove the darts. Next turn passes the visit on now; the next one starts once the board is clear.": "Detected visits advance when you remove the darts. Next turn passes the visit on now; the next one starts once the board is clear.",
+  "Tap to correct this dart": "Tap to correct this dart",
+  "Correct dart {0}": "Correct dart {0}",
+  "Add a dart the cameras missed": "Add a dart the cameras missed",
+  "Add dart {0}": "Add dart {0}",
+  "Football and bull-off darts are placed on the board instead.": "Football and bull-off darts are placed on the board instead.",
+  "That visit is over. Correct darts in the current visit.": "That visit is over. Correct darts in the current visit.",
+  "Add the darts in order.": "Add the darts in order.",
+  "Enter the next dart instead.": "Enter the next dart instead."
 }

@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Request
 
-from app.core.local import LocalDart, LocalOptions
+from app.core.local import LocalCorrection, LocalDart, LocalOptions
 from app.services import engines
 
 router = APIRouter(prefix="/api/local")
@@ -60,6 +60,19 @@ async def throw(dart: LocalDart, request: Request):
     async with local.lock:
         local.throw(dart.segment(), coords=dart.coordinates())
         return request.app.state.runtime.local_status()
+
+
+@router.post("/correct")
+async def correct(correction: LocalCorrection, request: Request):
+    """Put a dart of the current visit right, or add one detection missed."""
+    runtime = request.app.state.runtime
+    async with runtime.local.lock:
+        forward = runtime.local.correct(correction)
+        result = runtime.local_status()
+    # Outside the lock: the engine may take a moment to answer.
+    if forward:
+        await runtime.correct_engine_dart(*forward)
+    return result
 
 
 @router.post("/undo")

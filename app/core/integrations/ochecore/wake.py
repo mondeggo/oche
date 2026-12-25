@@ -27,6 +27,18 @@ async def command(http: httpx.AsyncClient, url: str, name: str) -> None:
     response.raise_for_status()
 
 
+async def correct(http: httpx.AsyncClient, url: str, dart: int, label: str) -> bool:
+    """Correct a dart of OcheCore's visit, as its own page does; True if it took it."""
+    current = await status(http, url)
+    if dart > len(current.get("throws") or []):
+        return False
+    response = await http.post(f"{url}/api/v1/command", timeout=5, json={
+        "command": "correct_throw", "dart": dart, "label": label,
+        "expected_revision": current.get("revision"), "expected_session_id": current.get("session_id"),
+    })
+    return response.is_success
+
+
 async def asleep(http: httpx.AsyncClient, url: str) -> bool:
     """Whether OcheCore's cameras are closed for standby (or stopped) while it runs."""
     return (await status(http, url)).get("state") in ASLEEP

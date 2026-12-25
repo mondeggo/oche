@@ -1,10 +1,11 @@
+import json
 import time
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app.core.integrations.ochecore.wake import clear_stale_visit, hold_reason, wake
+from app.core.integrations.ochecore.wake import clear_stale_visit, correct, hold_reason, wake
 from app.main import create_app
 
 
@@ -192,3 +193,20 @@ def test_a_stopped_engine_without_standby_still_reads_as_stopped(settings, monke
         else {"connected": True, "running": False, "status": "stopped", "throws": []}))
     with TestClient(create_app(settings, transport=transport)) as client:
         assert client.get("/api/local").json()["readiness"]["state"] == "stopped"
+
+
+async def test_a_correction_in_play_reaches_ochecore_with_its_revision():
+    sent = []
+
+    def handler(request):
+        if request.url.path == "/api/v1/status":
+            return httpx.Response(200, json={"revision": 7, "session_id": "s", "throws": [{"label": "?"}]})
+        sent.append(json.loads(request.content))
+        return httpx.Response(200, json={})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        assert await correct(http, "http://127.0.0.1:5180", 1, "T20")
+        # A dart OcheCore does not have is not sent.
+        assert not await correct(http, "http://127.0.0.1:5180", 2, "S5")
+    assert sent == [{"command": "correct_throw", "dart": 1, "label": "T20",
+                     "expected_revision": 7, "expected_session_id": "s"}]

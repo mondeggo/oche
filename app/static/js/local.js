@@ -464,6 +464,21 @@ function placeStage(count, board, football) {
 
 let dartsRevision = "";
 let entryVisit = null;
+// A dart being put right, or added because detection missed it: the visit and its place.
+let correcting = null;
+/* What the keypad is entering for: a dart to correct, else the next manual dart. */
+function entryKey(value) {
+  if (correcting) return value?.frame?.turns[0]?.id === correcting.turnId ? `fix:${correcting.turnId}:${correcting.index}` : "stale";
+  return manualEntry(value);
+}
+/* Darts this screen may put right: any dart of the visit, and with detection also the next
+   one, for a dart the cameras missed. Football and bull-ups place darts on the board instead. */
+function editableDarts(value) {
+  if (TV || !value?.active || value.finished || value.frame.winner >= 0 || value.bullup || value.football
+    || isBot(value.options.players[value.frame.player])) return null;
+  const turn = value.frame.turns[0];
+  return { turn, add: value.options.input !== "manual" && !turn.finishedAt && turn.throws.length < 3 };
+}
 function manualEntry(value) {
   if (TV) return null;
   if (value?.football?.pending) return JSON.stringify(value.football.pending);
@@ -621,13 +636,13 @@ function renderMatch(value) {
   $("football-board-toggle").setAttribute("aria-pressed", String(footballBoard));
   $("local-turn").hidden = $("local-turn-head").hidden = won;
   const entry = manualEntry(value);
-  if ($("local-manual").open && entry !== entryVisit) $("local-manual").close();
+  if ($("local-manual").open && entryKey(value) !== entryVisit) $("local-manual").close();
   // The remote keeps dart entry open below the visit instead of in a popup.
   if (REMOTE && entry !== null && !$("local-manual").open && !working) openEntry(tr("Enter dart {0}", { 0: turn.throws.length + 1 }), false);
   // With the board shown, its halo replaces the detection badge.
   $("local-detector").parentElement.hidden = boardShown && !manual;
   $("local-next").title = manual || bot ? ""
-    : tr("Detected visits advance when you remove the darts. Use Next turn after clearing the board to finish an interrupted visit.");
+    : tr("Detected visits advance when you remove the darts. Next turn passes the visit on now; the next one starts once the board is clear.");
   if (won) $("local-winner-name").textContent = resultText(value);
   // A manual bull-up dart is placed by tapping the board where it landed.
   $("local-board").dataset.pick = String(bullup && manual && !bot && !turn.finishedAt && !working);
@@ -649,19 +664,22 @@ function renderMatch(value) {
       ? Array(3 - turn.throws.length).fill("D20")
       : checkout(frame.gameScores[frame.player], 3 - turn.throws.length, value.options.double_out);
   const removable = !TV && manual && !bot && !(won && Boolean(value.tournament));
-  const dartsSignature = JSON.stringify([turn.throws, entry, route, football, removable]);
+  const editable = editableDarts(value);
+  const dartsSignature = JSON.stringify([turn.throws, entry, route, football, removable, Boolean(editable), editable?.add]);
   if (dartsSignature !== dartsRevision) {
     dartsRevision = dartsSignature;
     $("local-darts").replaceChildren(...(bullup || value.football?.phase === "penalties" ? [0] : [0, 1, 2]).map(index => dartSlot(turn.throws[index], index,
       index === turn.throws.length - 1, entry !== null && index === turn.throws.length,
       route?.[index - turn.throws.length], football, bullup,
       removable && index === turn.throws.length - 1, value.targets ? tr("Target") : tr("Suggested"))));
+    if (editable) markEditable(editable);
   }
   for (const button of $("local-darts").querySelectorAll("button")) button.disabled = working;
   $("local-visit").textContent = turn.busted ? tr("Bust") : turn.points;
   $("local-next").disabled = working || won || bot || !turn.throws.length || Boolean(value.football?.pending);
   $("local-stop").disabled = $("local-rematch").disabled = $("local-new").disabled = working;
-  const closed = working || bot || ((won || Boolean(turn.finishedAt)) && !value.football?.pending);
+  // A finished visit can still have a dart put right before it is passed on.
+  const closed = working || bot || ((won || Boolean(turn.finishedAt)) && !value.football?.pending && !correcting);
   const triple = radio("ring") === "3";
   for (const key of $("local-keys").querySelectorAll("button")) {
     if (key.dataset.number === "25") key.textContent = football ? tr(radio("ring") === "1" ? "Outer bull" : "Bullseye") : tr("Bull");
@@ -960,8 +978,41 @@ $("local-setup").addEventListener("submit", event => {
     });
   });
 });
+/* Each dart of the visit becomes a button that opens the keypad to put it right; with
+   detection, the next slot adds a dart the cameras missed. */
+function markEditable({ turn, add }) {
+  [...$("local-darts").children].forEach((slot, index) => {
+    const filled = index < turn.throws.length;
+    if ((!filled && !(add && index === turn.throws.length)) || slot.querySelector("button")) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "game-dart-fix";
+    button.dataset.index = String(index);
+    if (filled) {
+      button.title = tr("Tap to correct this dart");
+      button.setAttribute("aria-label", tr("Correct dart {0}", { 0: index + 1 }));
+      button.append(...slot.childNodes);
+    } else {
+      button.dataset.add = "true";
+      button.title = tr("Add a dart the cameras missed");
+      button.setAttribute("aria-label", tr("Add dart {0}", { 0: index + 1 }));
+      const plus = document.createElement("span");
+      plus.textContent = "+";
+      button.append(plus);
+    }
+    slot.replaceChildren(button);
+  });
+}
+$("local-darts").addEventListener("click", event => {
+  const button = event.target.closest(".game-dart-fix");
+  if (!button || working || !state?.frame) return;
+  const index = Number(button.dataset.index);
+  correcting = { turnId: state.frame.turns[0].id, index };
+  openEntry(tr(button.dataset.add ? "Add dart {0}" : "Correct dart {0}", { 0: index + 1 }));
+});
+$("local-manual").addEventListener("close", () => { correcting = null; });
 function openEntry(title, modal = !REMOTE) {
-  entryVisit = manualEntry(state);
+  entryVisit = entryKey(state);
   if (entryVisit === null && !state?.football?.pending) return;
   setRadio("ring", "1");
   $("local-manual-title").textContent = title;
@@ -974,7 +1025,7 @@ $("local-darts").addEventListener("click", event => {
 });
 $("local-keys").addEventListener("click", event => {
   const key = event.target.closest("button[data-number]");
-  if (!key || key.disabled || !$("local-manual").open || manualEntry(state) !== entryVisit) return;
+  if (!key || key.disabled || !$("local-manual").open || entryKey(state) !== entryVisit) return;
   const multiplier = key.dataset.number === "0" ? 1 : Number(radio("ring"));
   submitManualDart({ number: Number(key.dataset.number), multiplier,
     bed: state.options.mode === "football" && multiplier === 1 && Number(key.dataset.number) < 21 && Number(key.dataset.number) > 0 ? radio("single-bed") : null });
@@ -982,7 +1033,9 @@ $("local-keys").addEventListener("click", event => {
 function submitManualDart(dart) {
   $("local-manual-error").hidden = true;
   action(async () => {
-    const result = await post(state.football?.pending ? "football/confirm" : "throw", dart);
+    const result = correcting
+      ? await post("correct", { turn_id: correcting.turnId, index: correcting.index, number: dart.number, multiplier: dart.multiplier })
+      : await post(state.football?.pending ? "football/confirm" : "throw", dart);
     $("local-manual").close();
     return result;
   }).then(() => {

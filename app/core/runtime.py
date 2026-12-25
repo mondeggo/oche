@@ -180,6 +180,16 @@ class Runtime:
         self.detection.stale()
         return woke
 
+    async def correct_engine_dart(self, dart: int, label: str) -> bool:
+        """Pass a dart corrected in Play on to the vision engine; best effort."""
+        engine, url = self.local_engine()
+        if engine is None or engine.correct is None:
+            return False
+        try:
+            return bool(await engine.correct(self.http, url, dart, label))
+        except (httpx.HTTPError, ValueError):
+            return False
+
     def engine_gates_first_dart(self) -> bool:
         engine = self.local_engine()[0]
         return bool(engine and engine.hold)

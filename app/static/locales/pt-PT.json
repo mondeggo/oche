@@ -338,7 +338,6 @@
   "Demo controller added - it isn't a real device. Use Open WLED, below, to watch it update live as you edit.": "Controlador de demonstração adicionado — não é um dispositivo real. Use Abrir WLED abaixo para ver as alterações em direto.",
   "Detail score": "Índice de detalhe",
   "Detail view": "Vista detalhada",
-  "Detected visits advance when you remove the darts. Use Next turn after clearing the board to finish an interrupted visit.": "As visitas detetadas avançam ao retirar os dardos. Use Próxima visita depois de esvaziar o alvo para concluir uma visita interrompida.",
   "Detecting": "A detetar",
   "Detection engines": "Motores de deteção",
   "Detection lost a dart. Clear the board and select Next turn.": "A deteção perdeu um dardo. Retire os dardos e selecione Próxima visita.",
@@ -1919,5 +1918,14 @@
   "Sound effects: a fanfare for a win, a buzzer for a bust, a thud for a missed board": "Efeitos sonoros: uma fanfarra numa vitória, um sinal num bust, uma pancada num alvo falhado",
   "Names need an ARM 64-bit or x86-64 host.": "Os nomes precisam de um anfitrião ARM de 64 bits ou x86-64.",
   "Could not download Piper for names.": "Não foi possível transferir o Piper para os nomes.",
-  "In the browser, the TV and kiosk pages play the calls, as do Play with “Caller sound here” on and this page with sound enabled below. A browser plays sound once someone taps its page, unless it allows autoplay. Host speakers need no browser: on a Raspberry Pi they are often the headphone jack.": "No navegador, as páginas da TV e do quiosque reproduzem os anúncios, tal como a página de jogo com «Som do Caller aqui» ligado e esta página com o som ativado abaixo. Um navegador reproduz som quando alguém toca na página, a menos que permita a reprodução automática. Os altifalantes do anfitrião não precisam de navegador: num Raspberry Pi, costuma ser a saída de auscultadores."
+  "In the browser, the TV and kiosk pages play the calls, as do Play with “Caller sound here” on and this page with sound enabled below. A browser plays sound once someone taps its page, unless it allows autoplay. Host speakers need no browser: on a Raspberry Pi they are often the headphone jack.": "No navegador, as páginas da TV e do quiosque reproduzem os anúncios, tal como a página de jogo com «Som do Caller aqui» ligado e esta página com o som ativado abaixo. Um navegador reproduz som quando alguém toca na página, a menos que permita a reprodução automática. Os altifalantes do anfitrião não precisam de navegador: num Raspberry Pi, costuma ser a saída de auscultadores.",
+  "Detected visits advance when you remove the darts. Next turn passes the visit on now; the next one starts once the board is clear.": "As visitas detetadas avançam ao retirar os dardos. Próxima visita passa a visita já; a seguinte começa assim que o alvo estiver vazio.",
+  "Tap to correct this dart": "Toque para corrigir este dardo",
+  "Correct dart {0}": "Corrigir o dardo {0}",
+  "Add a dart the cameras missed": "Adicionar um dardo que as câmaras não viram",
+  "Add dart {0}": "Adicionar o dardo {0}",
+  "Football and bull-off darts are placed on the board instead.": "No futebol e no bull-off, os dardos colocam-se no alvo.",
+  "That visit is over. Correct darts in the current visit.": "Essa visita terminou. Corrija os dardos da visita atual.",
+  "Add the darts in order.": "Adicione os dardos por ordem.",
+  "Enter the next dart instead.": "Introduza antes o dardo seguinte."
 }

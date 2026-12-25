@@ -215,6 +215,16 @@ visit, including a short visit. A detector reset removes the visit's darts, as
 described above. Any other loss of darts outside a takeout stops scoring until the
 user clears the board and selects **Next turn**.
 
+Detected darts can be put right during the visit: tap a dart in the visit line,
+then choose its ring and number in the popup. Later reports of the visit keep the
+correction, and with OcheCore it is also sent to the engine (`correct_throw`), so
+OcheCore's own visit and accuracy follow. OcheCore reports a dart it cannot place
+as a miss; this is how to give it its score. The **+** in the next slot adds a dart
+the cameras missed; darts detected afterwards follow it. **Next turn** passes the
+visit on even with darts still in the board: the next visit then waits until the
+board is clear, so those darts are not counted again. Manual darts can be put
+right the same way; the last one is still taken back by tapping it.
+
 After a connection loss or application restart, detection waits for a clear
 board. If the current visit contains scored darts, **Next turn** explicitly
 accepts that visit after clearing the board; throws missed during the outage
