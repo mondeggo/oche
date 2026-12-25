@@ -3,6 +3,7 @@
 import asyncio
 import os
 import time
+import unicodedata
 from collections import deque
 from collections.abc import Callable
 from contextlib import contextmanager
@@ -65,12 +66,24 @@ class CallerTest(BaseModel):
     score: int = Field(default=180, ge=0, le=180, strict=True)
 
 
+def _plain(text: str) -> str:
+    """Lower case without accents: voice packs name their clips "luis", not "Luís"."""
+    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)).lower()
+
+
 def player_keys(data: dict) -> list[str]:
+    """The player's name as the pack may have it (as written, without accents, then the first
+    name alone), else their number."""
     player = data.get("player") or {}
-    name = player.get("name", "").strip().lower()
     if player.get("is_bot"):
         return ["bot"]
-    return [name, name.replace(" ", "_"), f"player{player.get('index', 0) + 1}", "next_player"]
+    name = " ".join(player.get("name", "").split()).lower()
+    names = []
+    for candidate in (name, _plain(name)):
+        first = candidate.split(" ")[0] if candidate else ""
+        names += [candidate, candidate.replace(" ", "_"), candidate.replace(" ", "-"), first]
+    keys = list(dict.fromkeys(key for key in names if key))
+    return [*keys, f"player{player.get('index', 0) + 1}", "next_player"]
 
 
 def segment_keys(dart: dict) -> list[str]:

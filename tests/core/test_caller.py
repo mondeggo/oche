@@ -566,3 +566,14 @@ def test_caller_api_persistence_and_browser_audio_without_ui(settings):
     with TestClient(create_app(settings)) as client:
         assert client.get("/api/caller").json()["voice"] == VOICE
         assert client.get("/api/caller").json()["enabled"] is False
+
+
+def test_player_names_are_called_without_accents_or_by_first_name():
+    from app.core.integrations.caller.service import player_keys
+
+    keys = player_keys({"player": {"name": "  Luís  Silva ", "index": 1}})
+    assert keys[:4] == ["luís silva", "luís_silva", "luís-silva", "luís"]
+    assert "luis silva" in keys and "luis" in keys
+    assert keys[-2:] == ["player2", "next_player"]
+    assert player_keys({"player": {"name": "Ana", "index": 0}}) == ["ana", "player1", "next_player"]
+    assert player_keys({"player": {"name": "Bot", "is_bot": True}}) == ["bot"]
