@@ -7,8 +7,12 @@ from typing import Any
 from app.core.errors import ConnectionProblem
 
 
-def write_private_json(path: Path, data: dict[str, Any]) -> None:
-    """Atomic replacement; new token files are owner-only on POSIX."""
+def write_private_json(path: Path, data: dict[str, Any], *, durable: bool = True) -> None:
+    """Atomic replacement; new token files are owner-only on POSIX.
+
+    ``durable`` waits until the disk has the data before replacing the file. A file
+    written after every dart passes False: on an SD card the wait costs more than a
+    dart lost to a power cut, and the replacement stays atomic either way."""
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         fd, name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
@@ -17,7 +21,8 @@ def write_private_json(path: Path, data: dict[str, Any]) -> None:
             with os.fdopen(fd, "w", encoding="utf-8") as stream:
                 json.dump(data, stream, ensure_ascii=False)
                 stream.flush()
-                os.fsync(stream.fileno())
+                if durable:
+                    os.fsync(stream.fileno())
             temporary.replace(path)
         finally:
             temporary.unlink(missing_ok=True)

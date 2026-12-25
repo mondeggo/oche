@@ -451,8 +451,9 @@ class LocalGames:
         return self.revision
 
     def _save(self, saved: SavedLocalGame) -> None:
-        # Commit to disk before publishing a change to integrations.
-        write_private_json(self.path, saved.model_dump(mode="json", by_alias=True))
+        # Written before integrations hear of the change, but not synced to the disk: this
+        # runs on every dart, between the dart and the screen (see write_private_json).
+        write_private_json(self.path, saved.model_dump(mode="json", by_alias=True), durable=False)
         self.saved, self.error = saved, None
         self.touch()
         if saved.active and self._over(saved) and saved.frame.id not in self.players.counted:

@@ -12,7 +12,10 @@ router = APIRouter(prefix="/api/local")
 async def status(request: Request):
     runtime = request.app.state.runtime
     # Before a game, Play shows whether the chosen vision engine is detecting, as the sidebar does.
-    await runtime.detection.check(engines.process_status())
+    # During one the game's own detector says it, and the page refreshes after every dart:
+    # asking the engine then would only delay the dart.
+    if not runtime.local.active:
+        await runtime.detection.check(engines.process_status())
     async with runtime.local.lock:
         return {**runtime.local_status(), "readiness": runtime.detection.status()}
 

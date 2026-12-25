@@ -9,6 +9,8 @@ import { api } from "/static/js/client.mjs";
 const CHECK_MS = 30000;
 const LONGEST_CLIP_S = 12;
 const HERE = "oche-caller-here";
+const KEPT_CLIPS = 300;
+const EFFECTS = ["win", "bust", "miss"].map(name => `/static/sounds/${name}.wav`);
 
 function remembered() {
   try {
@@ -25,6 +27,18 @@ export function startCallerPlayer({ optIn = false } = {}) {
   let socket = null, queue = [], playing = false, source = null, generation = 0, available = false;
   let here = !optIn || remembered();
   const wanted = () => available && here;
+  // Decoded clips by URL, so a call plays without fetching and decoding it again.
+  const clips = new Map();
+  function load(url) {
+    if (!clips.has(url)) {
+      if (clips.size >= KEPT_CLIPS) clips.delete(clips.keys().next().value);
+      clips.set(url, fetch(url, { signal: AbortSignal.timeout(10000) })
+        .then(response => response.ok ? response.arrayBuffer() : Promise.reject(new Error(response.statusText)))
+        .then(data => context.decodeAudioData(data))
+        .catch(cause => { clips.delete(url); throw cause; }));
+    }
+    return clips.get(url);
+  }
 
   const button = document.createElement("button");
   button.type = "button";
@@ -80,9 +94,7 @@ export function startCallerPlayer({ optIn = false } = {}) {
         const item = queue.shift(), version = generation;
         for (const clip of item.clips) {
           if (version !== generation || item.expires_at * 1000 < Date.now()) break;
-          const response = await fetch(clip.url, { signal: AbortSignal.timeout(10000) });
-          if (!response.ok) break;
-          const buffer = await context.decodeAudioData(await response.arrayBuffer());
+          const buffer = await load(clip.url);
           if (version !== generation) break;
           const node = context.createBufferSource(), gain = context.createGain();
           source = node;
@@ -108,6 +120,7 @@ export function startCallerPlayer({ optIn = false } = {}) {
     if (socket || !wanted()) return;
     const ws = new WebSocket(`${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/caller/audio`);
     socket = ws;
+    ws.onopen = () => EFFECTS.forEach(url => load(url).catch(() => {}));
     ws.onmessage = event => {
       const item = JSON.parse(event.data);
       if (item.type === "stop") return stop();
@@ -115,6 +128,8 @@ export function startCallerPlayer({ optIn = false } = {}) {
       // Calls queued while the sound is off would all play at once when it comes on.
       if (context.state !== "running") return;
       if (queue.length >= 16) queue.shift();
+      // All of a call's clips start loading at once, not each after the one before.
+      for (const clip of item.clips) load(clip.url).catch(() => {});
       queue.push(item);
       play();
     };

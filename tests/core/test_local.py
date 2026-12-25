@@ -122,7 +122,7 @@ def test_failed_save_does_not_change_scores_or_emit(local, monkeypatch):
     before = local.status()
     count = len(local.bus.normalized_history)
 
-    def fail(*args):
+    def fail(*args, **kwargs):
         raise ConnectionProblem("Disk full")
 
     monkeypatch.setattr("app.core.local.write_private_json", fail)
