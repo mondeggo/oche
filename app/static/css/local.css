@@ -429,16 +429,17 @@ input[aria-invalid="true"] { border-color: var(--warning) !important; }
 }
 
 /* The moment of the win: a big trophy and falling confetti over the game, before the banner. */
-.game-celebration { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden; pointer-events: none; background: radial-gradient(circle, rgb(0 0 0 / .35), rgb(0 0 0 / .55)); animation: celebration-fade 3.2s ease-in-out forwards; }
-.game-celebration-trophy { font-size: min(42vh, 42vw); line-height: 1; filter: drop-shadow(0 12px 40px rgb(255 200 0 / .55)); animation: celebration-trophy 3.2s cubic-bezier(.34, 1.4, .64, 1) forwards; }
+.game-celebration { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden; pointer-events: none; background: radial-gradient(circle, rgb(0 0 0 / .35), rgb(0 0 0 / .55)); animation: celebration-fade 5s ease-in-out forwards; }
+.game-celebration-trophy { font-size: min(42vh, 42vw); line-height: 1; filter: drop-shadow(0 12px 40px rgb(255 200 0 / .55)); animation: celebration-trophy 5s cubic-bezier(.34, 1.4, .64, 1) forwards; }
 .game-celebration-piece { position: absolute; top: -10vh; font-size: clamp(1.6rem, 4vw, 3rem); animation: celebration-fall 2.4s linear forwards; }
-@keyframes celebration-fade { 0% { opacity: 0; } 8%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes celebration-fade { 0% { opacity: 0; } 5%, 86% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes celebration-trophy {
   0% { transform: scale(0) rotate(-35deg); }
-  22% { transform: scale(1.18) rotate(10deg); }
-  32% { transform: scale(.96) rotate(-4deg); }
-  42%, 72% { transform: scale(1) rotate(0); }
-  56% { transform: scale(1.06) rotate(0); }
+  14% { transform: scale(1.18) rotate(10deg); }
+  21% { transform: scale(.96) rotate(-4deg); }
+  28%, 82% { transform: scale(1) rotate(0); }
+  40%, 64% { transform: scale(1.06) rotate(0); }
+  52% { transform: scale(1) rotate(0); }
   100% { transform: scale(.55) translateY(-40vh); }
 }
 @keyframes celebration-fall { 0% { transform: translateY(0) rotate(0); } 100% { transform: translateY(125vh) rotate(540deg); } }

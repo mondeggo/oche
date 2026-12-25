@@ -483,20 +483,20 @@ function celebrateWin(won, frameId) {
   trophy.textContent = "🏆";
   layer.append(trophy);
   const pieces = ["🎉", "🎊", "✨", "⭐", "🎯"];
-  for (let index = 0; index < 28; index++) {
+  for (let index = 0; index < 40; index++) {
     const piece = document.createElement("span");
     piece.className = "game-celebration-piece";
     piece.textContent = pieces[index % pieces.length];
     piece.style.left = `${(index * 37) % 100}%`;
-    piece.style.animationDelay = `${(index % 7) * 0.12}s`;
-    piece.style.animationDuration = `${2 + (index % 5) * 0.25}s`;
+    piece.style.animationDelay = `${(index % 10) * 0.22}s`;
+    piece.style.animationDuration = `${2.6 + (index % 5) * 0.3}s`;
     layer.append(piece);
   }
   document.body.append(layer);
   // The banner waits for the trophy, then comes in with its own bounce.
   document.body.dataset.celebrating = "true";
-  setTimeout(() => delete document.body.dataset.celebrating, 2600);
-  setTimeout(() => layer.remove(), 3200);
+  setTimeout(() => delete document.body.dataset.celebrating, 4400);
+  setTimeout(() => layer.remove(), 5000);
 }
 let entryVisit = null;
 // A dart being put right, or added because detection missed it: the visit and its place.
