@@ -15,7 +15,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.core.errors import ConnectionProblem
 from app.core.events import Event, EventBus
-from app.core.integrations.caller.voices import VoiceLibrary
+from app.core.integrations.caller.names import Names, voice_for
+from app.core.integrations.caller.voices import VOICES, VoiceLibrary
 from app.core.integrations.sources import PlaySources, event_allowed, source_allowed
 from app.core.storage import write_private_json
 
@@ -56,6 +57,10 @@ class CallerConfig(PlaySources):
     turn_totals: bool = True
     checkouts: bool = True
     players: bool = True
+    # Names the pack lacks, said by Piper on the host (see names.py).
+    names: bool = False
+    # A fanfare for a win, a buzzer for a bust and a thud for a missed board.
+    effects: bool = True
     include_bots: bool = True
     local_only: bool = False
 
@@ -64,6 +69,14 @@ class CallerTest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     call: Literal["score", "bust", "win", "checkout", "bull"] = "score"
     score: int = Field(default=180, ge=0, le=180, strict=True)
+
+
+# Sound effects made by scripts/make_sound_effects.py, named "fx:<file>" among the clips.
+EFFECT = "fx:"
+EFFECTS = Path(__file__).resolve().parents[3] / "static" / "sounds"
+
+# Marks the player's own name among a clip's alternatives: Piper may say it when the pack cannot.
+NAME = "name:"
 
 
 def _plain(text: str) -> str:
@@ -83,7 +96,8 @@ def player_keys(data: dict) -> list[str]:
         first = candidate.split(" ")[0] if candidate else ""
         names += [candidate, candidate.replace(" ", "_"), candidate.replace(" ", "-"), first]
     keys = list(dict.fromkeys(key for key in names if key))
-    return [*keys, f"player{player.get('index', 0) + 1}", "next_player"]
+    spoken = [f"{NAME}{' '.join(player.get('name', '').split())}"] if name else []
+    return [*keys, *spoken, f"player{player.get('index', 0) + 1}", "next_player"]
 
 
 def segment_keys(dart: dict) -> list[str]:
@@ -128,9 +142,10 @@ def call_parts(event: Event, config: CallerConfig) -> list[list[str]]:
             if name == "match_win"
             else [f"gameshot_l{data.get('leg', 1)}_n", "gameshot", "matchshot"]
         )
-        return [win] + ([player_keys(data)] if config.players else [])
+        fanfare = [[f"{EFFECT}win"]] if config.effects else []
+        return fanfare + [win] + ([player_keys(data)] if config.players else [])
     if name == "bust":
-        return [["busted", "bust", "0"]]
+        return ([[f"{EFFECT}bust"]] if config.effects else []) + [["busted", "bust", "0"]]
     if name == "turn_started":
         parts = [player_keys(data)] if config.players else []
         if mode == "Bull-off":
@@ -155,13 +170,18 @@ def call_parts(event: Event, config: CallerConfig) -> list[list[str]]:
             parts.append([f"{prefix}{number}", str(number)])
         return parts
     if name == "throw":
+        dart = data.get("dart") or {}
+        segment = dart.get("segment") or {}
+        missed = config.effects and not (segment.get("number") and segment.get("multiplier"))
+        thud = [[f"{EFFECT}miss"]] if missed else []
         style = config.darts
         if style == "auto":
             style = "segment" if mode in SEGMENT_MODES else "off"
         if style == "segment":
-            return [segment_keys(data.get("dart") or {})]
+            return thud + [segment_keys(dart)]
         if style == "score":
-            return [[str(data["dart"]["points"])]]
+            return thud + [[str(dart["points"])]]
+        return thud
     if name == "turn_end" and config.turn_totals and not data.get("busted"):
         # These games count targets/lives; a summed physical dart score is misleading.
         if mode in {"ATC", "Killer", "Bull-off", "Segment Training"}:
@@ -261,6 +281,7 @@ class Caller:
     ):
         self.path = directory / "caller.json"
         self.library = VoiceLibrary(directory / "voices", http)
+        self.names = Names(directory / "caller-names", http)
         self.bus, self.game_state = bus, game_state
         self.config = CallerConfig()
         self.error: str | None = None
@@ -289,6 +310,8 @@ class Caller:
                 self.library.install(self.config.voice)
             except ConnectionProblem as exc:
                 self.error = str(exc)
+        if self.config.enabled and self.config.names:
+            self.names.install(self.name_voice)
         if self.config.enabled and not self.tasks:
             self.tasks = [
                 asyncio.create_task(self._listen(), name="caller-events"),
@@ -330,9 +353,19 @@ class Caller:
     async def close(self) -> None:
         await self._close_tasks()
         await self.library.close()
+        if self.names.task and not self.names.task.done():
+            self.names.task.cancel()
+            await asyncio.gather(self.names.task, return_exceptions=True)
+
+    @property
+    def name_voice(self) -> str | None:
+        """Piper's voice for the selected pack's language."""
+        voice = VOICES.get(self.config.voice)
+        return voice_for(voice["language"]) if voice else None
 
     def status(self) -> dict:
         return {
+            "names": dict(self.names.state),
             "enabled": self.config.enabled,
             "voice": self.config.voice,
             "installed": self.library.installed(self.config.voice),
@@ -369,16 +402,9 @@ class Caller:
             raise ConnectionProblem("Enable Caller first.")
         clips, missing = [], []
         for alternatives in parts:
-            resolved = self.library.resolve(self.config.voice, alternatives)
-            if resolved:
-                key, filename = resolved
-                clips.append(
-                    {
-                        "key": key,
-                        "file": filename,
-                        "url": f"/api/caller/audio/{self.config.voice}/{filename}",
-                    }
-                )
+            clip = self._clip(alternatives)
+            if clip:
+                clips.append(clip)
             else:
                 missing.append(alternatives[0])
         self.missing = missing
@@ -407,6 +433,41 @@ class Caller:
                     (self.generation, time.monotonic(), match_id, name == "match_win", clips)
                 )
         return result
+
+    def _clip(self, alternatives: list[str]) -> dict | None:
+        """The first alternative the pack has; the player's name said by Piper comes before
+        the player's number, when it was spoken already (see ``prepare_names``)."""
+        if alternatives and alternatives[0].startswith(EFFECT):
+            file = f"{alternatives[0][len(EFFECT):]}.wav"
+            if not (EFFECTS / file).is_file():
+                return None
+            return {"key": alternatives[0], "file": file, "effect": True, "url": f"/static/sounds/{file}"}
+        names = [key for key in alternatives if key.startswith(NAME)]
+        before = alternatives[: alternatives.index(names[0])] if names else alternatives
+        after = alternatives[alternatives.index(names[0]) + 1 :] if names else []
+        resolved = self.library.resolve(self.config.voice, before)
+        if not resolved and names and self.config.names and self.name_voice:
+            spoken = self.names.clip(self.name_voice, names[0][len(NAME) :])
+            if spoken:
+                return {"key": names[0][len(NAME) :], "file": spoken.name, "names": True,
+                        "url": f"/api/caller/names/{spoken.name}"}
+        resolved = resolved or self.library.resolve(self.config.voice, after)
+        if not resolved:
+            return None
+        key, filename = resolved
+        return {"key": key, "file": filename, "url": f"/api/caller/audio/{self.config.voice}/{filename}"}
+
+    async def prepare_names(self, parts: list[list[str]]) -> None:
+        """Have Piper say, once, the names the pack lacks, before the call that needs them."""
+        if not (self.config.names and self.name_voice and self.names.ready(self.name_voice)):
+            return
+        for alternatives in parts:
+            names = [key for key in alternatives if key.startswith(NAME)]
+            if not names:
+                continue
+            before = alternatives[: alternatives.index(names[0])]
+            if not self.library.resolve(self.config.voice, before):
+                await self.names.speak(self.name_voice, names[0][len(NAME) :])
 
     def test(self, sample: CallerTest) -> dict:
         parts = {
@@ -462,6 +523,7 @@ class Caller:
                     if (time.time() - event.received_at.timestamp()) > 8:
                         continue
                     try:
+                        await self.prepare_names(parts)
                         self.enqueue(event.event, parts, event.data.get("match_id"))
                     except ConnectionProblem as exc:
                         self.error = str(exc)
@@ -481,7 +543,13 @@ class Caller:
                     break
                 try:
                     self.current = clip["key"]
-                    path = self.library.clip_path(self.config.voice, clip["file"])
+                    path = (
+                        EFFECTS / clip["file"]
+                        if clip.get("effect")
+                        else self.names.clip_path(clip["file"])
+                        if clip.get("names")
+                        else self.library.clip_path(self.config.voice, clip["file"])
+                    )
                     await self.audio.play(path, self.config.volume)
                 except ConnectionProblem as exc:
                     self.error = str(exc)

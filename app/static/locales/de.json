@@ -135,7 +135,6 @@
   "Brightness {0}/255 ? Dark clipping {1}% ? Bright clipping {2}%": "Helligkeit {0}/255 · Unterbelichtete Pixel {1}% · Überbelichtete Pixel {2}%",
   "Bring your board to life": "Erwecken Sie Ihre Dartscheibe zum Leben",
   "Browser": "Browser",
-  "Browser playback needs this page open and sound enabled below. Host playback works without a browser.": "Browser-Wiedergabe benötigt diese geöffnete Seite und unten aktivierten Ton. Host-Wiedergabe funktioniert ohne Browser.",
   "Build your lighting setup around the board.": "Gestalten Sie Ihre Beleuchtung rund um die Dartscheibe.",
   "Bull": "Bull",
   "Bullseye": "Bullseye",
@@ -1911,5 +1910,14 @@
   "Turn on the Caller's sound": "Ton des Callers einschalten",
   "TV screen and this page": "TV-Bildschirm und diese Seite",
   "Host and TV screen": "Host und TV-Bildschirm",
-  "The TV and kiosk pages play the calls. A browser plays sound once someone taps its page, unless it allows autoplay.": "Die TV- und Kiosk-Seiten spielen die Ansagen ab. Ein Browser spielt Ton, sobald jemand seine Seite antippt, außer er erlaubt Autoplay."
+  "Caller sound here": "Caller-Ton hier",
+  "The Caller plays on this browser. Click to stop.": "Der Caller spielt in diesem Browser. Zum Beenden klicken.",
+  "Click to play the Caller on this browser.": "Klicken, um den Caller in diesem Browser abzuspielen.",
+  "Say names the voice lacks, with Piper on this host (one download of about 100 MB)": "Namen, die der Stimme fehlen, mit Piper auf diesem Host sprechen (einmaliger Download von etwa 100 MB)",
+  "Downloading Piper for names…": "Piper für Namen wird heruntergeladen…",
+  "Piper is ready: names the voice lacks are said from their first turn.": "Piper ist bereit: Namen, die der Stimme fehlen, werden ab ihrem ersten Zug gesprochen.",
+  "Sound effects: a fanfare for a win, a buzzer for a bust, a thud for a missed board": "Soundeffekte: eine Fanfare bei einem Sieg, ein Summer bei Überworfen, ein dumpfer Schlag bei einem verfehlten Board",
+  "Names need an ARM 64-bit or x86-64 host.": "Namen benötigen einen ARM-64-Bit- oder x86-64-Host.",
+  "Could not download Piper for names.": "Piper für Namen konnte nicht heruntergeladen werden.",
+  "In the browser, the TV and kiosk pages play the calls, as do Play with “Caller sound here” on and this page with sound enabled below. A browser plays sound once someone taps its page, unless it allows autoplay. Host speakers need no browser: on a Raspberry Pi they are often the headphone jack.": "Im Browser spielen die TV- und Kiosk-Seiten die Ansagen ab, ebenso die Spielseite mit eingeschaltetem „Caller-Ton hier“ und diese Seite mit dem unten aktivierten Ton. Ein Browser spielt Ton, sobald jemand seine Seite antippt, außer er erlaubt Autoplay. Die Lautsprecher des Hosts brauchen keinen Browser: Auf einem Raspberry Pi ist das oft die Kopfhörerbuchse."
 }

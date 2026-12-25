@@ -709,7 +709,6 @@
                 <option value="browser">{{ _("TV screen and this page") }}</option>
                 <option value="both">{{ _("Host and TV screen") }}</option>
               </select>
-              <span class="hint">{{ _("The TV and kiosk pages play the calls. A browser plays sound once someone taps its page, unless it allows autoplay.") }}</span>
             </label>
             <label
               >{{ _("Volume (%)") }}<input
@@ -722,7 +721,7 @@
             /></label>
           </div>
           <p class="hint">
-            {{ _("Browser playback needs this page open and sound enabled below. Host playback works without a browser.") }}
+            {{ _("In the browser, the TV and kiosk pages play the calls, as do Play with “Caller sound here” on and this page with sound enabled below. A browser plays sound once someone taps its page, unless it allows autoplay. Host speakers need no browser: on a Raspberry Pi they are often the headphone jack.") }}
           </p>
           <details class="advanced">
             <summary>{{ _("Announcements") }}</summary>
@@ -743,6 +742,13 @@
             >
             <label class="checkbox"
               ><input id="caller-players" type="checkbox" checked /> {{ _("Player names") }}</label
+            >
+            <label class="checkbox"
+              ><input id="caller-names" type="checkbox" /> {{ _("Say names the voice lacks, with Piper on this host (one download of about 100 MB)") }}</label
+            >
+            <span id="caller-names-state" class="hint" hidden></span>
+            <label class="checkbox"
+              ><input id="caller-effects" type="checkbox" checked /> {{ _("Sound effects: a fanfare for a win, a buzzer for a bust, a thud for a missed board") }}</label
             >
             <label class="checkbox"
               ><input id="caller-include_bots" type="checkbox" checked />

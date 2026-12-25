@@ -135,7 +135,6 @@
   "Brightness {0}/255 ? Dark clipping {1}% ? Bright clipping {2}%": "Brightness {0}/255 ? Dark clipping {1}% ? Bright clipping {2}%",
   "Bring your board to life": "Bring your board to life",
   "Browser": "Browser",
-  "Browser playback needs this page open and sound enabled below. Host playback works without a browser.": "Browser playback needs this page open and sound enabled below. Host playback works without a browser.",
   "Build your lighting setup around the board.": "Build your lighting setup around the board.",
   "Bull": "Bull",
   "Bullseye": "Bullseye",
@@ -1911,5 +1910,14 @@
   "Turn on the Caller's sound": "Turn on the Caller's sound",
   "TV screen and this page": "TV screen and this page",
   "Host and TV screen": "Host and TV screen",
-  "The TV and kiosk pages play the calls. A browser plays sound once someone taps its page, unless it allows autoplay.": "The TV and kiosk pages play the calls. A browser plays sound once someone taps its page, unless it allows autoplay."
+  "Caller sound here": "Caller sound here",
+  "The Caller plays on this browser. Click to stop.": "The Caller plays on this browser. Click to stop.",
+  "Click to play the Caller on this browser.": "Click to play the Caller on this browser.",
+  "Say names the voice lacks, with Piper on this host (one download of about 100 MB)": "Say names the voice lacks, with Piper on this host (one download of about 100 MB)",
+  "Downloading Piper for names…": "Downloading Piper for names…",
+  "Piper is ready: names the voice lacks are said from their first turn.": "Piper is ready: names the voice lacks are said from their first turn.",
+  "Sound effects: a fanfare for a win, a buzzer for a bust, a thud for a missed board": "Sound effects: a fanfare for a win, a buzzer for a bust, a thud for a missed board",
+  "Names need an ARM 64-bit or x86-64 host.": "Names need an ARM 64-bit or x86-64 host.",
+  "Could not download Piper for names.": "Could not download Piper for names.",
+  "In the browser, the TV and kiosk pages play the calls, as do Play with “Caller sound here” on and this page with sound enabled below. A browser plays sound once someone taps its page, unless it allows autoplay. Host speakers need no browser: on a Raspberry Pi they are often the headphone jack.": "In the browser, the TV and kiosk pages play the calls, as do Play with “Caller sound here” on and this page with sound enabled below. A browser plays sound once someone taps its page, unless it allows autoplay. Host speakers need no browser: on a Raspberry Pi they are often the headphone jack."
 }

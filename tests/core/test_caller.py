@@ -267,7 +267,8 @@ def test_all_modes_normalized_replay_baseline_visit_and_winner(variant):
     frame["gameWinner"] = frame["winner"] = 0
     calls = plan_batch(feed(), CallerConfig())
     assert [item[0].event for item in calls] == ["match_win"]
-    assert calls[0][1][0][0] == "matchshot"
+    # The fanfare, then the call.
+    assert calls[0][1][0] == ["fx:win"] and calls[0][1][1][0] == "matchshot"
     normalizer.resync()
     assert feed() == []
 
@@ -575,5 +576,30 @@ def test_player_names_are_called_without_accents_or_by_first_name():
     assert keys[:4] == ["luís silva", "luís_silva", "luís-silva", "luís"]
     assert "luis silva" in keys and "luis" in keys
     assert keys[-2:] == ["player2", "next_player"]
-    assert player_keys({"player": {"name": "Ana", "index": 0}}) == ["ana", "player1", "next_player"]
+    assert player_keys({"player": {"name": "Ana", "index": 0}}) == ["ana", "name:Ana", "player1", "next_player"]
     assert player_keys({"player": {"name": "Bot", "is_bot": True}}) == ["bot"]
+
+
+def test_effects_for_a_win_a_bust_and_a_miss_and_their_switch():
+    win = call_parts(event("match_win"), CallerConfig())
+    assert win[0] == ["fx:win"] and win[1][0] == "matchshot"
+    assert call_parts(event("bust"), CallerConfig())[0] == ["fx:bust"]
+    missed = event("throw", dart={"segment": {"number": 0, "multiplier": 0}, "points": 0})
+    hit = event("throw", dart={"segment": {"number": 20, "multiplier": 3}, "points": 60})
+    # X01 calls no darts by default, but a miss still thuds.
+    assert call_parts(missed, CallerConfig()) == [["fx:miss"]]
+    assert call_parts(hit, CallerConfig()) == []
+    assert call_parts(missed, CallerConfig(darts="segment"))[0] == ["fx:miss"]
+    quiet = CallerConfig(effects=False)
+    assert call_parts(missed, quiet) == []
+    assert call_parts(event("bust"), quiet) == [["busted", "bust", "0"]]
+    assert call_parts(event("match_win"), quiet)[0][0] == "matchshot"
+
+
+def test_effect_clips_come_from_the_static_sounds(tmp_path):
+    caller = Caller(tmp_path, httpx.AsyncClient(), EventBus(), lambda: {})
+    for name in ("win", "bust", "miss"):
+        clip = caller._clip([f"fx:{name}"])
+        assert clip == {"key": f"fx:{name}", "file": f"{name}.wav", "effect": True,
+                        "url": f"/static/sounds/{name}.wav"}
+    assert caller._clip(["fx:nothing"]) is None

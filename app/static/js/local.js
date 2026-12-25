@@ -3,6 +3,7 @@ import { $, api } from "./client.mjs";
 import { READINESS, READY_TONE, dartSlot, renderBoard } from "./board-view.mjs";
 import { attachPicker, loadProfiles } from "./player-picker.mjs";
 import { boardBlast, drawArcade, playBlast } from "./arcade-board.mjs";
+import { startCallerPlayer } from "./caller-player.mjs";
 import { CRICKET, WDF_RINGS, boardMarkup, checkout, cricketMarks, funnyName, nextStarter, playerStats, seats, targetBeds, targetHints, targetLabel } from "./game.mjs";
 
 import { cellDart } from "./football-pitch.mjs";
@@ -65,6 +66,8 @@ const HALO = { connected: "green", waiting: "yellow", waiting_for_clear: "yellow
 // An integration can show Play as a TV view (read-only; the integration fills the time between games)
 // or as a remote for a phone or tablet, both without the sidebar.
 const DISPLAY = $("game-page").dataset.display || "";
+// The TV plays the Caller itself (tv.js); other screens offer a "Sound here" switch.
+if (DISPLAY !== "tv") startCallerPlayer({ optIn: true });
 // An organiser's phone (guest) is a remote too.
 const TV = DISPLAY === "tv", REMOTE = DISPLAY === "remote" || DISPLAY === "guest";
 let state = null;

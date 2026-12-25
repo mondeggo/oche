@@ -1,36 +1,68 @@
-/* Plays the Caller's calls on a screen that shows the game, such as the TV, when the Caller's
-   output is the browser. Browsers start sound only after someone touches the page, unless the
-   kiosk allows autoplay (Chromium: --autoplay-policy=no-user-gesture-required): until then a
-   button offers to turn the sound on, and any touch or key on the page does it too. */
+/* Plays the Caller's calls on a screen that shows the game when the Caller's output is the
+   browser. The TV plays them on its own: browsers start sound only after someone touches the
+   page, unless the kiosk allows autoplay (Chromium: --autoplay-policy=no-user-gesture-required),
+   so until then a button offers to turn the sound on, and any touch or key does it too.
+   Elsewhere (optIn), a "Sound here" switch plays them on this browser, remembered on it. */
 import { tr } from "/static/js/i18n.mjs";
 import { api } from "/static/js/client.mjs";
 
 const CHECK_MS = 30000;
 const LONGEST_CLIP_S = 12;
+const HERE = "oche-caller-here";
 
-export function startCallerPlayer() {
+function remembered() {
+  try {
+    return localStorage.getItem(HERE) === "on";
+  } catch {
+    return false;
+  }
+}
+
+export function startCallerPlayer({ optIn = false } = {}) {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) return;
   const context = new AudioContextClass();
-  let socket = null, queue = [], playing = false, source = null, generation = 0, wanted = false;
+  let socket = null, queue = [], playing = false, source = null, generation = 0, available = false;
+  let here = !optIn || remembered();
+  const wanted = () => available && here;
 
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "caller-unmute";
+  button.className = optIn ? "caller-here" : "caller-unmute";
   button.hidden = true;
-  button.textContent = `🔊 ${tr("Turn on the Caller's sound")}`;
   document.body.append(button);
 
   const unlock = () => context.resume().then(showButton, showButton);
-  button.addEventListener("click", unlock);
-  for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, unlock, { passive: true });
+  button.addEventListener("click", () => {
+    // Switched on but still waiting for the browser: this click only lets the sound start.
+    if (optIn && !(here && context.state !== "running")) {
+      here = !here;
+      try {
+        localStorage.setItem(HERE, here ? "on" : "off");
+      } catch {
+        // Not remembered in a private window; it still works on this page.
+      }
+      follow();
+    }
+    unlock();
+  });
+  for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, () => wanted() && unlock(), { passive: true });
   context.addEventListener("statechange", () => {
     showButton();
     play();
   });
 
   function showButton() {
-    button.hidden = !wanted || context.state === "running";
+    if (optIn) {
+      button.hidden = !available;
+      const on = here && context.state === "running";
+      button.setAttribute("aria-pressed", String(on));
+      button.textContent = `${on ? "🔊" : "🔇"} ${tr("Caller sound here")}`;
+      button.title = on ? tr("The Caller plays on this browser. Click to stop.") : tr("Click to play the Caller on this browser.");
+    } else {
+      button.hidden = !wanted() || context.state === "running";
+      button.textContent = `🔊 ${tr("Turn on the Caller's sound")}`;
+    }
   }
 
   function stop() {
@@ -73,7 +105,7 @@ export function startCallerPlayer() {
   }
 
   function connect() {
-    if (socket || !wanted) return;
+    if (socket || !wanted()) return;
     const ws = new WebSocket(`${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/caller/audio`);
     socket = ws;
     ws.onmessage = event => {
@@ -97,12 +129,16 @@ export function startCallerPlayer() {
   async function check() {
     try {
       const status = await api("/api/caller/status");
-      wanted = Boolean(status.enabled && ["browser", "both"].includes(status.output));
+      available = Boolean(status.enabled && ["browser", "both"].includes(status.output));
     } catch {
       return;
     }
+    follow();
+  }
+
+  function follow() {
     showButton();
-    if (wanted) connect();
+    if (wanted()) connect();
     else if (socket) {
       const old = socket;
       socket = null;

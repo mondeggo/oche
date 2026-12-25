@@ -390,3 +390,11 @@ input[aria-invalid="true"] { border-color: var(--warning) !important; }
 /* Player suggestions appear while typing; the browser's own arrow only adds noise. */
 .game-roster input::-webkit-calendar-picker-indicator { display: none !important; }
 .game-mode-short, .game-mode-players { display: none; }
+
+/* The Caller on this browser (caller-player.mjs). */
+.caller-here {
+  position: fixed; top: 1rem; right: 1.25rem; z-index: 40;
+  padding: .45rem .9rem; border-radius: 999px; font-size: .9rem; font-weight: 700;
+}
+.caller-here[aria-pressed="false"] { opacity: .75; }
+.caller-here[hidden] { display: none; }

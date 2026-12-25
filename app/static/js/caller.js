@@ -46,6 +46,8 @@ import {
     "turn_totals",
     "checkouts",
     "players",
+    "names",
+    "effects",
     "include_bots",
     "local_only",
   ];
@@ -337,6 +339,16 @@ import {
           }
         }
         voiceState();
+        const names = current.names || {};
+        $("caller-names-state").hidden = !config?.names || names.state === "idle";
+        $("caller-names-state").textContent =
+          names.state === "downloading"
+            ? tr("Downloading Piper for names…")
+            : names.state === "error"
+              ? tr(names.error)
+              : names.state === "ready"
+                ? tr("Piper is ready: names the voice lacks are said from their first turn.")
+                : "";
         const last = current.recent_calls.at(-1);
         $("caller-recent").textContent = current.missing_sounds.length
           ? tr("Not in this pack: {0}", {"0": (current.missing_sounds.join(", "))})

@@ -319,6 +319,10 @@ def create_router() -> APIRouter:
         request.app.state.runtime.caller.stop()
         return {"stopped": True}
 
+    @router.get("/api/caller/names/{clip}")
+    async def caller_name(clip: str, request: Request):
+        return FileResponse(request.app.state.runtime.caller.names.clip_path(clip))
+
     @router.get("/api/caller/audio/{voice_id}/{clip}")
     async def caller_audio(voice_id: str, clip: str, request: Request):
         library = request.app.state.runtime.caller.library

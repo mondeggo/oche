@@ -135,7 +135,6 @@
   "Brightness {0}/255 ? Dark clipping {1}% ? Bright clipping {2}%": "Brilho {0}/255 · Pretos cortados {1}% · Brancos cortados {2}%",
   "Bring your board to life": "Dê vida ao seu alvo",
   "Browser": "Navegador",
-  "Browser playback needs this page open and sound enabled below. Host playback works without a browser.": "A reprodução no navegador exige esta página aberta e o som ativado abaixo. A reprodução no anfitrião funciona sem navegador.",
   "Build your lighting setup around the board.": "Configure a iluminação em redor do alvo.",
   "Bull": "Bull",
   "Bullseye": "Bull central",
@@ -1911,5 +1910,14 @@
   "Turn on the Caller's sound": "Ligar o som do Caller",
   "TV screen and this page": "Ecrã da TV e esta página",
   "Host and TV screen": "Anfitrião e ecrã da TV",
-  "The TV and kiosk pages play the calls. A browser plays sound once someone taps its page, unless it allows autoplay.": "As páginas da TV e do quiosque reproduzem os anúncios. Um navegador reproduz som quando alguém toca na página, a menos que permita a reprodução automática."
+  "Caller sound here": "Som do Caller aqui",
+  "The Caller plays on this browser. Click to stop.": "O Caller toca neste navegador. Clique para parar.",
+  "Click to play the Caller on this browser.": "Clique para tocar o Caller neste navegador.",
+  "Say names the voice lacks, with Piper on this host (one download of about 100 MB)": "Dizer os nomes que faltam à voz, com o Piper neste anfitrião (uma transferência de cerca de 100 MB)",
+  "Downloading Piper for names…": "A transferir o Piper para os nomes…",
+  "Piper is ready: names the voice lacks are said from their first turn.": "O Piper está pronto: os nomes que faltam à voz são ditos desde a primeira vez.",
+  "Sound effects: a fanfare for a win, a buzzer for a bust, a thud for a missed board": "Efeitos sonoros: uma fanfarra numa vitória, um sinal num bust, uma pancada num alvo falhado",
+  "Names need an ARM 64-bit or x86-64 host.": "Os nomes precisam de um anfitrião ARM de 64 bits ou x86-64.",
+  "Could not download Piper for names.": "Não foi possível transferir o Piper para os nomes.",
+  "In the browser, the TV and kiosk pages play the calls, as do Play with “Caller sound here” on and this page with sound enabled below. A browser plays sound once someone taps its page, unless it allows autoplay. Host speakers need no browser: on a Raspberry Pi they are often the headphone jack.": "No navegador, as páginas da TV e do quiosque reproduzem os anúncios, tal como a página de jogo com «Som do Caller aqui» ligado e esta página com o som ativado abaixo. Um navegador reproduz som quando alguém toca na página, a menos que permita a reprodução automática. Os altifalantes do anfitrião não precisam de navegador: num Raspberry Pi, costuma ser a saída de auscultadores."
 }
