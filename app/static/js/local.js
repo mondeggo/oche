@@ -644,6 +644,12 @@ function renderMatch(value) {
   $("local-next").title = manual || bot ? ""
     : tr("Detected visits advance when you remove the darts. Next turn passes the visit on now; the next one starts once the board is clear.");
   if (won) $("local-winner-name").textContent = resultText(value);
+  // Who starts the rematch; with detection, their first dart starts it.
+  const rematch = won ? value.rematch : null;
+  $("local-winner-next").hidden = !rematch;
+  if (rematch) $("local-winner-next").textContent = rematch.by_dart
+    ? tr("{0}, throw a dart to start the rematch", { 0: rematch.player })
+    : tr("{0} starts the rematch", { 0: rematch.player });
   // A manual bull-up dart is placed by tapping the board where it landed.
   $("local-board").dataset.pick = String(bullup && manual && !bot && !turn.finishedAt && !working);
   const hold = detectionHold(value);

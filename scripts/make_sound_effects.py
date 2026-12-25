@@ -1,7 +1,8 @@
 """Write the Caller's sound effects to app/static/sounds: python scripts/make_sound_effects.py
 
 The effects are synthesised here, with no recordings and so no licences to track: a sad
-trombone for a missed board, a falling buzzer for a bust, and a fanfare with applause for a win. Change a
+trombone for a missed board, a falling buzzer for a bust, and an upbeat jingle with drums and
+applause for a win. Change a
 recipe, run the script again and commit the WAV files it writes.
 """
 
@@ -90,22 +91,61 @@ def bust(rng: random.Random) -> list[float]:
     return out
 
 
+def drum(kind: str, rng: random.Random) -> list[float]:
+    """A kick, a snare, a hi-hat or a crash, from sines and filtered noise."""
+    if kind == "kick":
+        return [math.sin(2 * math.pi * (55 + 90 * math.exp(-i / (0.02 * RATE))) * i / RATE)
+                * math.exp(-i / (0.09 * RATE)) for i in range(int(0.25 * RATE))]
+    if kind == "snare":
+        body = [0.5 * math.sin(2 * math.pi * 190 * i / RATE) * math.exp(-i / (0.04 * RATE)) for i in range(int(0.2 * RATE))]
+        rattle = [value * math.exp(-i / (0.06 * RATE)) for i, value in enumerate(noise(0.2, 0.2, rng))]
+        return [a + 1.4 * b for a, b in zip(body, rattle, strict=True)]
+    seconds, decay = (0.05, 0.012) if kind == "hat" else (1.4, 0.45)
+    hiss = noise(seconds, 0.0, rng)
+    # High-passed: each sample minus a smoothed copy keeps only the sizzle.
+    smooth, out = 0.0, []
+    for i, value in enumerate(hiss):
+        smooth = 0.7 * smooth + 0.3 * value
+        out.append((value - smooth) * math.exp(-i / (decay * RATE)))
+    return out
+
+
 def win(rng: random.Random) -> list[float]:
-    # A short brass fanfare, G C E G then a held C major chord, over applause.
-    brass = [1.0, 0.7, 0.5, 0.35, 0.22, 0.14, 0.08]
-    out = silence(2.6)
-    for at, frequency, seconds in ((0.0, 392.0, 0.14), (0.15, 523.3, 0.14), (0.3, 659.3, 0.14),
-                                   (0.45, 784.0, 0.22)):
-        out = mix(out, envelope(tone(frequency, seconds, brass), 0.01, 0.05), at, 0.16)
-    for frequency in (523.3, 659.3, 784.0, 1046.5):
-        out = mix(out, envelope(tone(frequency, 1.4, brass, vibrato=0.004), 0.03, 0.6), 0.7, 0.09)
-    applause = silence(2.4)
-    for _ in range(900):
+    # An upbeat victory jingle at 160 beats a minute: a triplet pickup, a rising brass tune
+    # over bass and drums, a final chord with a crash, then applause.
+    beat = 60 / 160
+    brass = [1.0, 0.85, 0.6, 0.5, 0.35, 0.25, 0.15, 0.08]
+    out = silence(4.2)
+    # (start in beats, note in Hz, length in beats)
+    tune = [(0, 392.0, 1 / 3), (1 / 3, 392.0, 1 / 3), (2 / 3, 392.0, 1 / 3),
+            (1, 523.3, 0.5), (1.5, 659.3, 0.5), (2, 784.0, 0.75), (2.75, 659.3, 0.25),
+            (3, 784.0, 0.5), (3.5, 880.0, 0.5), (4, 1046.5, 2.5)]
+    for at, frequency, length in tune:
+        note = envelope(tone(frequency, length * beat * 0.92, brass, vibrato=0.006 if length > 1 else 0.0),
+                        0.008, 0.04 if length < 1 else 0.5)
+        out = mix(out, note, at * beat, 0.13)
+    # The final chord under the top note.
+    for frequency in (523.3, 659.3, 784.0):
+        out = mix(out, envelope(tone(frequency, 2.4 * beat, brass, vibrato=0.004), 0.02, 0.5 * 2.4 * beat),
+                  4 * beat, 0.07)
+    # Bass: root and fifth on the beats, then the low C held.
+    for at, frequency in ((1, 130.8), (1.5, 196.0), (2, 130.8), (2.5, 196.0), (3, 174.6), (3.5, 196.0)):
+        out = mix(out, envelope(tone(frequency, 0.45 * beat, [1.0, 0.5, 0.25]), 0.005, 0.05), at * beat, 0.16)
+    out = mix(out, envelope(tone(65.4, 2.4 * beat, [1.0, 0.5, 0.25]), 0.01, 1.0), 4 * beat, 0.18)
+    # Drums: kick on the beats, snare on the off-beats, hi-hat on every eighth, a crash at the end.
+    for eighth in range(2, 8):
+        at = eighth * beat / 2
+        out = mix(out, drum("hat", rng), at, 0.12)
+        out = mix(out, drum("kick" if eighth % 2 == 0 else "snare", rng), at, 0.32 if eighth % 2 == 0 else 0.22)
+    out = mix(out, drum("kick", rng), 4 * beat, 0.4)
+    out = mix(out, drum("crash", rng), 4 * beat, 0.22)
+    applause = silence(2.6)
+    for _ in range(1100):
         clap = [value * math.exp(-i / (0.006 * RATE)) for i, value in enumerate(noise(0.03, 0.35, rng))]
-        at = rng.uniform(0.0, 2.3)
-        swell = min(1.0, at / 0.5) * min(1.0, (2.4 - at) / 0.8)
-        applause = mix(applause, clap, at, 0.18 * swell * rng.uniform(0.4, 1.0))
-    return mix(out, applause, 0.35, 0.8)
+        at = rng.uniform(0.0, 2.5)
+        swell = min(1.0, at / 0.4) * min(1.0, (2.6 - at) / 0.9)
+        applause = mix(applause, clap, at, 0.16 * swell * rng.uniform(0.4, 1.0))
+    return mix(out, applause, 4 * beat, 0.7)
 
 
 def write(name: str, samples: list[float]) -> None:

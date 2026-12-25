@@ -896,3 +896,45 @@ def test_bot_and_screen_checkouts_agree_for_every_score():
     for key, route in routes.items():
         remaining, darts, double_out = key.split(",")
         assert bots.checkout(int(remaining), int(darts), double_out == "true") == route, key
+
+
+def detected_visit(game, *darts):
+    """One detected visit, then its darts taken out."""
+    for count in range(1, len(darts) + 1):
+        game.consume_board(board(*darts[:count]))
+    game.consume_board(board(event="Takeout finished"))
+
+
+def test_a_dart_after_a_detected_win_starts_the_rematch_with_the_other_player(tmp_path):
+    game = LocalGames(tmp_path, None, EventBus(capacity=500))
+    game.start(LocalOptions(players=["Alice", "Bob"], starting_score=301, double_out=False))
+    game.consume_board(board())
+    detected_visit(game, (20, 3), (20, 3), (20, 3))
+    detected_visit(game, (1, 1))
+    finish = [(20, 3), (17, 3), (5, 2)]
+    for count in range(1, 4):
+        game.consume_board(board(*finish[:count]))
+    assert game.status()["finished"]
+    assert game.status()["rematch"] == {"player": "Bob", "by_dart": True}
+    # The winning darts come out, then Bob throws.
+    game.consume_board(board(event="Takeout finished"))
+    assert game.status()["finished"]
+    game.consume_board(board((19, 1)))
+    status = game.status()
+    assert not status["finished"] and status["rematch"] is None
+    assert [player.name for player in game.saved.options.players] == ["Bob", "Alice"]
+    assert [dart.segment.name for dart in game.saved.frame.turns[0].throws] == ["S19"]
+    assert game.saved.frame.game_scores == [282, 301]
+
+
+def test_no_rematch_by_dart_in_manual_games_or_for_a_bot(tmp_path):
+    game = LocalGames(tmp_path, None, EventBus(capacity=500))
+    game.start(LocalOptions(players=["Alice", "Bob"], input="manual", starting_score=301, double_out=False))
+    for visit in (((20, 3),) * 3, ((1, 1),), ((20, 3), (17, 3), (5, 2))):
+        for number, multiplier in visit:
+            game.throw(LocalDart(number=number, multiplier=multiplier).segment())
+        if not game.status()["finished"]:
+            game.next_turn()
+    assert game.status()["rematch"] == {"player": "Bob", "by_dart": False}
+    game.stop()
+    assert game.status()["rematch"] is None

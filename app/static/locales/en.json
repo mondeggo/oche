@@ -1927,5 +1927,7 @@
   "That visit is over. Correct darts in the current visit.": "That visit is over. Correct darts in the current visit.",
   "Add the darts in order.": "Add the darts in order.",
   "Enter the next dart instead.": "Enter the next dart instead.",
-  "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board": "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board"
+  "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board": "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board",
+  "{0}, throw a dart to start the rematch": "{0}, throw a dart to start the rematch",
+  "{0} starts the rematch": "{0} starts the rematch"
 }

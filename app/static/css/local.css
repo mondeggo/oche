@@ -405,3 +405,25 @@ input[aria-invalid="true"] { border-color: var(--warning) !important; }
 .game-dart-fix:hover:not(:disabled) { background: var(--bg-inset); transform: none; box-shadow: none; }
 .game-dart-fix[data-add] span { font-size: 1.6em; color: var(--fg-dim); }
 .game-dart:has(.game-dart-fix:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+
+/* The win: a bouncing trophy between bursts of confetti, and who starts the rematch. */
+.game-winner-cheer { display: flex; justify-content: center; align-items: flex-end; gap: .6rem; font-size: 2.4rem; line-height: 1; margin-bottom: .4rem; }
+.game-winner-cheer span:nth-child(2) { font-size: 3.6rem; animation: winner-trophy 1.4s cubic-bezier(.28, .84, .42, 1) infinite; transform-origin: 50% 100%; }
+.game-winner-cheer span:nth-child(1) { animation: winner-pop 1.4s ease-in-out infinite; }
+.game-winner-cheer span:nth-child(3) { animation: winner-pop 1.4s ease-in-out .7s infinite; }
+.game-winner-next { margin: .5rem 0 0; font-size: 1.15rem; font-weight: 700; color: var(--on-pop); animation: winner-call 1.6s ease-in-out infinite; }
+@keyframes winner-trophy {
+  0%, 100% { transform: translateY(0) scale(1, 1) rotate(0); }
+  12% { transform: translateY(0) scale(1.15, .85); }
+  35% { transform: translateY(-18px) scale(.95, 1.08) rotate(-8deg); }
+  55% { transform: translateY(-18px) scale(.95, 1.08) rotate(8deg); }
+  75% { transform: translateY(0) scale(1.1, .9) rotate(0); }
+}
+@keyframes winner-pop {
+  0%, 100% { transform: translateY(0) rotate(0) scale(.9); opacity: .7; }
+  50% { transform: translateY(-10px) rotate(-15deg) scale(1.15); opacity: 1; }
+}
+@keyframes winner-call { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) {
+  .game-winner-cheer span, .game-winner-next { animation: none; }
+}

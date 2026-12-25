@@ -1927,5 +1927,7 @@
   "That visit is over. Correct darts in the current visit.": "Cette volée est terminée. Corrigez les fléchettes de la volée en cours.",
   "Add the darts in order.": "Ajoutez les fléchettes dans l’ordre.",
   "Enter the next dart instead.": "Saisissez plutôt la fléchette suivante.",
-  "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board": "Effets sonores : une fanfare pour une victoire, un buzzer pour un score dépassé, un trombone triste pour une cible manquée"
+  "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board": "Effets sonores : une fanfare pour une victoire, un buzzer pour un score dépassé, un trombone triste pour une cible manquée",
+  "{0}, throw a dart to start the rematch": "{0}, lance une fléchette pour la revanche",
+  "{0} starts the rematch": "{0} commence la revanche"
 }

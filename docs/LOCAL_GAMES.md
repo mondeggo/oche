@@ -91,6 +91,10 @@ throwing first (the player who threw second starts, so the start moves along by
 one player each game), and **New game**
 returns to setup.
 
+The win shows a bouncing trophy and who starts the rematch. With detection, that
+player's first dart once the board is clear starts the rematch and counts as its
+first dart (not in tournaments, or when a bot would start).
+
 The active game is atomically saved to `data/core/local-game.json` after every
 change and resumes after an application restart. Historical events are not
 replayed. Starting local play pauses the cloud event task; ending local play
@@ -304,8 +308,8 @@ its data directory (`caller-names`), so later games reuse it. Until Piper is
 ready, or if it fails, the caller says the player's number. The name has
 Piper's voice, not the pack's.
 
-**Sound effects** (on by default) play a fanfare with applause for a won leg or
-match, a buzzer for a bust and a sad trombone ("ta na naaa") for a dart that misses the board, before
+**Sound effects** (on by default) play an upbeat jingle with drums and applause
+for a won leg or match, a buzzer for a bust and a sad trombone ("ta na naaa") for a dart that misses the board, before
 the call. They are synthesised by `scripts/make_sound_effects.py` and served
 from `app/static/sounds`. Home stays attached when navigating to local play so
 its browser player can continue. LAN WLED controllers and

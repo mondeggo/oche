@@ -1927,5 +1927,7 @@
   "That visit is over. Correct darts in the current visit.": "Diese Aufnahme ist vorbei. Korrigiert die Darts der aktuellen Aufnahme.",
   "Add the darts in order.": "Fügt die Darts der Reihe nach hinzu.",
   "Enter the next dart instead.": "Gebt stattdessen den nächsten Dart ein.",
-  "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board": "Soundeffekte: eine Fanfare bei einem Sieg, ein Summer bei Überworfen, eine traurige Posaune bei einem verfehlten Board"
+  "Sound effects: a fanfare for a win, a buzzer for a bust, a sad trombone for a missed board": "Soundeffekte: eine Fanfare bei einem Sieg, ein Summer bei Überworfen, eine traurige Posaune bei einem verfehlten Board",
+  "{0}, throw a dart to start the rematch": "{0}, wirf einen Dart für die Revanche",
+  "{0} starts the rematch": "{0} beginnt die Revanche"
 }

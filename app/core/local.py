@@ -504,6 +504,10 @@ class LocalGames:
             "game": self.game_state() if self.saved else None,
             "frame": self.saved.frame.model_dump(by_alias=True) if self.saved else None,
             "finished": bool(self.saved and self._over(self.saved)),
+            # Who starts the rematch, and whether their first dart starts it.
+            "rematch": {"player": self.rematch_options().players[0].name, "by_dart": self.rematch_by_dart()}
+            if self.saved and self.active and self._over(self.saved) and not self.saved.tournament_id
+            else None,
             "targets": (
                 {
                     # What players may see: the safe's combination and unseen ships stay hidden.
@@ -636,6 +640,25 @@ class LocalGames:
         self._frame(snapshot=True)
         if options.input == "manual":
             self._event("board.state", {"status": "Ready", "numThrows": 0})
+
+    def rematch_options(self) -> LocalOptions:
+        """The same game again: the player who threw second starts, then the others in turn."""
+        players = self._require_game().options.players
+        return self.saved.options.model_copy(update={"players": [*players[1:], players[0]]})
+
+    def rematch_by_dart(self) -> bool:
+        """Whether a dart thrown now starts the rematch: a detected game over, not in a
+        tournament, with a person to start the rematch."""
+        saved = self.saved
+        return bool(
+            saved and saved.active and self._over(saved) and saved.options.input == "autodarts"
+            and not saved.tournament_id and self.rematch_options().players[0].bot is None
+        )
+
+    def rematch(self) -> None:
+        options = self.rematch_options()
+        self.stop()
+        self.start(options)
 
     def stop(self) -> None:
         if not self.active:
@@ -1044,6 +1067,16 @@ class LocalGames:
             return
         # Repeated snapshots are inert. Corrections retain dart IDs and are normalized as edits.
         saved = self._require_game()
+        if segments and not self.detected and self.rematch_by_dart():
+            # The first dart after a finished game, on a cleared board, starts the rematch
+            # and counts as its first dart.
+            self.rematch()
+            self.connected, self.armed, self.board = True, True, board
+            self.detector_state, self.engine_hold = "connected", None
+            self._add_detected(segments, positions)
+            self.detected = segments
+            self._event("board.state", board)
+            return
         old = self.detected
         if len(segments) < len(old):
             self.armed = False

@@ -226,8 +226,10 @@
   </header>
   <p id="local-detector-detail" class="hint game-detail" role="status"></p>
   <div id="local-winner" class="card game-winner" hidden>
+    <div class="game-winner-cheer" aria-hidden="true"><span>🎉</span><span>🏆</span><span>🎊</span></div>
     <p class="eyebrow">{{ _("Game over") }}</p>
     <p id="local-winner-name" class="game-winner-name"></p>
+    <p id="local-winner-next" class="game-winner-next" hidden></p>
     <div class="btn-row"><button id="local-rematch" type="button">{{ _("Rematch") }}</button><button id="local-new" type="button" class="btn-neutral">{{ _("New game") }}</button></div>
     <a id="local-tournament-continue" class="game-back" href="{{ tournament_href }}" hidden>{{ _("Tournaments") }}</a>
   </div>
