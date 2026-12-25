@@ -1907,5 +1907,9 @@
   "Target: {0}": "Target: {0}",
   "Any double": "Any double",
   "Any treble": "Any treble",
-  "{0} reached {1}": "{0} reached {1}"
+  "{0} reached {1}": "{0} reached {1}",
+  "Turn on the Caller's sound": "Turn on the Caller's sound",
+  "TV screen and this page": "TV screen and this page",
+  "Host and TV screen": "Host and TV screen",
+  "The TV and kiosk pages play the calls. A browser plays sound once someone taps its page, unless it allows autoplay.": "The TV and kiosk pages play the calls. A browser plays sound once someone taps its page, unless it allows autoplay."
 }

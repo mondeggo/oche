@@ -4,6 +4,7 @@ import { tr } from "/static/js/i18n.mjs";
 import { $, api } from "/static/js/client.mjs";
 import { READINESS, READY_TONE, dartSlot, renderBoard } from "/static/js/board-view.mjs";
 import { WDF_RINGS, boardMarkup } from "/static/js/game.mjs";
+import { startCallerPlayer } from "/static/js/caller-player.mjs";
 
 let idle = false;
 let revision = "";
@@ -61,3 +62,6 @@ async function checkVersion() {
 }
 checkVersion();
 setInterval(checkVersion, 30000);
+
+// The TV plays the Caller when its output is the browser.
+startCallerPlayer();

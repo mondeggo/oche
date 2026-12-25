@@ -1907,5 +1907,9 @@
   "Target: {0}": "Ziel: {0}",
   "Any double": "Beliebiges Double",
   "Any treble": "Beliebiges Triple",
-  "{0} reached {1}": "{0} hat {1} erreicht"
+  "{0} reached {1}": "{0} hat {1} erreicht",
+  "Turn on the Caller's sound": "Ton des Callers einschalten",
+  "TV screen and this page": "TV-Bildschirm und diese Seite",
+  "Host and TV screen": "Host und TV-Bildschirm",
+  "The TV and kiosk pages play the calls. A browser plays sound once someone taps its page, unless it allows autoplay.": "Die TV- und Kiosk-Seiten spielen die Ansagen ab. Ein Browser spielt Ton, sobald jemand seine Seite antippt, außer er erlaubt Autoplay."
 }

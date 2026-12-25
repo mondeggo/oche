@@ -275,8 +275,14 @@ is excluded. Queued events from the previous source are ignored after switching.
 Manual integration tests remain available regardless of source selection.
 
 Enable integrations in their existing settings. Caller voices must be installed
-before disconnecting the internet. Browser output requires enabling sound on
-the Caller settings page. Home stays attached when navigating to local play so
+before disconnecting the internet. With **Play sound on** set to **TV screen and
+this page** (or **Host and TV screen**), the TV and kiosk pages play the calls,
+as does the Caller settings page after **Enable sound here**. Browsers start
+sound only after someone taps the page: until then the TV shows **Turn on the
+Caller's sound** in a corner, and any tap or key turns it on. A kiosk browser
+can skip that with Chromium's `--autoplay-policy=no-user-gesture-required`.
+**Oche host speakers** plays on the host's default sound device, which on a
+Raspberry Pi is often the headphone jack. Home stays attached when navigating to local play so
 its browser player can continue. LAN WLED controllers and
 the Oche host must remain reachable even when internet access is disconnected.
 

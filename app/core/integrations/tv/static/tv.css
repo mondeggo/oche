@@ -185,3 +185,11 @@
 .game-page[data-display="guest"] .game-add { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .game-page[data-display="guest"] .game-options .hint { display: none; }
 .game-page[data-display="guest"] #local-setup .page-head { margin-bottom: 12px; }
+
+/* The Caller's sound waits for a tap until the browser allows it (caller-player.mjs). */
+.caller-unmute {
+  position: fixed; left: 1.5rem; bottom: 1.5rem; z-index: 50;
+  padding: .8rem 1.2rem; border-radius: 999px; font-size: 1.1rem; font-weight: 700;
+  box-shadow: 0 6px 24px rgb(0 0 0 / .35);
+}
+.caller-unmute[hidden] { display: none; }

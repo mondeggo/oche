@@ -706,9 +706,10 @@
               >{{ _("Play sound on") }}
               <select id="caller-output">
                 <option value="host">{{ _("Oche host speakers") }}</option>
-                <option value="browser">{{ _("Browser") }}</option>
-                <option value="both">{{ _("Host and browser") }}</option>
+                <option value="browser">{{ _("TV screen and this page") }}</option>
+                <option value="both">{{ _("Host and TV screen") }}</option>
               </select>
+              <span class="hint">{{ _("The TV and kiosk pages play the calls. A browser plays sound once someone taps its page, unless it allows autoplay.") }}</span>
             </label>
             <label
               >{{ _("Volume (%)") }}<input

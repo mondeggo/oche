@@ -1907,5 +1907,9 @@
   "Target: {0}": "Alvo: {0}",
   "Any double": "Qualquer duplo",
   "Any treble": "Qualquer triplo",
-  "{0} reached {1}": "{0} chegou a {1}"
+  "{0} reached {1}": "{0} chegou a {1}",
+  "Turn on the Caller's sound": "Ligar o som do Caller",
+  "TV screen and this page": "Ecrã da TV e esta página",
+  "Host and TV screen": "Anfitrião e ecrã da TV",
+  "The TV and kiosk pages play the calls. A browser plays sound once someone taps its page, unless it allows autoplay.": "As páginas da TV e do quiosque reproduzem os anúncios. Um navegador reproduz som quando alguém toca na página, a menos que permita a reprodução automática."
 }
