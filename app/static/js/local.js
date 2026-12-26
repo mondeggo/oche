@@ -698,7 +698,7 @@ function renderMatch(value) {
     : turn.busted ? tr("{0} · Bust — remove darts", { 0: player.name })
     : tr("{0} to throw", { 0: player.name })) + arcadeHint(value);
   if (placing && turn.id !== placing.turnId) stopPlacing();
-  if (placing) $("local-phase").textContent = tr(loupe ? "Point at the dart's tip in the cameras' loupe and click. Esc cancels."
+  if (placing) $("local-phase").textContent = tr(loupe ? "Put the pink cross on the dart's tip in the cameras' pictures and click. The wheel zooms; Esc cancels."
     : zoomed ? "Tap exactly where the dart is. Esc cancels." : "Tap near the dart to zoom in.");
   $("local-phase").dataset.bust = String(Boolean(turn.busted));
   $("local-phase").dataset.hold = String(Boolean(hold));
@@ -1103,6 +1103,11 @@ $("local-board-svg").addEventListener("pointermove", event => {
   loupe.show(x, y, event.clientX, event.clientY);
 });
 $("local-board-svg").addEventListener("pointerleave", () => loupe?.hide());
+$("local-board-svg").addEventListener("wheel", event => {
+  if (!placing || !loupe) return;
+  event.preventDefault();
+  loupe.zoom(event.deltaY);
+}, { passive: false });
 $("local-board-svg").addEventListener("click", event => {
   if (!placing || working) return;
   event.stopImmediatePropagation();

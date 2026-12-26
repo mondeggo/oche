@@ -1,13 +1,14 @@
 /* A loupe of the cameras' own pictures, for putting a dart right exactly where it is.
 
    Through each camera's calibration every board point has a pixel in that camera's picture,
-   so for the board point under the pointer each camera shows the same few millimetres of the
-   board, face-on, with a cross at the point. A dart's tip touches the board, so it sits under
-   the cross in every camera at once; its barrel and flight lean away from it, differently in
-   each view. */
+   so for the board point under the pointer each camera shows its picture around that pixel,
+   as it is (not flattened onto the board, which smears the dart), with a cross on the point.
+   A dart's tip touches the board, so it is under the cross in every camera at once. The
+   mouse wheel zooms the loupes in and out. */
 
-const SPAN_MM = 24; // The board shown across one loupe.
-const SIZE_PX = 150; // One loupe's side, in CSS pixels.
+const SIZE_PX = 170; // One loupe's side, in CSS pixels.
+const SPANS = [40, 60, 90, 130, 190]; // Camera pixels across one loupe, from closest.
+const CROSS = "#ff2bd6"; // Pink: the board itself is red, green, black and white.
 
 function invert3([[a, b, c], [d, e, f], [g, h, i]]) {
   const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g;
@@ -49,11 +50,7 @@ export async function loadCameraViews(listUrl, pictureUrl) {
     const picture = await fetch(pictureUrl(camera.slot), { cache: "no-store" });
     if (!toImage || !picture.ok) return null;
     const bitmap = await createImageBitmap(await picture.blob());
-    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-    const context = canvas.getContext("2d");
-    context.drawImage(bitmap, 0, 0);
-    return { ...camera, toImage, pixels: context.getImageData(0, 0, bitmap.width, bitmap.height),
-      centreW: toImage[2][2] };
+    return { ...camera, toImage, bitmap, centreW: toImage[2][2] };
   }));
   return views.filter(Boolean);
 }
@@ -78,44 +75,44 @@ export function createLoupe(views, caption) {
   });
   document.body.append(element);
 
+  let span = 1;
+  let last = null;
+
+  /* The pixel a board point (mm, y towards the 20) has in a camera's picture, or null. */
+  function pixelOf(view, x, y) {
+    const m = view.toImage, w = m[2][0] * x + m[2][1] * y + m[2][2];
+    if (w * view.centreW <= 0) return null;
+    return distort(view, (m[0][0] * x + m[0][1] * y + m[0][2]) / w, (m[1][0] * x + m[1][1] * y + m[1][2]) / w);
+  }
+
   function paint({ view, canvas, context }, x, y) {
-    const size = canvas.width, image = context.createImageData(size, size);
-    const { toImage: m, pixels, centreW } = view;
-    const mmPerPx = SPAN_MM / size;
-    for (let row = 0; row < size; row += 1) {
-      // Board y points to the 20; rows point down.
-      const by = y + SPAN_MM / 2 - (row + 0.5) * mmPerPx;
-      for (let column = 0; column < size; column += 1) {
-        const bx = x - SPAN_MM / 2 + (column + 0.5) * mmPerPx;
-        const w = m[2][0] * bx + m[2][1] * by + m[2][2];
-        if (w * centreW <= 0) continue;
-        const pixel = distort(view, (m[0][0] * bx + m[0][1] * by + m[0][2]) / w, (m[1][0] * bx + m[1][1] * by + m[1][2]) / w);
-        if (!pixel) continue;
-        const u = Math.round(pixel[0]), v = Math.round(pixel[1]);
-        if (u < 0 || v < 0 || u >= pixels.width || v >= pixels.height) continue;
-        const from = (v * pixels.width + u) * 4, to = (row * size + column) * 4;
-        image.data[to] = pixels.data[from];
-        image.data[to + 1] = pixels.data[from + 1];
-        image.data[to + 2] = pixels.data[from + 2];
-        image.data[to + 3] = 255;
+    const size = canvas.width, source = SPANS[span];
+    context.fillStyle = "#18181b";
+    context.fillRect(0, 0, size, size);
+    const pixel = pixelOf(view, x, y);
+    if (!pixel) return;
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(view.bitmap, pixel[0] - source / 2, pixel[1] - source / 2, source, source, 0, 0, size, size);
+    // The cross, pink with a dark edge, open in the middle so the tip stays visible.
+    const middle = size / 2, gap = size * 0.05, arm = size * 0.2;
+    context.lineCap = "round";
+    for (const [colour, width] of [["rgb(0 0 0 / .85)", 6 * scale], [CROSS, 3 * scale]]) {
+      context.strokeStyle = colour;
+      context.lineWidth = width;
+      context.beginPath();
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        context.moveTo(middle + dx * gap, middle + dy * gap);
+        context.lineTo(middle + dx * arm, middle + dy * arm);
       }
+      context.stroke();
     }
-    context.putImageData(image, 0, 0);
-    // The cross: where the dart's tip goes.
-    context.strokeStyle = "#ff2d55";
-    context.lineWidth = Math.max(1, scale);
-    const middle = size / 2, gap = size * 0.06, arm = size * 0.22;
-    context.beginPath();
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      context.moveTo(middle + dx * gap, middle + dy * gap);
-      context.lineTo(middle + dx * arm, middle + dy * arm);
-    }
-    context.stroke();
   }
 
   return {
     /** Shows the board point (mm, y towards the 20) beside the pointer at clientX/Y. */
     show(x, y, clientX, clientY) {
+      last = [x, y, clientX, clientY];
       for (const pane of panes) paint(pane, x, y);
       element.hidden = false;
       const width = element.offsetWidth, height = element.offsetHeight;
@@ -126,6 +123,11 @@ export function createLoupe(views, caption) {
     },
     hide() {
       element.hidden = true;
+    },
+    /** Closer (negative) or wider (positive); repaints where the loupe last was. */
+    zoom(direction) {
+      span = Math.max(0, Math.min(SPANS.length - 1, span + Math.sign(direction)));
+      if (last && !element.hidden) this.show(...last);
     },
     remove() {
       element.remove();

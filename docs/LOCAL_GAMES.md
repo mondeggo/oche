@@ -231,7 +231,8 @@ right the same way; the last one is still taken back by tapping it.
 
 **Place it on the board**, in that popup, puts the dart where it really is: with
 a mouse and OcheCore, a loupe beside the pointer shows that spot of the board in
-each camera's own picture, with a cross where the dart's tip goes (the tip
+each camera's own picture (not flattened), with a pink cross where the dart's tip goes, and the
+mouse wheel zooms it (the tip
 touches the board, so it sits under the cross in every camera at once); a click
 places it. On a touch screen the first tap zooms the board in and the second
 places the dart. The position goes to OcheCore with the correction, which keeps
