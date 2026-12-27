@@ -93,9 +93,11 @@ returns to setup.
 
 The win shows a bouncing trophy and who starts the rematch. With detection, that
 player's first dart once the board is clear starts the rematch and counts as its
-first dart (not in tournaments). When a bot starts the rematch, a dart only
-starts it: the bot throws first, and the board must be clear before the next
-person's turn.
+first dart (not in tournaments). When a bot starts the rematch, the dart
+starts it and stays the thrower's: the bot throws its visit first, then that
+person's turn begins with the dart already counted, and they go on with their
+second and third darts without taking it out. Taking it out while the bot throws
+lets them start their visit afresh.
 
 With OcheCore, a game wakes its cameras when it starts and holds the first
 dart with **Starting OcheCore's cameras.** until they run and see an empty

@@ -332,6 +332,9 @@ class LocalGames:
         self.placed: dict[int, Coords] = {}
         self.taking_out = False
         self.bot_due: float | None = None
+        # The darts that started a rematch a bot begins: they are the next person's, kept
+        # on the board while the bot throws its visit, and counted when that person's turn starts.
+        self.rematch_darts: tuple[list[Segment], list[Coords | None]] | None = None
         self.random = random.Random()
         self.lock = asyncio.Lock()
         try:
@@ -674,6 +677,7 @@ class LocalGames:
         self.reset_detector()
 
     def reset_detector(self) -> None:
+        self.rematch_darts = None
         self.connected = self.armed = self.taking_out = False
         self.armed_event = None
         self.detected = []
@@ -904,6 +908,13 @@ class LocalGames:
             self.armed = detected or bot or clear or saved.options.input == "manual"
             if not self.armed:
                 self.detector_state = "waiting_for_clear"
+        if self.rematch_darts and not saved.options.players[frame.player].is_bot:
+            # The person whose dart started the rematch goes on from it.
+            segments, positions = self.rematch_darts
+            self.rematch_darts = None
+            self.armed, self.detector_state = True, "connected"
+            self._add_detected(segments, positions)
+            self.detected = segments
 
     @staticmethod
     def parse_board(data: object) -> tuple[dict, list[Segment], list[Coords | None]]:
@@ -987,6 +998,18 @@ class LocalGames:
         ):
             self._event("board.events", {"event": board["event"]})
         ready = status in {"ready", "throw", "ready for throw"}
+        if self.rematch_darts is not None:
+            # A bot is throwing the rematch's first visit. The darts on the board are the next
+            # person's: more of them are kept too, and taking them out lets that person start afresh.
+            held, _ = self.rematch_darts
+            if len(segments) >= len(held) and segments[: len(held)] == held:
+                self.rematch_darts = (segments, positions)
+            elif not segments and ready:
+                self.rematch_darts = None
+            self.detected = segments
+            self.detector_state = "connected"
+            self._event("board.state", board)
+            return
         if not self.armed:
             self.detector_state = "waiting_for_clear"
             hold = self.engine_hold if self.gated() else None
@@ -1073,12 +1096,14 @@ class LocalGames:
         saved = self._require_game()
         if segments and not self.detected and self.rematch_by_dart():
             # The first dart after a finished game, on a cleared board, starts the rematch
-            # and counts as its first dart. When a bot starts the rematch, the dart only
-            # starts it: the bot throws first, and the board must be clear for the next person.
+            # and counts as its first dart. When a bot starts the rematch, the bot throws its
+            # visit first and the dart stays on the board as the next person's first dart.
             self.rematch()
             if self.saved.options.players[0].is_bot:
                 self.connected, self.board = True, board
-                self.detector_state = "waiting_for_clear"
+                self.rematch_darts = (segments, positions)
+                self.detected = segments
+                self.detector_state = "connected"
                 self._event("board.state", board)
                 return
             self.connected, self.armed, self.board = True, True, board

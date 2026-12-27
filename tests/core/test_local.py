@@ -946,7 +946,15 @@ def test_no_rematch_by_dart_in_manual_games_or_for_a_bot(tmp_path):
     assert game.status()["rematch"] is None
 
 
-def test_a_dart_starts_a_rematch_a_bot_begins_without_counting_for_it(tmp_path):
+def finish_bot_visit(game):
+    """Plays the bot's visit at once and hands over, as run_bots does over time."""
+    clock = 0.0
+    while game.bot_level is not None and not game._over(game.saved):
+        game.bot_step(clock)
+        clock += 100.0
+
+
+def test_a_dart_starts_a_rematch_a_bot_begins_and_stays_the_persons_first_dart(tmp_path):
     game = LocalGames(tmp_path, None, EventBus(capacity=500))
     game.start(LocalOptions(players=["Alice", {"name": "Bot 2", "auto": "medium"}], starting_score=301,
                             double_out=False))
@@ -960,5 +968,33 @@ def test_a_dart_starts_a_rematch_a_bot_begins_without_counting_for_it(tmp_path):
     game.consume_board(board((19, 1)))
     status = game.status()
     assert not status["finished"] and [p.name for p in game.saved.options.players] == ["Bot 2", "Alice"]
-    # The bot throws first; Alice's dart is not the bot's, and must come out before her turn.
-    assert game.saved.frame.turns[0].throws == [] and not game.armed
+    # The bot throws first; Alice's dart is not the bot's, and stays on the board for her.
+    assert game.saved.frame.turns[0].throws == [] and game.detector_state == "connected"
+    game.consume_board(board((19, 1)))
+    finish_bot_visit(game)
+    turn = game.saved.frame.turns[0]
+    assert game.saved.frame.player == 1, "Alice's turn"
+    assert [dart.segment.name for dart in turn.throws] == ["S19"]
+    assert game.armed
+    # She goes on with her second and third darts, without taking the first out.
+    game.consume_board(board((19, 1), (20, 1)))
+    game.consume_board(board((19, 1), (20, 1), (5, 1)))
+    assert [dart.segment.name for dart in game.saved.frame.turns[0].throws] == ["S19", "S20", "S5"]
+    assert game.saved.frame.player == 1
+
+
+def test_a_rematch_dart_taken_out_while_the_bot_throws_lets_the_person_start_afresh(tmp_path):
+    game = LocalGames(tmp_path, None, EventBus(capacity=500))
+    game.start(LocalOptions(players=["Alice", {"name": "Bot 2", "auto": "medium"}], starting_score=301,
+                            double_out=False))
+    game.consume_board(board())
+    game.saved.frame.game_scores[0] = 60
+    game.saved.visit_start = 60
+    game.consume_board(board((20, 3)))
+    game.consume_board(board(event="Takeout finished"))
+    game.consume_board(board((19, 1)))
+    game.consume_board(board(event="Takeout finished"))
+    finish_bot_visit(game)
+    assert game.saved.frame.player == 1 and game.saved.frame.turns[0].throws == []
+    game.consume_board(board((20, 1)))
+    assert [dart.segment.name for dart in game.saved.frame.turns[0].throws] == ["S20"]
