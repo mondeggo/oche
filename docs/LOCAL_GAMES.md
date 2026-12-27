@@ -248,6 +248,14 @@ places the dart. The position goes to OcheCore with the correction, which keeps
 it with its pictures when it saves corrections (`debug.save_corrections`), for
 replaying the dart later.
 
+With OcheCore, the corner of the board offers **Board** or **Camera 1, 2, 3**, as
+OcheCore's live board does: a camera's picture flattened onto the board, face-on
+with the 20 up, under the dart marks. It is taken again whenever the visit
+changes (a dart lands, a turn begins), not streamed. Where the camera sees the
+board at a slant its pixels are averaged rather than picked, so the picture
+neither shimmers nor looks jagged, and the contrast is raised (at most 2.5 times,
+so noise is not raised with it). The choice is kept in the browser.
+
 After a connection loss or application restart, detection waits for a clear
 board. If the current visit contains scored darts, **Next turn** explicitly
 accepts that visit after clearing the board; throws missed during the outage

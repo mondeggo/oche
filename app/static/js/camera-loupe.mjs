@@ -10,7 +10,7 @@ const SIZE_PX = 170; // One loupe's side, in CSS pixels.
 const SPANS = [40, 60, 90, 130, 190]; // Camera pixels across one loupe, from closest.
 const CROSS = "#ff2bd6"; // Pink: the board itself is red, green, black and white.
 
-function invert3([[a, b, c], [d, e, f], [g, h, i]]) {
+export function invert3([[a, b, c], [d, e, f], [g, h, i]]) {
   const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g;
   const det = a * A + b * B + c * C;
   if (!Number.isFinite(det) || Math.abs(det) < 1e-12) return null;
@@ -23,7 +23,7 @@ function invert3([[a, b, c], [d, e, f], [g, h, i]]) {
 
 /* Where the lens shows a distortion-free pixel, as OcheCore's `Lens::distort`: undistorting
    scales a pixel's offset from the image centre by 1 + k·r², r over the image width. */
-function distort(view, u, v) {
+export function distort(view, u, v) {
   const k = view.lens_k || 0;
   const cx = (view.width - 1) / 2, cy = (view.height - 1) / 2;
   const dx = u - cx, dy = v - cy, target = Math.hypot(dx, dy);

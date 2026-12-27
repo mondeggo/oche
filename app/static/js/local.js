@@ -5,6 +5,7 @@ import { attachPicker, loadProfiles } from "./player-picker.mjs";
 import { boardBlast, drawArcade, playBlast } from "./arcade-board.mjs";
 import { startCallerPlayer } from "./caller-player.mjs";
 import { createLoupe, loadCameraViews } from "./camera-loupe.mjs";
+import { HALF_MM, flattenedPicture } from "./board-photo.mjs";
 import { CRICKET, WDF_RINGS, boardMarkup, checkout, cricketMarks, funnyName, nextStarter, playerStats, seats, targetBeds, targetHints, targetLabel } from "./game.mjs";
 
 import { cellDart } from "./football-pitch.mjs";
@@ -734,8 +735,10 @@ function renderMatch(value) {
     key.disabled = closed || (triple && key.dataset.number === "25");
   }
   const signature = JSON.stringify([frame, value.football]);
+  renderBoardView(value);
   if (signature === revision) return;
   revision = signature;
+  refreshPhoto(signature);
   // Only redraw on changes so the blinking animation is not restarted by every poll.
   renderBoard(turn, $("local-board-svg"));
   renderFootball(value);
@@ -1059,6 +1062,118 @@ $("local-darts").addEventListener("click", event => {
   openEntry(tr(button.dataset.add ? "Add dart {0}" : "Correct dart {0}", { 0: index + 1 }));
 });
 $("local-manual").addEventListener("close", () => { correcting = null; });
+
+/* With OcheCore, the board can show a camera's picture flattened onto it, as OcheCore's live
+   board does: the drawn board or camera 1, 2, 3. A picture is taken when the visit changes
+   (a dart lands, a turn begins), not streamed. The choice is kept in this browser. */
+const BOARD_VIEW = "oche.play.board-view";
+let boardView = "drawn", cameraViews = [], viewsAsked = 0, photoUrl = null, photoBusy = false, photoWanted = "";
+try { boardView = localStorage.getItem(BOARD_VIEW) || "drawn"; } catch (_) { /* The drawn board. */ }
+async function loadBoardViews() {
+  viewsAsked = Date.now();
+  try {
+    const response = await fetch("/ochecore/views", { cache: "no-store" });
+    cameraViews = response.ok ? (await response.json()).cameras || [] : [];
+  } catch (_) {
+    cameraViews = [];
+  }
+  if (state) {
+    renderBoardView(state);
+    refreshPhoto(revision);
+  }
+}
+const cameraShown = () => cameraViews.find(view => String(view.slot) === boardView) || null;
+function renderBoardView(value) {
+  const detected = value.active && value.options.input !== "manual";
+  if (detected && Date.now() - viewsAsked > 30000) loadBoardViews();
+  const box = $("local-board-view");
+  box.hidden = !detected || !cameraViews.length;
+  if (box.hidden) {
+    showPhoto(null);
+    return;
+  }
+  const shown = cameraShown() ? boardView : "drawn";
+  const items = [["drawn", tr("Board")], ...cameraViews.map(view => [String(view.slot), tr("Camera {0}", { 0: view.slot })])];
+  const key = JSON.stringify([items, shown]);
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  box.replaceChildren(...items.map(([view, label]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("role", "radio");
+    button.setAttribute("aria-checked", String(view === shown));
+    button.dataset.view = view;
+    button.textContent = label;
+    return button;
+  }));
+  if (shown === "drawn") showPhoto(null);
+}
+$("local-board-view").addEventListener("click", event => {
+  const button = event.target.closest("[data-view]");
+  if (!button || button.getAttribute("aria-checked") === "true") return;
+  boardView = button.dataset.view;
+  try { localStorage.setItem(BOARD_VIEW, boardView); } catch (_) { /* Kept for this visit. */ }
+  if (!state) return;
+  renderBoardView(state);
+  // The previous camera's picture is not this one's: the drawn board shows until it arrives.
+  showPhoto(null);
+  refreshPhoto(revision);
+});
+/* Shows a flattened picture over the drawn board's beds, wires and numbers, under the darts;
+   null shows the drawn board again. Clicks go through to the beds. */
+function showPhoto(url) {
+  const svg = $("local-board-svg");
+  let photo = svg.querySelector(".board-photo");
+  if (!url) {
+    photo?.remove();
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    photoUrl = null;
+    return;
+  }
+  if (!photo) {
+    const SVG = "http://www.w3.org/2000/svg";
+    const clip = document.createElementNS(SVG, "clipPath");
+    clip.id = "board-photo-clip";
+    const circle = document.createElementNS(SVG, "circle");
+    circle.setAttribute("r", String(222 / 1.7));
+    clip.append(circle);
+    photo = document.createElementNS(SVG, "image");
+    photo.setAttribute("class", "board-photo");
+    const half = HALF_MM / 1.7;
+    for (const [name, value] of [["x", -half], ["y", -half], ["width", 2 * half], ["height", 2 * half]]) photo.setAttribute(name, String(value));
+    photo.setAttribute("clip-path", "url(#board-photo-clip)");
+    const group = document.createElementNS(SVG, "g");
+    group.setAttribute("class", "board-photo-layer");
+    group.append(clip, photo);
+    svg.insertBefore(group, svg.querySelector(".board-darts"));
+    photo = group.querySelector(".board-photo");
+  }
+  photo.setAttribute("href", url);
+  if (photoUrl && photoUrl !== url) URL.revokeObjectURL(photoUrl);
+  photoUrl = url;
+}
+async function refreshPhoto(key) {
+  const view = cameraShown();
+  if (!view || $("local-board-view").hidden || $("local-board").hidden) return;
+  photoWanted = key;
+  if (photoBusy) return;
+  photoBusy = true;
+  try {
+    const url = await flattenedPicture(view, `/ochecore/cameras/${view.slot}/snapshot`);
+    if (url && cameraShown() === view) {
+      // Decoded before the swap, so the old picture stays until the new one can be drawn.
+      const decoded = new Image();
+      decoded.src = url;
+      await decoded.decode();
+      showPhoto(url);
+    } else if (url) URL.revokeObjectURL(url);
+  } catch (_) {
+    /* The next change of the visit tries again. */
+  } finally {
+    photoBusy = false;
+  }
+  if (photoWanted !== key) refreshPhoto(photoWanted);
+}
 
 /* Putting a dart right by tapping the board where it is: the first tap zooms in around it,
    the second places the dart. Its position goes with the correction, so the vision engine

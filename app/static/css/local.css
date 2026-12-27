@@ -478,3 +478,11 @@ body[data-celebrating] .game-winner { display: none; }
 .game-chips .badge, .game-chips .caller-here { font-size: .92rem; padding: 3px 12px; }
 .game-phase { font-size: clamp(1.25rem, 2.2vw, 1.6rem); font-weight: 600; }
 .game-dart small { font-size: .95rem; }
+
+/* With OcheCore, the drawn board or a camera's flattened picture, as on OcheCore's live board. */
+.game-board { position: relative; }
+.board-photo-layer { pointer-events: none; }
+.board-view { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.board-view button { min-height: 0; padding: 4px 10px; border: 1px solid var(--border-strong); border-radius: 999px; background: color-mix(in srgb, var(--card) 88%, transparent); color: var(--fg); font-size: .85rem; font-weight: 650; cursor: pointer; }
+.board-view button[aria-checked="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+
