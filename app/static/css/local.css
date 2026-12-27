@@ -391,13 +391,14 @@ input[aria-invalid="true"] { border-color: var(--warning) !important; }
 .game-roster input::-webkit-calendar-picker-indicator { display: none !important; }
 .game-mode-short, .game-mode-players { display: none; }
 
-/* The Caller on this browser (caller-player.mjs). */
-.caller-here {
-  position: fixed; top: 1rem; right: 1.25rem; z-index: 40;
-  padding: .45rem .9rem; border-radius: 999px; font-size: .9rem; font-weight: 700;
-}
+/* The Caller on this browser (caller-player.mjs), among the game's chips at the bottom. */
+/* A button made to look like the chips beside it. */
+.game-chips .caller-here { min-height: 0; padding: 2px 11px; border: var(--line-width) solid var(--border-strong); background: var(--surface-2); color: var(--fg-dim); box-shadow: none; font-size: .8rem; font-weight: 800; cursor: pointer; }
+.game-chips .caller-here:hover:not(:disabled) { transform: none; box-shadow: none; color: var(--fg); }
+.game-chips .caller-here[aria-pressed="true"] { background: var(--mint); color: var(--on-pop); border-color: var(--outline); }
 .caller-here[aria-pressed="false"] { opacity: .75; }
-.caller-here[hidden] { display: none; }
+.caller-here[hidden], .caller-here-item:has(> .caller-here[hidden]) { display: none; }
+body > .caller-here { position: fixed; left: 1rem; bottom: 1rem; z-index: 40; }
 
 /* A dart put right from the visit line, or added when the cameras missed it. */
 .game-dart:has(.game-dart-fix) { padding: 0; }
@@ -460,3 +461,9 @@ body[data-celebrating] .game-winner { display: none; }
 .camera-loupe figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .camera-loupe canvas { border-radius: 8px; background: #000; }
 .camera-loupe figcaption { color: #f4f4f5; font-size: .75rem; font-weight: 700; }
+
+/* The registered players under a name being typed (player-picker.mjs). */
+.player-menu { position: fixed; z-index: 80; max-height: min(320px, 50vh); overflow-y: auto; margin: 0; padding: 4px; list-style: none; border-radius: 10px; background: var(--card, #1f1f23); border: 1px solid var(--border-strong, #3f3f46); box-shadow: 0 12px 30px rgb(0 0 0 / .35); }
+.player-menu[hidden] { display: none; }
+.player-menu li { padding: 10px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.player-menu li:hover, .player-menu li[aria-selected="true"] { background: var(--bg-inset, #2a2a30); }

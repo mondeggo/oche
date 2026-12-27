@@ -68,7 +68,7 @@ const HALO = { connected: "green", waiting: "yellow", waiting_for_clear: "yellow
 // or as a remote for a phone or tablet, both without the sidebar.
 const DISPLAY = $("game-page").dataset.display || "";
 // The TV plays the Caller itself (tv.js); other screens offer a "Sound here" switch.
-if (DISPLAY !== "tv") startCallerPlayer({ optIn: true });
+if (DISPLAY !== "tv") startCallerPlayer({ optIn: true, mount: document.querySelector("#local-foot .game-chips") });
 // An organiser's phone (guest) is a remote too.
 const TV = DISPLAY === "tv", REMOTE = DISPLAY === "remote" || DISPLAY === "guest";
 let state = null;

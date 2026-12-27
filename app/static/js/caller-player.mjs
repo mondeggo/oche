@@ -20,7 +20,7 @@ function remembered() {
   }
 }
 
-export function startCallerPlayer({ optIn = false } = {}) {
+export function startCallerPlayer({ optIn = false, mount = null } = {}) {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) return;
   const context = new AudioContextClass();
@@ -42,9 +42,15 @@ export function startCallerPlayer({ optIn = false } = {}) {
 
   const button = document.createElement("button");
   button.type = "button";
-  button.className = optIn ? "caller-here" : "caller-unmute";
+  button.className = optIn ? "badge caller-here" : "caller-unmute";
   button.hidden = true;
-  document.body.append(button);
+  // Among a page's own controls when it has a place for it, else floating in a corner.
+  if (mount) {
+    const item = document.createElement("li");
+    item.className = "caller-here-item";
+    item.append(button);
+    mount.append(item);
+  } else document.body.append(button);
 
   const unlock = () => context.resume().then(showButton, showButton);
   button.addEventListener("click", () => {
