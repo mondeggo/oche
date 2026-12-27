@@ -30,8 +30,10 @@ def refresh_source():
     HOME.mkdir(parents=True, exist_ok=True)
     # A first start saves default settings that listen on the LAN, like Autodarts
     # on 3180, so its browser page opens from other devices; later starts reuse them.
+    # The detector's details (when the scene moves and settles, and what each still scene
+    # was judged to be) are a few lines per dart, and tell why a dart was late or missed.
     _process.command = [
-        str(binary()), "--config", str(CONFIG), "run", "--init-bind", "0.0.0.0", "--log", "info",
+        str(binary()), "--config", str(CONFIG), "run", "--init-bind", "0.0.0.0", "--log", "debug",
     ]
 
 
