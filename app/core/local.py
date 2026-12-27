@@ -425,7 +425,13 @@ class LocalGames:
         )
 
     def scoring_key(self) -> tuple | None:
-        if self.active and self.saved.options.input == "autodarts" and self.bot_level is None:
+        """What the board's darts score for now, or None while a bot throws. A finished
+        game still reads the board, so the next dart can start the rematch even when the
+        bot won, and so does the bot's first visit of a rematch, for the darts kept on the
+        board for the next person."""
+        if self.active and self.saved.options.input == "autodarts" and (
+            self.bot_level is None or self._over(self.saved) or self.rematch_darts is not None
+        ):
             return self.saved.frame.id, self.saved.frame.turns[0].id
         return None
 

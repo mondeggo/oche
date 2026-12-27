@@ -10,7 +10,7 @@ from pydantic import ValidationError
 
 from app.core import bots
 from app.core.errors import ConnectionProblem
-from app.core.events import Coords, EventBus
+from app.core.events import Coords, EventBus, Segment
 from app.core.integrations.caller.service import CallerConfig, call_parts
 from app.core.local import LocalCorrection, LocalDart, LocalGames, LocalOptions
 from app.main import create_app
@@ -998,3 +998,24 @@ def test_a_rematch_dart_taken_out_while_the_bot_throws_lets_the_person_start_afr
     assert game.saved.frame.player == 1 and game.saved.frame.turns[0].throws == []
     game.consume_board(board((20, 1)))
     assert [dart.segment.name for dart in game.saved.frame.turns[0].throws] == ["S20"]
+
+
+def test_a_dart_after_the_bot_wins_starts_the_rematch(tmp_path, monkeypatch):
+    game = LocalGames(tmp_path, None, EventBus(capacity=500))
+    game.start(LocalOptions(players=["Alice", {"name": "Bot 2", "auto": "medium"}], starting_score=301,
+                            double_out=False))
+    game.consume_board(board())
+    for count in range(1, 4):
+        game.consume_board(board(*[(1, 1)] * count))
+    game.saved.frame.game_scores[1] = 40
+    game.consume_board(board(event="Takeout finished"))
+    monkeypatch.setattr(bots, "throw", lambda aim, level, rng: (Segment(number=20, multiplier=1, name="S20"), None))
+    finish_bot_visit(game)
+    assert game.status()["finished"] and game.saved.frame.winner == 1
+    # The finished game is the bot's turn, yet the board is still read for the rematch.
+    assert game.scoring_key() is not None
+    game.consume_board(board((1, 1)))
+    assert not game.status()["finished"]
+    assert [p.name for p in game.saved.options.players] == ["Bot 2", "Alice"]
+    # While the bot throws the rematch's first visit, the board is read for Alice's dart.
+    assert game.bot_level is not None and game.scoring_key() is not None
