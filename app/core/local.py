@@ -508,7 +508,8 @@ class LocalGames:
             "frame": self.saved.frame.model_dump(by_alias=True) if self.saved else None,
             "finished": bool(self.saved and self._over(self.saved)),
             # Who starts the rematch, and whether their first dart starts it.
-            "rematch": {"player": self.rematch_options().players[0].name, "by_dart": self.rematch_by_dart()}
+            "rematch": {"player": self.rematch_options().players[0].name, "by_dart": self.rematch_by_dart(),
+                        "bot": self.rematch_options().players[0].is_bot}
             if self.saved and self.active and self._over(self.saved) and not self.saved.tournament_id
             else None,
             "targets": (
@@ -651,11 +652,11 @@ class LocalGames:
 
     def rematch_by_dart(self) -> bool:
         """Whether a dart thrown now starts the rematch: a detected game over, not in a
-        tournament, with a person to start the rematch."""
+        tournament, with a person to throw it."""
         saved = self.saved
         return bool(
             saved and saved.active and self._over(saved) and saved.options.input == "autodarts"
-            and not saved.tournament_id and self.rematch_options().players[0].bot is None
+            and not saved.tournament_id and any(not player.is_bot for player in saved.options.players)
         )
 
     def rematch(self) -> None:
@@ -1072,8 +1073,14 @@ class LocalGames:
         saved = self._require_game()
         if segments and not self.detected and self.rematch_by_dart():
             # The first dart after a finished game, on a cleared board, starts the rematch
-            # and counts as its first dart.
+            # and counts as its first dart. When a bot starts the rematch, the dart only
+            # starts it: the bot throws first, and the board must be clear for the next person.
             self.rematch()
+            if self.saved.options.players[0].is_bot:
+                self.connected, self.board = True, board
+                self.detector_state = "waiting_for_clear"
+                self._event("board.state", board)
+                return
             self.connected, self.armed, self.board = True, True, board
             self.detector_state, self.engine_hold = "connected", None
             self._add_detected(segments, positions)

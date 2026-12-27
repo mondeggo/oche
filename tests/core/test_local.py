@@ -921,7 +921,7 @@ def test_a_dart_after_a_detected_win_starts_the_rematch_with_the_other_player(tm
     for count in range(1, 4):
         game.consume_board(board(*finish[:count]))
     assert game.status()["finished"]
-    assert game.status()["rematch"] == {"player": "Bob", "by_dart": True}
+    assert game.status()["rematch"] == {"player": "Bob", "by_dart": True, "bot": False}
     # The winning darts come out, then Bob throws.
     game.consume_board(board(event="Takeout finished"))
     assert game.status()["finished"]
@@ -941,6 +941,24 @@ def test_no_rematch_by_dart_in_manual_games_or_for_a_bot(tmp_path):
             game.throw(LocalDart(number=number, multiplier=multiplier).segment())
         if not game.status()["finished"]:
             game.next_turn()
-    assert game.status()["rematch"] == {"player": "Bob", "by_dart": False}
+    assert game.status()["rematch"] == {"player": "Bob", "by_dart": False, "bot": False}
     game.stop()
     assert game.status()["rematch"] is None
+
+
+def test_a_dart_starts_a_rematch_a_bot_begins_without_counting_for_it(tmp_path):
+    game = LocalGames(tmp_path, None, EventBus(capacity=500))
+    game.start(LocalOptions(players=["Alice", {"name": "Bot 2", "auto": "medium"}], starting_score=301,
+                            double_out=False))
+    game.consume_board(board())
+    game.saved.frame.game_scores[0] = 60
+    game.saved.visit_start = 60
+    game.consume_board(board((20, 3)))
+    assert game.status()["finished"]
+    assert game.status()["rematch"] == {"player": "Bot 2", "by_dart": True, "bot": True}
+    game.consume_board(board(event="Takeout finished"))
+    game.consume_board(board((19, 1)))
+    status = game.status()
+    assert not status["finished"] and [p.name for p in game.saved.options.players] == ["Bot 2", "Alice"]
+    # The bot throws first; Alice's dart is not the bot's, and must come out before her turn.
+    assert game.saved.frame.turns[0].throws == [] and not game.armed

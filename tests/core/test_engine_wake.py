@@ -15,19 +15,21 @@ def ochecore(state, calls):
         if request.url.path == "/api/v1/status":
             return httpx.Response(200, json={"state": state})
         if request.url.path == "/api/v1/command":
-            assert request.content == b'{"command":"start"}'
+            calls.append(("command", json.loads(request.content)["command"]))
             return httpx.Response(200, json={"state": "running"})
         return httpx.Response(200, json={"connected": True, "running": True, "status": "throw", "throws": []})
 
     return handler
 
 
-@pytest.mark.parametrize("state,sent", [("standby", True), ("stopped", True), ("running", False)])
-async def test_ochecore_starts_only_when_its_cameras_sleep(state, sent):
+@pytest.mark.parametrize("state,sent,command", [("standby", True, "start"), ("stopped", True, "start"),
+                                               ("running", False, "wake")])
+async def test_ochecore_starts_only_when_its_cameras_sleep(state, sent, command):
     calls = []
     async with httpx.AsyncClient(transport=httpx.MockTransport(ochecore(state, calls))) as http:
         assert await wake(http, "http://127.0.0.1:5180") is sent
-    assert (("POST", "/api/v1/command") in calls) is sent
+    # A running OcheCore is only told there is activity, so it does not sleep mid-game.
+    assert ("command", command) in calls
 
 
 def test_a_vision_game_wakes_ochecore_only_when_it_is_the_chosen_engine(settings, monkeypatch):
@@ -137,7 +139,8 @@ def live(**changes):
     [
         (live(), None),
         # Standby and demo boards are handled elsewhere: the game wakes them.
-        (live(state="standby"), None),
+        (live(state="standby"), "Starting OcheCore's cameras"),
+        (live(state="stopped"), "Starting OcheCore's cameras"),
         (live(mode="demo", scene="unknown"), None),
         (live(cameras=[{"slot": 1, "state": "streaming"}, {"slot": 2, "state": "starting"}]), "cameras to start"),
         (live(cameras=[{"slot": 1, "state": "error"}, {"slot": 2, "state": "streaming"}]), "camera has an error"),

@@ -93,7 +93,16 @@ returns to setup.
 
 The win shows a bouncing trophy and who starts the rematch. With detection, that
 player's first dart once the board is clear starts the rematch and counts as its
-first dart (not in tournaments, or when a bot would start).
+first dart (not in tournaments). When a bot starts the rematch, a dart only
+starts it: the bot throws first, and the board must be clear before the next
+person's turn.
+
+With OcheCore, a game wakes its cameras when it starts and holds the first
+dart with **Starting OcheCore's cameras.** until they run and see an empty
+board, so no dart lands in the picture of the empty board. During a game Oche
+tells OcheCore every few seconds that the board is in use, so a long pause
+never sends the cameras into standby, and an OcheCore that stopped (such as
+after a restart) is started again within seconds.
 
 The active game is atomically saved to `data/core/local-game.json` after every
 change and resumes after an application restart. Historical events are not

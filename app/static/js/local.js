@@ -684,9 +684,11 @@ function renderMatch(value) {
   // Who starts the rematch; with detection, their first dart starts it.
   const rematch = won ? value.rematch : null;
   $("local-winner-next").hidden = !rematch;
-  if (rematch) $("local-winner-next").textContent = rematch.by_dart
-    ? tr("{0}, throw a dart to start the rematch", { 0: rematch.player })
-    : tr("{0} starts the rematch", { 0: rematch.player });
+  if (rematch) $("local-winner-next").textContent = rematch.by_dart && rematch.bot
+    ? tr("Throw a dart to start the rematch; {0} throws first", { 0: rematch.player })
+    : rematch.by_dart
+      ? tr("{0}, throw a dart to start the rematch", { 0: rematch.player })
+      : tr("{0} starts the rematch", { 0: rematch.player });
   // A manual bull-up dart is placed by tapping the board where it landed.
   $("local-board").dataset.pick = String(bullup && manual && !bot && !turn.finishedAt && !working);
   const hold = detectionHold(value);

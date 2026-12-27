@@ -52,8 +52,15 @@ async def asleep(http: httpx.AsyncClient, url: str) -> bool:
 
 
 async def wake(http: httpx.AsyncClient, url: str) -> bool:
-    """Send OcheCore's start command when its cameras are stopped or in standby; True if sent."""
-    if (await status(http, url)).get("state") not in ASLEEP:
+    """Send OcheCore's start command when its cameras are stopped or in standby; True if sent.
+
+    A running OcheCore gets its wake command instead, which only counts as activity: a game
+    calls this every few seconds, so a long pause between darts never lets the cameras fall
+    into standby mid-game."""
+    state = (await status(http, url)).get("state")
+    if state not in ASLEEP:
+        if state == "running":
+            await command(http, url, "wake")
         return False
     await command(http, url, "start")
     return True
@@ -90,9 +97,13 @@ def hold_reason(snapshot: dict) -> str | None:
     DARK, and a board that was not empty when the cameras started reads CLEAR THE
     BOARD. Nothing counts until every camera sees an empty board.
     """
-    # A sleeping board is woken by the game; demo and control modes have no scene.
-    if snapshot.get("state") != "running" or snapshot.get("mode") != "live":
+    # Demo and control modes have no scene.
+    if snapshot.get("mode") != "live":
         return None
+    # The game wakes a sleeping board; its first dart waits for the cameras to see the board,
+    # or it would land in the picture of the empty board and never be counted.
+    if snapshot.get("state") != "running":
+        return "Starting OcheCore's cameras."
     assigned = [
         camera.get("slot") for camera in snapshot.get("config", {}).get("cameras", []) if camera.get("device")
     ]

@@ -239,9 +239,10 @@ class Runtime:
                         self.local.detector_error = str(exc)
 
     async def keep_engine_awake(self) -> None:
-        # OcheCore may fall into standby during a long pause in a game.
+        # During a game the engine never falls into standby, and one that stopped (such as
+        # after a restart) is started again within seconds.
         while True:
-            await asyncio.sleep(30)
+            await asyncio.sleep(5)
             await self.wake_engine()
 
     async def stop_local(self) -> dict:
