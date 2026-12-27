@@ -1093,24 +1093,37 @@ function renderBoardView(value) {
     return;
   }
   const shown = cameraShown() ? boardView : "drawn";
-  const items = [["drawn", tr("Board")], ...cameraViews.map(view => [String(view.slot), tr("Camera {0}", { 0: view.slot })])];
+  const items = [["drawn", tr("Board"), ""], ...cameraViews.map(view => [String(view.slot), tr("Camera {0}", { 0: view.slot }), String(view.slot)])];
   const key = JSON.stringify([items, shown]);
   if (box.dataset.key === key) return;
   box.dataset.key = key;
-  box.replaceChildren(...items.map(([view, label]) => {
+  // One group, collapsed to the view shown, as on OcheCore's live board: hovering, the
+  // keyboard or a tap on the view shown lists the others.
+  box.replaceChildren(...items.map(([view, label, number]) => {
     const button = document.createElement("button");
     button.type = "button";
     button.setAttribute("role", "radio");
     button.setAttribute("aria-checked", String(view === shown));
+    button.setAttribute("aria-label", label);
+    button.title = label;
     button.dataset.view = view;
-    button.textContent = label;
+    button.innerHTML = view === "drawn" ? BOARD_ICON : CAMERA_ICON;
+    if (number) button.append(number);
     return button;
   }));
   if (shown === "drawn") showPhoto(null);
 }
+const BOARD_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>';
+const CAMERA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 $("local-board-view").addEventListener("click", event => {
   const button = event.target.closest("[data-view]");
-  if (!button || button.getAttribute("aria-checked") === "true") return;
+  const box = $("local-board-view");
+  if (!button) return;
+  if (button.getAttribute("aria-checked") === "true") {
+    box.classList.toggle("is-open");
+    return;
+  }
+  box.classList.remove("is-open");
   boardView = button.dataset.view;
   try { localStorage.setItem(BOARD_VIEW, boardView); } catch (_) { /* Kept for this visit. */ }
   if (!state) return;
@@ -1152,14 +1165,30 @@ function showPhoto(url) {
   if (photoUrl && photoUrl !== url) URL.revokeObjectURL(photoUrl);
   photoUrl = url;
 }
+/* The newest dart's mark waits for the picture that shows the dart, so the two appear
+   together; at most PHOTO_WAIT ms, should the picture be slow or fail. */
+const PHOTO_WAIT = 2000;
+let photoWait = null;
+function awaitPhoto(waiting) {
+  clearTimeout(photoWait);
+  const svg = $("local-board-svg");
+  if (waiting) {
+    svg.dataset.awaitingPhoto = "true";
+    photoWait = setTimeout(() => delete svg.dataset.awaitingPhoto, PHOTO_WAIT);
+  } else delete svg.dataset.awaitingPhoto;
+}
 async function refreshPhoto(key) {
   const view = cameraShown();
-  if (!view || $("local-board-view").hidden || $("local-board").hidden) return;
+  if (!view || $("local-board-view").hidden || $("local-board").hidden) return awaitPhoto(false);
   photoWanted = key;
+  awaitPhoto(true);
   if (photoBusy) return;
   photoBusy = true;
   try {
-    const url = await flattenedPicture(view, `/ochecore/cameras/${view.slot}/snapshot`);
+    // As many pixels as the board shows, not more: the picture is ready sooner on phones and TVs.
+    const shownPx = $("local-board-svg").getBoundingClientRect().width * (window.devicePixelRatio || 1);
+    const size = Math.round(Math.min(720, Math.max(360, shownPx * (2 * HALF_MM / 1.7) / 262)));
+    const url = await flattenedPicture(view, `/ochecore/cameras/${view.slot}/snapshot`, size);
     if (url && cameraShown() === view) {
       // Decoded before the swap, so the old picture stays until the new one can be drawn.
       const decoded = new Image();
@@ -1173,6 +1202,7 @@ async function refreshPhoto(key) {
     photoBusy = false;
   }
   if (photoWanted !== key) refreshPhoto(photoWanted);
+  else awaitPhoto(false);
 }
 
 /* Putting a dart right by tapping the board where it is: the first tap zooms in around it,

@@ -479,10 +479,15 @@ body[data-celebrating] .game-winner { display: none; }
 .game-phase { font-size: clamp(1.25rem, 2.2vw, 1.6rem); font-weight: 600; }
 .game-dart small { font-size: .95rem; }
 
-/* With OcheCore, the drawn board or a camera's flattened picture, as on OcheCore's live board. */
+/* With OcheCore, the drawn board or a camera's flattened picture, as on OcheCore's live board:
+   one group of pills collapsed to the view shown, opened by hovering, the keyboard or a tap. */
 .game-board { position: relative; }
 .board-photo-layer { pointer-events: none; }
-.board-view { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.board-view button { min-height: 0; padding: 4px 10px; border: 1px solid var(--border-strong); border-radius: 999px; background: color-mix(in srgb, var(--card) 88%, transparent); color: var(--fg); font-size: .85rem; font-weight: 650; cursor: pointer; }
-.board-view button[aria-checked="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-
+.game-board svg[data-awaiting-photo] .game-dart-mark[data-state="latest"] { visibility: hidden; }
+.board-view { position: absolute; top: 0; right: 0; z-index: 1; display: flex; gap: 3px; padding: 3px; border: 1.5px solid var(--border-strong); border-radius: 999px; background: var(--card); }
+.board-view button { display: inline-flex; align-items: center; gap: 4px; min-height: 0; padding: 4px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--fg); font-size: .85rem; font-weight: 750; cursor: pointer; }
+.board-view button:hover { background: var(--surface-hover); }
+.board-view button[aria-checked="true"] { order: 1; background: var(--primary); color: var(--on-primary); }
+.board-view button[aria-checked="false"] { display: none; }
+.board-view:hover button, .board-view:has(:focus-visible) button, .board-view.is-open button { display: inline-flex; }
+.board-view svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
