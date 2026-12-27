@@ -76,7 +76,8 @@ can drive lighting and a caller.
     ends the game.
   - End button, `/api/button/end?token=…`: ends the game in progress at once.
   - Shutdown button, `/api/button/shutdown?token=…`: every screen shows that Oche is shutting
-    down; `&cancel=1` clears it, and it clears itself after 10 minutes.
+    down and the WLED lights go off, a sign the press was heard; `&cancel=1` clears it and turns
+    them back on (so does the next start), and the notice clears itself after 10 minutes.
 - **Profiles**: save integration settings, theme and language as profiles and
   switch between them from the sidebar.
 - **Languages**: English, French, German and European Portuguese, selected beside

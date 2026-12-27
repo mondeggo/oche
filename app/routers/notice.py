@@ -1,5 +1,6 @@
 """The shutdown notice: the button's secret URL, the state screens poll, and the setting."""
 
+import asyncio
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
@@ -11,13 +12,21 @@ from app.services import engines, notice
 router = APIRouter(include_in_schema=False)
 
 
+_background: set[asyncio.Task] = set()
+
+
 @router.get("/api/button/shutdown")
-async def shutdown(token: str = "", cancel: bool = False):
+async def shutdown(request: Request, token: str = "", cancel: bool = False):
     """Called by the power button before the board computer turns off: a plain GET with the
-    token, so a microcontroller needs nothing more than one HTTP request. cancel=1 clears it."""
+    token, so a microcontroller needs nothing more than one HTTP request. cancel=1 clears it.
+    The lights go off as a sign the press was heard (back on if cancelled); the button gets
+    its answer without waiting for them."""
     if not notice.valid(token):
         raise HTTPException(403, "Wrong token.")
     notice.announce(not cancel)
+    task = asyncio.create_task(request.app.state.runtime.lights_for_shutdown(not cancel))
+    _background.add(task)
+    task.add_done_callback(_background.discard)
     return notice.status()
 
 

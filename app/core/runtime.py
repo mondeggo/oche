@@ -52,6 +52,9 @@ class Runtime:
             settings.data_dir / "profiles.json", self.wled, self.caller, ui or UISettings(settings)
         )
         self.wled2 = WLED2(self.wled, self.profiles)
+        # Written when the power button turned the lights off before shutting down, so the
+        # next start turns them back on: Oche never wakes a switched-off WLED by itself.
+        self.lights_marker = settings.data_dir / "lights-off-for-shutdown"
 
     def board_url(self) -> str:
         """The board API local games read: the vision engine Play uses, on its own port.
@@ -320,6 +323,34 @@ class Runtime:
     def _create_sources(self) -> None:
         self.sources = {item.id: item.source(self) for item in registry.active() if item.source}
 
+    async def lights_for_shutdown(self, off: bool) -> None:
+        """The power button's sign that it was heard: the lights go off as the board computer
+        shuts down, and come back on if the shutdown is called off or at the next start."""
+        try:
+            if off:
+                self.lights_marker.parent.mkdir(parents=True, exist_ok=True)
+                self.lights_marker.touch()
+                await self.wled.power(False)
+            elif self.lights_marker.exists():
+                await self.wled.power(True)
+                self.lights_marker.unlink(missing_ok=True)
+        except (ConnectionProblem, OSError):
+            pass  # No lights, or unreachable: the screens still show the notice.
+
+    async def relight_after_shutdown(self) -> None:
+        """Turns the lights the power button switched off back on, once the controllers answer."""
+        for _ in range(12):
+            if not self.lights_marker.exists():
+                return
+            try:
+                result = await self.wled.power(True)
+            except ConnectionProblem:
+                result = {"applied": False}
+            if result.get("applied"):
+                self.lights_marker.unlink(missing_ok=True)
+                return
+            await asyncio.sleep(10)
+
     def start(self) -> None:
         self.tasks = [
             asyncio.create_task(self.local.run(), name="autodarts-local"),
@@ -327,6 +358,8 @@ class Runtime:
             asyncio.create_task(self.keep_engine_awake(), name="engine-wake"),
             asyncio.create_task(self.watch_engine(), name="engine-watch"),
         ]
+        if self.lights_marker.exists():
+            self.tasks.append(asyncio.create_task(self.relight_after_shutdown(), name="relight"))
         self.start_sources()
         self.wled.start()
         self.caller.start()

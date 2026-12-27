@@ -1,3 +1,4 @@
+import time
 from unittest.mock import patch
 
 import httpx
@@ -117,3 +118,55 @@ def test_the_game_button_replays_a_tournament_match(client):
     assert client.get(f"/api/button/reset?token={token}&press=long").json()["action"] == "restarted"
     game = client.get("/api/local").json()
     assert game["tournament"]["match_id"] == match_id and game["frame"]["gameScores"] == [501, 501]
+
+
+def test_the_power_button_turns_the_lights_off_and_back_on_if_cancelled(client, monkeypatch):
+    runtime = client.app.state.runtime
+    calls = []
+
+    async def power(on, device_id=None):
+        calls.append(on)
+        return {"applied": True, "devices": []}
+
+    monkeypatch.setattr(runtime.wled, "power", power)
+
+    def settle(count):
+        # The lights change in the background, after the button's answer.
+        deadline = time.monotonic() + 2
+        while len(calls) < count and time.monotonic() < deadline:
+            time.sleep(0.01)
+
+    token = client.get("/api/shutdown-button").json()["url"].split("token=")[1]
+    assert client.get(f"/api/button/shutdown?token={token}").json()["shutdown"] is True
+    settle(1)
+    assert calls == [False] and runtime.lights_marker.exists()
+    client.get(f"/api/button/shutdown?token={token}&cancel=1")
+    settle(2)
+    assert calls == [False, True] and not runtime.lights_marker.exists()
+    # Cancelling again does not touch lights the button did not switch off.
+    client.get(f"/api/button/shutdown?token={token}&cancel=1")
+    settle(3)
+    assert calls == [False, True]
+
+
+def test_lights_switched_off_for_a_shutdown_come_back_at_the_next_start(client, monkeypatch):
+    import asyncio
+
+    runtime = client.app.state.runtime
+    answers = iter([{"applied": False}, {"applied": True}])
+    calls = []
+
+    async def power(on, device_id=None):
+        calls.append(on)
+        return next(answers)
+
+    async def no_wait(seconds):
+        return None
+
+    monkeypatch.setattr(runtime.wled, "power", power)
+    monkeypatch.setattr("app.core.runtime.asyncio.sleep", no_wait)
+    runtime.lights_marker.parent.mkdir(parents=True, exist_ok=True)
+    runtime.lights_marker.touch()
+    asyncio.run(runtime.relight_after_shutdown())
+    # Retried until the controllers answered, then the note is gone.
+    assert calls == [True, True] and not runtime.lights_marker.exists()
