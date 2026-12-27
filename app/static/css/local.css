@@ -467,3 +467,14 @@ body[data-celebrating] .game-winner { display: none; }
 .player-menu[hidden] { display: none; }
 .player-menu li { padding: 10px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; }
 .player-menu li:hover, .player-menu li[aria-selected="true"] { background: var(--bg-inset, #2a2a30); }
+
+/* Legibility: names, details and the visit line sized for reading from the oche. The card is
+   a size container, so its text follows the card's width. */
+.game-player-name { font-size: clamp(1.35rem, 11cqw, 2.3rem); font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
+.game-side .game-player-name { font-size: clamp(1.6rem, 14cqw, 2.6rem); }
+.game-stage:is([data-count="5"], [data-count="6"], [data-count="7"], [data-count="8"]) .game-player-name { font-size: clamp(1.15rem, 10cqw, 1.8rem); }
+.game-player-meta, .game-side .game-player-meta { font-size: clamp(1.15rem, 8cqw, 1.5rem); font-weight: 650; color: var(--fg); opacity: .8; }
+.game-player:is([data-active="true"], [data-winner="true"]) .game-player-meta { opacity: .85; }
+.game-chips .badge, .game-chips .caller-here { font-size: .92rem; padding: 3px 12px; }
+.game-phase { font-size: clamp(1.25rem, 2.2vw, 1.6rem); font-weight: 600; }
+.game-dart small { font-size: .95rem; }
